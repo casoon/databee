@@ -1,0 +1,5 @@
+{"_id":{"$oid":"e00000000000000000000001"},"sku":"SKU-001","name":"Mechanical Keyboard","price":{"$numberDecimal":"129.90"},"description":"Tactile switches","categories":["peripherals","input"],"attrs":{"layout":"ISO","switch":"brown"}}
+{"_id":{"$oid":"e00000000000000000000002"},"sku":"SKU-002","name":"USB-C Cable","price":9.5,"categories":["cables"],"attrs":{"length_m":2}}
+{"_id":{"$oid":"e00000000000000000000003"},"sku":"SKU-003","name":"27-inch Monitor","price":{"$numberDecimal":"319.00"},"description":"4K IPS","categories":["displays"],"attrs":{"diagonal_in":27,"hdr":true},"dims":{"w":61,"h":36}}
+{"_id":{"$oid":"e00000000000000000000004"},"sku":"SKU-004","name":"Desk Lamp","price":24,"categories":[]}
+{"_id":{"$oid":"e00000000000000000000005"},"sku":"SKU-005","name":"Webcam","price":{"$numberDecimal":"59.99"},"description":"1080p","categories":["peripherals"],"attrs":{"fov":78}}

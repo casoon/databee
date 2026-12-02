@@ -1,0 +1,9 @@
+---
+source: crates/databee-export/tests/formats.rs
+expression: "render(DataFormat::SqlInsert)"
+---
+INSERT INTO "public"."t" ("id", "name", "ok", "price", "ratio", "blob", "doc", "at", "tags") VALUES
+  (1, 'a, "b"
+c', true, 12.50, 1e+20, E'\\x666f6f', '{"k": [1, 2.0]}', '2024-01-02 03:04:05.5+00', '{x,"y z",NULL}'),
+  (2, '', false, 'NaN', 'NaN', NULL, NULL, NULL, '{}'),
+  (3, E'it''s a \\ path	tab', NULL, NULL, NULL, NULL, NULL, NULL, NULL);

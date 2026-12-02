@@ -1,0 +1,46 @@
+---
+import { inlineMarkdown } from '@casoon/pages-theme/lib/changelog';
+
+interface Props {
+  caption?: string;
+  /** On narrow screens the picture keeps a readable size and scrolls sideways. */
+  scroll?: boolean;
+}
+const { caption, scroll = false } = Astro.props;
+---
+
+<figure class="shot">
+  <div class:list={['frame', { scroll }]} tabindex={scroll ? 0 : undefined} role={scroll ? 'region' : undefined} aria-label={scroll ? 'Screenshot, scrolls sideways on narrow screens' : undefined}><slot /></div>
+  {caption && <figcaption set:html={inlineMarkdown(caption)} />}
+</figure>
+
+<style>
+  .shot {
+    margin: 0;
+    min-width: 0;
+  }
+  .frame {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 10px 30px -18px rgb(0 0 0 / 0.35);
+  }
+  @media (max-width: 700px) {
+    .scroll {
+      overflow-x: auto;
+    }
+    .scroll :global(img) {
+      width: 880px;
+      max-width: none;
+    }
+  }
+  figcaption {
+    margin-top: 10px;
+    font-size: 14px;
+    color: var(--ink-soft, var(--ink));
+    opacity: 0.85;
+  }
+  figcaption :global(code) {
+    font-size: 0.9em;
+  }
+</style>

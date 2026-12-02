@@ -1,0 +1,41 @@
+{
+  "$schema": "../../.databee/schemas/entity.schema.json",
+  "id": "01M8SX996AECSHN3YEN2ZH9C5B",
+  "namespace": "01M8SX9969G1FBQZP3THK3XSTZ",
+  "name": "tags",
+  "kind": "table",
+  "fields": [
+    {
+      "id": "01M8SX996FM2RCFYRQRQ4B97QE",
+      "name": "id",
+      "type": {
+        "kind": "int",
+        "bits": 64
+      },
+      "nullable": false,
+      "extensions": {
+        "postgres": {
+          "version": 1,
+          "data": {
+            "identity": "by_default"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SX996FZNFJBEGRVCSCMXH5",
+      "name": "label",
+      "type": {
+        "kind": "text"
+      },
+      "nullable": false
+    }
+  ],
+  "primary_key": {
+    "id": "01M8SX996G6SCEH2G2RGHWCAPC",
+    "name": "tags_pkey",
+    "fields": [
+      "01M8SX996FM2RCFYRQRQ4B97QE"
+    ]
+  }
+}

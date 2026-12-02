@@ -1,0 +1,21 @@
+#:schema ../.databee/schemas/mapping.schema.json
+
+[defaults]
+case_insensitive_unique = "citext"
+computed_column = "stored"
+money = "numeric"
+rowversion = "bytea"
+spatial = "text"
+tinyint_range = "check"
+
+[columns."shop.all_types.c_hierarchyid"]
+target_type = "text"
+
+[columns."shop.all_types.c_variant"]
+target_type = "text"
+
+[columns."shop.category.node"]
+target_type = "text"
+
+[columns."shop.setting.value"]
+target_type = "text"

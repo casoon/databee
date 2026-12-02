@@ -1,0 +1,4 @@
+[1;92m✔[0m Project `shop`: no findings
+
+● [1;96mApplied fixes[0m [2m(1)[0m
+  - [1;92m[fixed][0m [1;92mForeign key `order_user_fk` on `order` has no index starting with (user_id) ($.foreign_keys[0])[0m [2m[PG002][0m at [2mschema/app/order.json[0m

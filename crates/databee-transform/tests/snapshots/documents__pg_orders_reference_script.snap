@@ -1,0 +1,202 @@
+---
+source: crates/databee-transform/tests/documents.rs
+expression: script(&t.project)
+---
+db = db.getSiblingDB("shop");
+
+db.createCollection("customer_profiles", {
+  "validator": {
+    "$jsonSchema": {
+      "bsonType": "object",
+      "required": ["bio", "website"],
+      "properties": {
+        "_id": {
+          "bsonType": "long"
+        },
+        "bio": {
+          "bsonType": ["null", "string"]
+        },
+        "website": {
+          "bsonType": ["null", "string"]
+        }
+      }
+    }
+  }
+});
+
+db.createCollection("customers", {
+  "validator": {
+    "$jsonSchema": {
+      "bsonType": "object",
+      "required": ["name", "email", "created_at"],
+      "properties": {
+        "_id": {
+          "bsonType": "long"
+        },
+        "name": {
+          "bsonType": "string"
+        },
+        "email": {
+          "bsonType": "string"
+        },
+        "created_at": {
+          "bsonType": "date"
+        }
+      }
+    }
+  }
+});
+
+db.getCollection("customers").createIndex({
+  "email": 1
+}, {
+  "name": "customers_email_key",
+  "unique": true
+});
+
+db.createCollection("order_items", {
+  "validator": {
+    "$jsonSchema": {
+      "bsonType": "object",
+      "required": ["order_id", "line_no", "product_id", "qty", "unit_price"],
+      "properties": {
+        "order_id": {
+          "bsonType": "long"
+        },
+        "line_no": {
+          "bsonType": "int"
+        },
+        "product_id": {
+          "bsonType": "long"
+        },
+        "qty": {
+          "bsonType": "int"
+        },
+        "unit_price": {
+          "bsonType": "decimal"
+        }
+      }
+    }
+  }
+});
+
+db.getCollection("order_items").createIndex({
+  "order_id": 1,
+  "line_no": 1
+}, {
+  "name": "order_items_pk",
+  "unique": true
+});
+
+db.createCollection("orders", {
+  "validator": {
+    "$jsonSchema": {
+      "bsonType": "object",
+      "required": ["customer_id", "placed_at", "status", "total"],
+      "properties": {
+        "_id": {
+          "bsonType": "long"
+        },
+        "customer_id": {
+          "bsonType": "long"
+        },
+        "placed_at": {
+          "bsonType": "date"
+        },
+        "status": {
+          "bsonType": "string"
+        },
+        "total": {
+          "bsonType": "decimal"
+        }
+      }
+    }
+  }
+});
+
+db.getCollection("orders").createIndex({
+  "customer_id": 1
+}, {
+  "name": "orders_customer_id_idx"
+});
+
+db.getCollection("orders").createIndex({
+  "placed_at": 1
+}, {
+  "name": "orders_paid_idx",
+  "partialFilterExpression": {
+    "status": "paid"
+  }
+});
+
+db.createCollection("product_tags", {
+  "validator": {
+    "$jsonSchema": {
+      "bsonType": "object",
+      "required": ["product_id", "tag_id"],
+      "properties": {
+        "product_id": {
+          "bsonType": "long"
+        },
+        "tag_id": {
+          "bsonType": "long"
+        }
+      }
+    }
+  }
+});
+
+db.getCollection("product_tags").createIndex({
+  "product_id": 1,
+  "tag_id": 1
+}, {
+  "name": "product_tags_pk",
+  "unique": true
+});
+
+db.createCollection("products", {
+  "validator": {
+    "$jsonSchema": {
+      "bsonType": "object",
+      "required": ["sku", "name", "price"],
+      "properties": {
+        "_id": {
+          "bsonType": "long"
+        },
+        "sku": {
+          "bsonType": "string"
+        },
+        "name": {
+          "bsonType": "string"
+        },
+        "price": {
+          "bsonType": "decimal"
+        }
+      }
+    }
+  }
+});
+
+db.getCollection("products").createIndex({
+  "sku": 1
+}, {
+  "name": "products_sku_key",
+  "unique": true
+});
+
+db.createCollection("tags", {
+  "validator": {
+    "$jsonSchema": {
+      "bsonType": "object",
+      "required": ["label"],
+      "properties": {
+        "_id": {
+          "bsonType": "long"
+        },
+        "label": {
+          "bsonType": "string"
+        }
+      }
+    }
+  }
+});

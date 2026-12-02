@@ -1,0 +1,62 @@
+---
+source: crates/databee-transform/tests/documents.rs
+expression: pg_ddl(&t.project)
+---
+CREATE SCHEMA IF NOT EXISTS "shop";
+CREATE TABLE "shop"."audit_log" (
+    "_id" text NOT NULL,
+    PRIMARY KEY ("_id")
+);
+CREATE TABLE "shop"."customers" (
+    "_id" text NOT NULL,
+    "name" text NOT NULL,
+    "email" text NOT NULL,
+    "status" text NOT NULL,
+    "created_at" timestamp with time zone NOT NULL,
+    "phone" text,
+    "loyalty_points" jsonb,
+    "birthday" timestamp with time zone,
+    "address" jsonb,
+    "tags" jsonb,
+    "preferences" jsonb,
+    "addresses" jsonb,
+    "referred_by" text,
+    PRIMARY KEY ("_id")
+);
+CREATE TABLE "shop"."orders" (
+    "_id" text NOT NULL,
+    "customer_id" text NOT NULL,
+    "placed_at" timestamp with time zone NOT NULL,
+    "status" text NOT NULL,
+    "total" jsonb NOT NULL,
+    "items" jsonb NOT NULL,
+    "shipping" jsonb,
+    "coupon" text,
+    PRIMARY KEY ("_id")
+);
+CREATE TABLE "shop"."products" (
+    "_id" text NOT NULL,
+    "sku" text NOT NULL,
+    "name" text NOT NULL,
+    "price" jsonb NOT NULL,
+    "description" text,
+    "categories" jsonb,
+    "attrs" jsonb,
+    "dims" jsonb,
+    PRIMARY KEY ("_id")
+);
+CREATE TABLE "shop"."sessions" (
+    "_id" text NOT NULL,
+    "customer_id" text NOT NULL,
+    "created_at" timestamp with time zone NOT NULL,
+    "token" text NOT NULL,
+    PRIMARY KEY ("_id")
+);
+CREATE UNIQUE INDEX "email_unique" ON "shop"."customers" ("email");
+CREATE INDEX "phone_sparse" ON "shop"."customers" ("phone");
+CREATE INDEX "status_created" ON "shop"."customers" ("status", "created_at" DESC);
+CREATE INDEX "customer_id_1" ON "shop"."orders" ("customer_id");
+CREATE INDEX "paid_total" ON "shop"."orders" ("total");
+CREATE UNIQUE INDEX "sku_unique" ON "shop"."products" ("sku");
+CREATE INDEX "created_ttl" ON "shop"."sessions" ("created_at");
+COMMENT ON COLUMN "shop"."products"."sku" IS 'stock keeping unit';

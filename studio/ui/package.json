@@ -1,0 +1,29 @@
+{
+  "name": "databee-studio-ui",
+  "private": true,
+  "version": "0.1.0",
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "wasm": "wasm-pack build ../../crates/databee-route-wasm --target web --release --out-dir ../../studio/ui/src/lib/route/pkg",
+    "dev": "pnpm wasm && vite --port 1420 --strictPort",
+    "dev:mock": "pnpm wasm && vite --mode mock --port 1421 --strictPort",
+    "build": "pnpm wasm && vite build",
+    "check": "pnpm wasm && svelte-check --tsconfig ./tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "2.13.0",
+    "@tauri-apps/plugin-dialog": "2.9.0",
+    "@xyflow/svelte": "2.0.3",
+    "svelte": "5.59.2"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "7.3.2",
+    "@tsconfig/svelte": "5.0.9",
+    "svelte-check": "4.7.9",
+    "typescript": "5.9.3",
+    "vite": "8.4.0",
+    "vitest": "5.1.2"
+  }
+}

@@ -1,0 +1,10 @@
+format_version = 1
+name = "shop"
+dialect = "mongodb"
+
+[extensions.mongodb]
+version = 1
+
+[extensions.mongodb.data]
+topology = "standalone"
+version = "7.0.48"

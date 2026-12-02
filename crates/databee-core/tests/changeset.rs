@@ -1,0 +1,408 @@
+//! Changesets on a project directory: atomic, revision checked, undoable.
+
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+
+use databee_core::{Changeset, apply_changeset_system, init, revision, undo, undo_status};
+use serde_json::{Value, json};
+
+fn project() -> (tempfile::TempDir, PathBuf) {
+    let tmp = tempfile::tempdir().unwrap();
+    let dir = tmp.path().join("p");
+    init(&dir, Some("shop")).unwrap();
+    (tmp, dir)
+}
+
+fn tree(root: &Path) -> BTreeMap<String, Vec<u8>> {
+    fn walk(root: &Path, dir: &Path, out: &mut BTreeMap<String, Vec<u8>>) {
+        for entry in std::fs::read_dir(dir).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                walk(root, &path, out);
+            } else {
+                let rel = path
+                    .strip_prefix(root)
+                    .unwrap()
+                    .to_string_lossy()
+                    .into_owned();
+                out.insert(rel, std::fs::read(&path).unwrap());
+            }
+        }
+    }
+    let mut out = BTreeMap::new();
+    walk(root, root, &mut out);
+    out
+}
+
+#[track_caller]
+fn assert_same(actual: &BTreeMap<String, Vec<u8>>, expected: &BTreeMap<String, Vec<u8>>) {
+    let keys = |m: &BTreeMap<String, Vec<u8>>| m.keys().cloned().collect::<Vec<_>>();
+    assert_eq!(keys(actual), keys(expected), "set of files differs");
+    for (path, bytes) in expected {
+        assert!(actual[path] == *bytes, "{path} differs");
+    }
+}
+
+fn changeset(base: &str, ops: Value, dry_run: bool) -> Changeset {
+    serde_json::from_value(json!({"base_revision": base, "ops": ops, "dry_run": dry_run})).unwrap()
+}
+
+fn rev(dir: &Path) -> String {
+    revision(dir).unwrap().revision
+}
+
+fn add_customer() -> Value {
+    json!([
+        {"op":"add_namespace","name":"public","ref":"ns"},
+        {"op":"add_entity","namespace":"@ns","name":"customer","ref":"customer",
+         "fields":[{"name":"id","type":{"kind":"int","bits":64}},
+                   {"name":"email","type":{"kind":"text"}}],
+         "primary_key":["id"]},
+    ])
+}
+
+#[test]
+fn init_ignores_the_databee_and_out_directories() {
+    let (_tmp, dir) = project();
+    let ignore = std::fs::read_to_string(dir.join(".gitignore")).unwrap();
+    assert!(ignore.lines().any(|l| l == ".databee/"));
+    // Data exports can hold personal data.
+    assert!(ignore.lines().any(|l| l == "out/"));
+}
+
+#[test]
+fn applies_writes_files_and_reports_labels_and_revision() {
+    let (_tmp, dir) = project();
+    let base = rev(&dir);
+    let report = apply_changeset_system(&dir, &changeset(&base, add_customer(), false)).unwrap();
+    assert!(report.applied, "{:?}", report.diagnostics);
+    assert_eq!(report.labels.len(), 2);
+    assert_eq!(report.revision, rev(&dir));
+    assert_ne!(report.revision, base);
+    let paths: Vec<_> = report
+        .changed_files
+        .iter()
+        .map(|f| f.path.as_str())
+        .collect();
+    assert!(paths.contains(&"schema/public/customer.json"), "{paths:?}");
+    assert!(dir.join(".databee/history/000001.json").exists());
+    let loaded = databee_core::project::open(&dir).unwrap();
+    assert!(loaded.diagnostics.iter().all(|d| !d.is_error()));
+}
+
+#[test]
+fn stale_base_revision_is_rejected_without_writing() {
+    let (_tmp, dir) = project();
+    let before = tree(&dir);
+    let report =
+        apply_changeset_system(&dir, &changeset(&"0".repeat(64), add_customer(), false)).unwrap();
+    assert!(!report.applied);
+    assert_eq!(report.diagnostics[0].rule_id, "DB-CHG-001");
+    assert_same(&tree(&dir), &before);
+}
+
+#[test]
+fn unresolved_references_are_all_reported_and_nothing_is_written() {
+    let (_tmp, dir) = project();
+    let before = tree(&dir);
+    let ops = json!([
+        {"op":"add_namespace","name":"public"},
+        {"op":"drop_entity","entity":"public.nope"},
+        {"op":"add_field","entity":"@gone","field":{"name":"x","type":{"kind":"bool"}}},
+    ]);
+    let report = apply_changeset_system(&dir, &changeset(&rev(&dir), ops, false)).unwrap();
+    assert!(!report.applied);
+    let codes: Vec<_> = report
+        .diagnostics
+        .iter()
+        .map(|d| d.rule_id.as_str())
+        .collect();
+    assert_eq!(codes, ["DB-CHG-002", "DB-CHG-002"]);
+    assert_same(&tree(&dir), &before);
+}
+
+#[test]
+fn a_changeset_that_fails_validation_is_rejected_as_a_whole() {
+    let (_tmp, dir) = project();
+    let base = rev(&dir);
+    assert!(
+        apply_changeset_system(&dir, &changeset(&base, add_customer(), false))
+            .unwrap()
+            .applied
+    );
+    let before = tree(&dir);
+    // The first operation is fine, the second creates a foreign key between incompatible types.
+    let ops = json!([
+        {"op":"add_entity","namespace":"public","name":"note","ref":"note",
+         "fields":[{"name":"id","type":{"kind":"int","bits":64}},
+                   {"name":"customer_id","type":{"kind":"text"}}],
+         "primary_key":["id"]},
+        {"op":"add_foreign_key","entity":"@note","fields":["customer_id"],
+         "target_entity":"public.customer"},
+    ]);
+    let report = apply_changeset_system(&dir, &changeset(&rev(&dir), ops, false)).unwrap();
+    assert!(!report.applied);
+    assert!(
+        report
+            .diagnostics
+            .iter()
+            .any(|d| d.rule_id == "DB-VAL-007" && d.is_error()),
+        "{:?}",
+        report.diagnostics
+    );
+    assert_same(&tree(&dir), &before);
+}
+
+#[test]
+fn dry_run_writes_nothing_and_keeps_the_revision() {
+    let (_tmp, dir) = project();
+    let before = tree(&dir);
+    let base = rev(&dir);
+    let dry = apply_changeset_system(&dir, &changeset(&base, add_customer(), true)).unwrap();
+    assert!(!dry.applied && dry.dry_run);
+    assert!(!dry.changed_files.is_empty());
+    assert_same(&tree(&dir), &before);
+    assert_eq!(dry.revision, base);
+    assert_eq!(dry.labels.len(), 2);
+}
+
+#[test]
+fn undo_restores_the_bytes_and_removes_the_entry() {
+    let (_tmp, dir) = project();
+    let start = tree(&dir);
+    let base = rev(&dir);
+    apply_changeset_system(&dir, &changeset(&base, add_customer(), false)).unwrap();
+    let second = json!([
+        {"op":"rename_entity","entity":"public.customer","new_name":"client"},
+        {"op":"add_field","entity":"public.client","field":{"name":"note","type":{"kind":"text"},"nullable":true}},
+    ]);
+    let mid = tree(&dir);
+    let report = apply_changeset_system(&dir, &changeset(&rev(&dir), second, false)).unwrap();
+    assert!(report.applied, "{:?}", report.diagnostics);
+    // The rename moves the file.
+    assert!(dir.join("schema/public/client.json").exists());
+    assert!(!dir.join("schema/public/customer.json").exists());
+
+    let undone = undo(&dir).unwrap();
+    assert!(undone.undone, "{:?}", undone.diagnostics);
+    assert_eq!(undone.history_entry, Some(2));
+    assert_same(&tree(&dir), &mid);
+    assert_eq!(undone.revision, rev(&dir));
+
+    assert!(undo(&dir).unwrap().undone);
+    let without_history: BTreeMap<_, _> = tree(&dir);
+    assert_same(&without_history, &start);
+    let nothing = undo(&dir).unwrap();
+    assert!(!nothing.undone);
+    assert_eq!(nothing.diagnostics[0].rule_id, "DB-CHG-003");
+}
+
+#[test]
+fn undo_refuses_after_the_project_changed() {
+    let (_tmp, dir) = project();
+    apply_changeset_system(&dir, &changeset(&rev(&dir), add_customer(), false)).unwrap();
+    // A hand edit: add a comment to the entity file.
+    let file = dir.join("schema/public/customer.json");
+    let mut value: Value = serde_json::from_str(&std::fs::read_to_string(&file).unwrap()).unwrap();
+    value["comment"] = json!("edited by hand");
+    std::fs::write(&file, serde_json::to_string_pretty(&value).unwrap()).unwrap();
+    let before = tree(&dir);
+    let report = undo(&dir).unwrap();
+    assert!(!report.undone);
+    assert_eq!(report.diagnostics[0].rule_id, "DB-CHG-003");
+    assert_same(&tree(&dir), &before);
+}
+
+#[cfg(unix)]
+#[test]
+fn a_failing_write_restores_every_file_and_leaves_no_history() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let (_tmp, dir) = project();
+    apply_changeset_system(&dir, &changeset(&rev(&dir), add_customer(), false)).unwrap();
+    let before = tree(&dir);
+    let locked = dir.join("schema/public");
+    std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o555)).unwrap();
+    // Writing `schema/other/...` and `schema/namespaces.json` works, `schema/public/...` fails.
+    let ops = json!([
+        {"op":"add_namespace","name":"other","ref":"o"},
+        {"op":"add_entity","namespace":"@o","name":"a","fields":[{"name":"id","type":{"kind":"int","bits":32}}],"primary_key":["id"]},
+        {"op":"add_entity","namespace":"public","name":"b","fields":[{"name":"id","type":{"kind":"int","bits":32}}],"primary_key":["id"]},
+    ]);
+    let result = apply_changeset_system(&dir, &changeset(&rev(&dir), ops, false));
+    std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o755)).unwrap();
+    if result.is_ok() {
+        // Running with rights that ignore permissions (e.g. root): nothing to test.
+        return;
+    }
+    assert!(result.is_err());
+    assert_same(&tree(&dir), &before);
+    assert!(!dir.join("schema/other").exists());
+}
+
+#[test]
+fn schema_get_lists_entities_and_the_revision() {
+    let (_tmp, dir) = project();
+    apply_changeset_system(&dir, &changeset(&rev(&dir), add_customer(), false)).unwrap();
+    let view = databee_core::schema_get(&dir).unwrap();
+    assert_eq!(view.revision, rev(&dir));
+    let customer = &view.entities[0];
+    assert_eq!(customer.qualified_name, "public.customer");
+    assert_eq!(customer.primary_key.as_ref().unwrap().fields, ["id"]);
+}
+
+#[test]
+fn apply_fix_rejects_stale_revisions_and_unknown_findings() {
+    let (_tmp, dir) = project();
+    let current = rev(&dir);
+    let stale = databee_core::apply_fix(&dir, "0000", "PG-X", None, None).unwrap();
+    assert!(!stale.applied);
+    assert_eq!(stale.diagnostics[0].rule_id, "DB-CHG-001");
+    assert_eq!(stale.revision, current);
+    let err = databee_core::apply_fix(&dir, &current, "PG-X", None, None).unwrap_err();
+    assert!(err.to_string().contains("no finding"));
+}
+
+#[test]
+fn a_field_is_marked_sensitive_through_a_changeset_and_shows_in_schema_get() {
+    let (_tmp, dir) = project();
+    let mut ops = add_customer();
+    ops.as_array_mut().unwrap()[1]["fields"][1]["sensitive"] = json!(true);
+    let first = apply_changeset_system(&dir, &changeset(&rev(&dir), ops, false)).unwrap();
+    assert!(first.applied, "{:?}", first.diagnostics);
+    let view = databee_core::schema_get(&dir).unwrap();
+    let fields = &view.entities[0].fields;
+    assert!(!fields[0].sensitive && fields[1].sensitive);
+    let text = std::fs::read_to_string(dir.join("schema/public/customer.json")).unwrap();
+    assert_eq!(text.matches("\"sensitive\": true").count(), 1, "{text}");
+
+    // Unmarking removes the key from the file again.
+    let off = json!([{"op":"alter_field","field":"public.customer.email","sensitive":false}]);
+    let second = apply_changeset_system(&dir, &changeset(&rev(&dir), off, false)).unwrap();
+    assert!(second.applied, "{:?}", second.diagnostics);
+    let text = std::fs::read_to_string(dir.join("schema/public/customer.json")).unwrap();
+    assert!(!text.contains("sensitive"), "{text}");
+}
+
+fn add_unindexed_note() -> Value {
+    json!([
+        {"op":"add_entity","namespace":"public","name":"note","ref":"note",
+         "fields":[{"name":"id","type":{"kind":"int","bits":64}},
+                   {"name":"customer_id","type":{"kind":"int","bits":64}}],
+         "primary_key":["id"]},
+        {"op":"add_foreign_key","entity":"@note","fields":["customer_id"],
+         "target_entity":"public.customer"},
+    ])
+}
+
+#[test]
+fn an_applied_fix_is_recorded_and_undone_before_the_changeset() {
+    let (_tmp, dir) = project();
+    apply_changeset_system(&dir, &changeset(&rev(&dir), add_customer(), false)).unwrap();
+    let after_customer = tree(&dir);
+    let report =
+        apply_changeset_system(&dir, &changeset(&rev(&dir), add_unindexed_note(), false)).unwrap();
+    assert!(report.applied, "{:?}", report.diagnostics);
+    let after_note = tree(&dir);
+
+    let lint = databee_core::lint(&dir, false, None).unwrap();
+    let finding = lint
+        .diagnostics
+        .iter()
+        .find(|d| d.rule_id == "PG002")
+        .expect("PG002 finding");
+    let fix = databee_core::apply_fix(
+        &dir,
+        &rev(&dir),
+        "PG002",
+        finding.target,
+        finding.json_path.as_deref(),
+    )
+    .unwrap();
+    assert!(fix.applied, "{:?}", fix.diagnostics);
+    let after_fix = tree(&dir);
+    assert_ne!(after_fix, after_note);
+    assert!(
+        !databee_core::lint(&dir, false, None)
+            .unwrap()
+            .diagnostics
+            .iter()
+            .any(|d| d.rule_id == "PG002")
+    );
+
+    let first = undo(&dir).unwrap();
+    assert!(first.undone, "{:?}", first.diagnostics);
+    assert_eq!(first.history_entry, Some(3));
+    assert_eq!(first.revision, rev(&dir));
+    assert_same(
+        &tree_without_history(&dir),
+        &tree_without_history_of(&after_note),
+    );
+
+    let second = undo(&dir).unwrap();
+    assert!(second.undone, "{:?}", second.diagnostics);
+    assert_same(
+        &tree_without_history(&dir),
+        &tree_without_history_of(&after_customer),
+    );
+}
+
+#[test]
+fn a_fix_that_applies_nothing_writes_no_history_entry() {
+    let (_tmp, dir) = project();
+    apply_changeset_system(&dir, &changeset(&rev(&dir), add_customer(), false)).unwrap();
+    let history = |dir: &Path| {
+        std::fs::read_dir(dir.join(".databee/history"))
+            .unwrap()
+            .count()
+    };
+    let before = history(&dir);
+    let report = databee_core::lint(&dir, true, None).unwrap();
+    assert!(report.applied.is_empty());
+    assert_eq!(history(&dir), before);
+}
+
+fn tree_without_history_of(t: &BTreeMap<String, Vec<u8>>) -> BTreeMap<String, Vec<u8>> {
+    t.iter()
+        .filter(|(k, _)| !k.starts_with(".databee/"))
+        .map(|(k, v)| (k.clone(), v.clone()))
+        .collect()
+}
+
+fn tree_without_history(dir: &Path) -> BTreeMap<String, Vec<u8>> {
+    tree_without_history_of(&tree(dir))
+}
+
+#[test]
+fn undo_status_follows_history_and_the_project_revision() {
+    let (_tmp, dir) = project();
+    let empty = undo_status(&dir).unwrap();
+    assert!(!empty.available && empty.history_entry.is_none());
+    assert_eq!(empty.diagnostics[0].rule_id, "DB-CHG-003");
+
+    apply_changeset_system(&dir, &changeset(&rev(&dir), add_customer(), false)).unwrap();
+    let second = json!([{"op":"rename_entity","entity":"public.customer","new_name":"client"}]);
+    apply_changeset_system(&dir, &changeset(&rev(&dir), second, false)).unwrap();
+    let status = undo_status(&dir).unwrap();
+    assert!(status.available, "{:?}", status.diagnostics);
+    assert_eq!(status.history_entry, Some(2));
+    assert!(status.diagnostics.is_empty());
+    assert_eq!(status.revision, rev(&dir));
+
+    let before = tree(&dir);
+    undo_status(&dir).unwrap();
+    assert_same(&tree(&dir), &before);
+
+    assert!(undo(&dir).unwrap().undone);
+    let after_undo = undo_status(&dir).unwrap();
+    assert!(after_undo.available);
+    assert_eq!(after_undo.history_entry, Some(1));
+
+    let file = dir.join("schema/public/customer.json");
+    let mut value: Value = serde_json::from_str(&std::fs::read_to_string(&file).unwrap()).unwrap();
+    value["comment"] = json!("edited by hand");
+    std::fs::write(&file, serde_json::to_string_pretty(&value).unwrap()).unwrap();
+    let blocked = undo_status(&dir).unwrap();
+    assert!(!blocked.available);
+    assert_eq!(blocked.diagnostics[0].rule_id, "DB-CHG-003");
+}

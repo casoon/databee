@@ -1,0 +1,115 @@
+{
+  "$schema": "../../.databee/schemas/entity.schema.json",
+  "id": "01M8SN6W83J7MN6YSQAN25DPVN",
+  "namespace": "01M8SN6W7ZX2T5A32ZP1XQFEQB",
+  "name": "orders",
+  "kind": "table",
+  "fields": [
+    {
+      "id": "01M8SN6W84RHZND7ZXBHH63V2A",
+      "name": "id",
+      "type": {
+        "kind": "int",
+        "bits": 64
+      },
+      "nullable": false,
+      "extensions": {
+        "sqlite": {
+          "version": 1,
+          "data": {
+            "affinity": "integer"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN6W84WYFJ5XD27PW8VF13",
+      "name": "customer_id",
+      "type": {
+        "kind": "int",
+        "bits": 64
+      },
+      "nullable": false,
+      "extensions": {
+        "sqlite": {
+          "version": 1,
+          "data": {
+            "affinity": "integer"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN6W849RH42DX63VZ8RNBF",
+      "name": "placed_at",
+      "type": {
+        "kind": "text"
+      },
+      "nullable": false,
+      "extensions": {
+        "sqlite": {
+          "version": 1,
+          "data": {
+            "affinity": "text"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN6W84P6RATF0EFW8YWJKS",
+      "name": "note",
+      "type": {
+        "kind": "text"
+      },
+      "nullable": true,
+      "extensions": {
+        "sqlite": {
+          "version": 1,
+          "data": {
+            "affinity": "text"
+          }
+        }
+      }
+    }
+  ],
+  "primary_key": {
+    "id": "01M8SN6W848VMB6NH0EV2EZEZE",
+    "fields": [
+      "01M8SN6W84RHZND7ZXBHH63V2A"
+    ]
+  },
+  "foreign_keys": [
+    {
+      "id": "01M8SN6W87GCE2BCYXKBSQ3MM0",
+      "name": "fk_orders_customer_id",
+      "name_generated": true,
+      "fields": [
+        "01M8SN6W84WYFJ5XD27PW8VF13"
+      ],
+      "target_entity": "01M8SN6W82YC7X95H6F53KYHK7",
+      "target_fields": [
+        "01M8SN6W83AFVBWZ97MQK5W0MS"
+      ],
+      "on_delete": "cascade",
+      "on_update": "restrict"
+    }
+  ],
+  "indexes": [
+    {
+      "id": "01M8SN6W87P3GKMQ56069J87HN",
+      "name": "idx_orders_open",
+      "parts": [
+        {
+          "field": "01M8SN6W84WYFJ5XD27PW8VF13"
+        },
+        {
+          "field": "01M8SN6W849RH42DX63VZ8RNBF"
+        }
+      ],
+      "predicate": {
+        "source": "note IS NULL",
+        "canonical": "note IS NULL"
+      }
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+---
+source: crates/databee-viz/tests/erd.rs
+expression: "erd_mermaid(&extended(), &ErdOptions::default())"
+---
+erDiagram
+    customer {
+        bigint id PK "Surrogate key"
+        citext email UK
+        varchar(200) name
+        timestamptz created_at
+    }
+    customer_profile["customer profile"] {
+        bigint customer_id FK, UK
+        text bio_text
+    }
+    order {
+        bigint id PK
+        bigint customer_id FK
+        order_status status
+        numeric(12_2) total
+        timestamptz created_at
+    }
+    order_note {
+        bigint order_id FK
+    }
+    customer ||--o| customer_profile : "profile_customer_fkey"
+    customer ||--o{ order : "order_customer_id_fkey"
+    order |o--o{ order_note : "note_order_fkey"

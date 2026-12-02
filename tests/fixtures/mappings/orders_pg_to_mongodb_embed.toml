@@ -1,0 +1,17 @@
+# Orders embed their items, customers their orders and profile, products the keys of their
+# tags; what refers to other collections stays a reference.
+[columns."shop.orders.customer_id"]
+relationship = "embed"
+[columns."shop.order_items.order_id"]
+relationship = "embed"
+[columns."shop.order_items.product_id"]
+relationship = "reference"
+[columns."shop.customer_profiles.customer_id"]
+relationship = "embed"
+[columns."shop.product_tags.product_id"]
+relationship = "embed"
+[columns."shop.product_tags.tag_id"]
+relationship = "reference"
+
+[expressions."shop.orders.orders_paid_idx#predicate"]
+translate = '{"orders.status": "paid"}'

@@ -1,0 +1,125 @@
+{
+  "$schema": "../../.databee/schemas/entity.schema.json",
+  "id": "01M8SN6W82XG89V6FNMVW349J2",
+  "namespace": "01M8SN6W7ZX2T5A32ZP1XQFEQB",
+  "name": "loose",
+  "kind": "table",
+  "fields": [
+    {
+      "id": "01M8SN6W840R93HSQEZXE87HB5",
+      "name": "a",
+      "type": {
+        "kind": "native"
+      },
+      "nullable": true,
+      "extensions": {
+        "sqlite": {
+          "version": 1,
+          "data": {
+            "affinity": "blob",
+            "type": ""
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN6W84FVA5Y1SZ4DRYBQSR",
+      "name": "b",
+      "type": {
+        "kind": "native"
+      },
+      "nullable": true,
+      "extensions": {
+        "sqlite": {
+          "version": 1,
+          "data": {
+            "affinity": "numeric",
+            "type": "NUMERIC"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN6W84M7PJ93WMPFNJ4FWP",
+      "name": "c",
+      "type": {
+        "kind": "native"
+      },
+      "nullable": true,
+      "extensions": {
+        "sqlite": {
+          "version": 1,
+          "data": {
+            "affinity": "numeric",
+            "type": "WEIRD TYPE"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN6W845S60CR362JX8XTRW",
+      "name": "d",
+      "type": {
+        "kind": "int",
+        "bits": 64
+      },
+      "nullable": true,
+      "extensions": {
+        "sqlite": {
+          "version": 1,
+          "data": {
+            "affinity": "integer",
+            "type": "UNSIGNED BIG INT"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN6W84KXBF2Y9C7DT5QM63",
+      "name": "e",
+      "type": {
+        "kind": "text",
+        "max_len": 5
+      },
+      "nullable": true,
+      "extensions": {
+        "sqlite": {
+          "version": 1,
+          "data": {
+            "affinity": "text"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN6W84WR8XP5XAG26TBYJK",
+      "name": "f",
+      "type": {
+        "kind": "int",
+        "bits": 16
+      },
+      "nullable": true,
+      "extensions": {
+        "sqlite": {
+          "version": 1,
+          "data": {
+            "affinity": "integer",
+            "type": "TINYINT"
+          }
+        }
+      }
+    }
+  ],
+  "indexes": [
+    {
+      "id": "01M8SN6W86JZCXAZ39NBZBNQY4",
+      "name": "uq_loose_a",
+      "unique": true,
+      "parts": [
+        {
+          "field": "01M8SN6W840R93HSQEZXE87HB5"
+        }
+      ]
+    }
+  ]
+}

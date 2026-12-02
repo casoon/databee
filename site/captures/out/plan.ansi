@@ -1,0 +1,17 @@
+[1;96mPlan `ship-orders`[0m
+[2mhash:[0m   e401b33ff3ceb7960836a4007e544f1b256e662a596c61bcfeaef737a603fe09
+[2mfrom:[0m   snapshot:before
+[2mto:[0m     current
+[2mstatus:[0m [1;93mnot approved[0m
+[2msteps:[0m  3
+
+[2m  1.[0m ALTER TABLE "shop"."products" DROP COLUMN "price"
+     [[1;93mlock: ACCESS EXCLUSIVE[0m; [1;91mDESTRUCTIVE[0m]
+
+[2m  2.[0m ALTER TABLE "shop"."orders" ADD COLUMN "shipped_at" timestamp with time zone
+     [[1;93mlock: ACCESS EXCLUSIVE[0m]
+
+[2m  3.[0m ALTER TABLE "shop"."orders" ADD COLUMN "currency" text DEFAULT 'EUR' NOT NULL
+     [[1;93mlock: ACCESS EXCLUSIVE[0m]
+
+[1;93m⚠[0m Risks: 1 step destructive, 0 steps that rewrite a table

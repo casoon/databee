@@ -1,0 +1,93 @@
+{
+  "profiles": {
+    "reader": [
+      "schema_diff",
+      "schema_get",
+      "schema_summary",
+      "schema_validate",
+      "schema_visualize"
+    ],
+    "designer": [
+      "schema_add_entity",
+      "schema_add_field",
+      "schema_add_foreign_key",
+      "schema_apply_changeset",
+      "schema_undo"
+    ],
+    "generator": [
+      "generate_code",
+      "generate_dbml",
+      "generate_ddl"
+    ],
+    "planner": [
+      "migration_plan",
+      "migration_preview",
+      "migration_verify",
+      "plan_generate_alter",
+      "plan_show",
+      "schema_analyze",
+      "schema_snapshot",
+      "schema_transform"
+    ],
+    "operator": [
+      "migration_execute",
+      "migration_resume",
+      "plan_apply"
+    ],
+    "exporter": [
+      "export_check",
+      "export_list",
+      "export_profile_save",
+      "export_run"
+    ]
+  },
+  "exchange": {
+    "tool": "schema_apply_changeset",
+    "arguments": {
+      "base_revision": "961e5603db61…",
+      "dry_run": true,
+      "ops": [
+        {
+          "op": "add_field",
+          "entity": "shop.orders",
+          "field": {
+            "name": "shipped_at",
+            "type": {
+              "kind": "timestamp",
+              "tz": true
+            },
+            "nullable": true
+          }
+        }
+      ]
+    },
+    "reply": {
+      "applied": false,
+      "dry_run": true,
+      "changed_files": [
+        {
+          "path": "schema/domains.json",
+          "change": "modified"
+        },
+        {
+          "path": "schema/shop/orders.json",
+          "change": "modified"
+        }
+      ],
+      "diagnostics": [
+        {
+          "rule_id": "PG002",
+          "severity": "warning",
+          "file": "schema/shop/order_items.json",
+          "fix_available": true
+        },
+        {
+          "rule_id": "PG002",
+          "severity": "warning",
+          "file": "schema/shop/product_tags.json",
+          "fix_available": true
+        }
+      ]
+    }
+  }
+}

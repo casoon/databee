@@ -1,0 +1,12 @@
+---
+source: crates/databee-transform/tests/documents.rs
+expression: t.report.render_text(true)
+---
+mongodb -> postgres: complete, 10 exact, 36 equivalent, 7 lossy, 0 manual, 0 unsupported
+DB-TRF-018 lossy       shop.audit_log - collection options are not carried: capped, max, size; a capped collection evicts old documents, a table keeps every row
+DB-TRF-031 lossy       shop.customers.phone - the field is sometimes absent and sometimes null; both become NULL (schema/shop/customers.json /fields/5)
+DB-TRF-031 lossy       shop.customers.birthday - the field is sometimes absent and sometimes null; both become NULL (schema/shop/customers.json /fields/7)
+DB-TRF-031 lossy       shop.orders.coupon - the field is sometimes absent and sometimes null; both become NULL (schema/shop/orders.json /fields/7)
+DB-TRF-016 lossy       shop.orders.paid_total - the partial filter is left out as the mapping says; the index covers every row (schema/shop/orders.json /indexes/1)
+DB-TRF-014 lossy       shop.products.name_description_text - text index is left out (schema/shop/products.json /indexes/0)
+DB-TRF-016 lossy       shop.sessions.created_ttl - TTL (3600 s) is not carried: PostgreSQL does not delete expired rows, a scheduled job has to (schema/shop/sessions.json /indexes/0)

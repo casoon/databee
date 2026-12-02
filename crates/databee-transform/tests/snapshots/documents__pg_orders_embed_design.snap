@@ -1,0 +1,38 @@
+---
+source: crates/databee-transform/tests/documents.rs
+expression: design(&t.project)
+---
+customers Collection
+  _id Int { bits: B64 }
+  name Text { max_len: None }
+  email Text { max_len: None }
+  created_at Timestamp { tz: true }
+  customer_profiles Object<object> optional
+    bio Text { max_len: None } null
+    website Text { max_len: None } null
+  orders array of Object<array<object>>
+    id Int { bits: B64 }
+    placed_at Timestamp { tz: true }
+    status Text { max_len: None }
+    total Native<decimal>
+    order_items array of Object<array<object>>
+      line_no Int { bits: B32 }
+      product_id Int { bits: B64 }
+      qty Int { bits: B32 }
+      unit_price Native<decimal>
+  primary key (_id)
+  index customers_email_key unique (email)
+  index orders_paid_idx (orders.placed_at) where {"orders.status": "paid"}
+  reference order_items_product_id_fkey (orders.order_items.product_id) -> products [Declared]
+products Collection
+  _id Int { bits: B64 }
+  sku Text { max_len: None }
+  name Text { max_len: None }
+  price Native<decimal>
+  tags_ids array of Int { bits: B64 }
+  primary key (_id)
+  index products_sku_key unique (sku)
+tags Collection
+  _id Int { bits: B64 }
+  label Text { max_len: None }
+  primary key (_id)

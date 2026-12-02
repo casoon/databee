@@ -1,0 +1,39 @@
+[package]
+name = "databee-mongodb"
+description = "MongoDB adapter: discovery of collections, validators, indexes and sampled document structure"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+
+[features]
+live = ["dep:mongodb", "dep:futures-util", "databee-model/std-idgen"]
+
+[dependencies]
+databee-adapter.workspace = true
+databee-model.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+mongodb = { version = "3", optional = true }
+futures-util = { version = "0.3", optional = true, default-features = false }
+
+[dev-dependencies]
+databee-diff.workspace = true
+insta.workspace = true
+tokio.workspace = true
+futures-util = "0.3"
+mongodb = "3"
+
+[[test]]
+name = "introspect"
+required-features = ["live"]
+
+[[test]]
+name = "read"
+required-features = ["live"]
+
+[[test]]
+name = "script"
+required-features = ["live"]

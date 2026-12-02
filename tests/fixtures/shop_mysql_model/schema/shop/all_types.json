@@ -1,0 +1,464 @@
+{
+  "$schema": "../../.databee/schemas/entity.schema.json",
+  "id": "01M8SN1ZB82PF8S3BQ084VGHYC",
+  "namespace": "01M8SN1ZB5Q9ET174NWR6S0ZEM",
+  "name": "all_types",
+  "kind": "table",
+  "fields": [
+    {
+      "id": "01M8SN1ZBAGDYTTSCZ8E4X508B",
+      "name": "id",
+      "type": {
+        "kind": "int",
+        "bits": 32
+      },
+      "nullable": false
+    },
+    {
+      "id": "01M8SN1ZBATHDHCMKDPVDN5WFG",
+      "name": "c_tinyint",
+      "type": {
+        "kind": "int",
+        "bits": 16
+      },
+      "nullable": true,
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "type": "tinyint"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN1ZBAZSS93GZF26V75TME",
+      "name": "c_smallint",
+      "type": {
+        "kind": "int",
+        "bits": 16
+      },
+      "nullable": true
+    },
+    {
+      "id": "01M8SN1ZBA05QFYCR7B6G687W4",
+      "name": "c_mediumint",
+      "type": {
+        "kind": "int",
+        "bits": 32
+      },
+      "nullable": true,
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "type": "mediumint"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN1ZBATPGP4WCPSRB2Z64F",
+      "name": "c_int",
+      "type": {
+        "kind": "int",
+        "bits": 32
+      },
+      "nullable": true
+    },
+    {
+      "id": "01M8SN1ZBAPY3J1D4DDG7F69EJ",
+      "name": "c_bigint",
+      "type": {
+        "kind": "int",
+        "bits": 64
+      },
+      "nullable": true
+    },
+    {
+      "id": "01M8SN1ZBAW045M1900FCDS6HY",
+      "name": "c_decimal",
+      "type": {
+        "kind": "decimal",
+        "precision": 20,
+        "scale": 6
+      },
+      "nullable": true
+    },
+    {
+      "id": "01M8SN1ZBAQ8T0E01A23AP7GKC",
+      "name": "c_float",
+      "type": {
+        "kind": "float",
+        "bits": 32
+      },
+      "nullable": true
+    },
+    {
+      "id": "01M8SN1ZBA4J2BWM7PM1DHNXRB",
+      "name": "c_double",
+      "type": {
+        "kind": "float",
+        "bits": 64
+      },
+      "nullable": true
+    },
+    {
+      "id": "01M8SN1ZBAZ10K2Q7MR65DS70K",
+      "name": "c_bit",
+      "type": {
+        "kind": "native"
+      },
+      "nullable": true,
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "type": "bit(1)"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN1ZBA9CBPZASG1CA1HP5Q",
+      "name": "c_char",
+      "type": {
+        "kind": "text",
+        "max_len": 10
+      },
+      "nullable": true,
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_general_ci",
+            "type": "char(10)"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN1ZBAJAGP2AWFKT1RVK24",
+      "name": "c_varchar",
+      "type": {
+        "kind": "text",
+        "max_len": 255
+      },
+      "nullable": true,
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_general_ci"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN1ZBA4YVRJSPZEH53MCRB",
+      "name": "c_tinytext",
+      "type": {
+        "kind": "text"
+      },
+      "nullable": true,
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_general_ci",
+            "type": "tinytext"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN1ZBADYKDFRXVRBKFCNXB",
+      "name": "c_text",
+      "type": {
+        "kind": "text"
+      },
+      "nullable": true,
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_general_ci"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN1ZBAP0AFDQ3DK1X93K1H",
+      "name": "c_mediumtext",
+      "type": {
+        "kind": "text"
+      },
+      "nullable": true,
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_general_ci",
+            "type": "mediumtext"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN1ZBAZ5HFV9CHD0X82EQ6",
+      "name": "c_longtext",
+      "type": {
+        "kind": "text"
+      },
+      "nullable": true,
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_general_ci",
+            "type": "longtext"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN1ZBA1QK19G3AA20BATZ2",
+      "name": "c_binary",
+      "type": {
+        "kind": "bytes"
+      },
+      "nullable": true,
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "type": "binary(16)"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN1ZBAMW7E3NCJH02SAW6N",
+      "name": "c_varbinary",
+      "type": {
+        "kind": "bytes"
+      },
+      "nullable": true,
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "type": "varbinary(64)"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN1ZBACXEZH97BKV480ZCV",
+      "name": "c_tinyblob",
+      "type": {
+        "kind": "bytes"
+      },
+      "nullable": true,
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "type": "tinyblob"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN1ZBA6RJKGX5TZ8B5QWG9",
+      "name": "c_blob",
+      "type": {
+        "kind": "bytes"
+      },
+      "nullable": true
+    },
+    {
+      "id": "01M8SN1ZBAY5BBZDEQ6XX6TYBE",
+      "name": "c_mediumblob",
+      "type": {
+        "kind": "bytes"
+      },
+      "nullable": true,
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "type": "mediumblob"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN1ZBAKYPPVKDZRR3NGJMK",
+      "name": "c_longblob",
+      "type": {
+        "kind": "bytes"
+      },
+      "nullable": true,
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "type": "longblob"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN1ZBAVY0YYZ1B32C2ZXMF",
+      "name": "c_date",
+      "type": {
+        "kind": "date"
+      },
+      "nullable": true
+    },
+    {
+      "id": "01M8SN1ZBA4VCF6SZYYYZX028Z",
+      "name": "c_time",
+      "type": {
+        "kind": "time",
+        "tz": false
+      },
+      "nullable": true,
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "type": "time(3)"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN1ZBA4EJ6794JFJ1J91SP",
+      "name": "c_datetime",
+      "type": {
+        "kind": "timestamp",
+        "tz": false
+      },
+      "nullable": true
+    },
+    {
+      "id": "01M8SN1ZBAXMF66W7VCFBT6Z5H",
+      "name": "c_timestamp",
+      "type": {
+        "kind": "timestamp",
+        "tz": true
+      },
+      "nullable": true
+    },
+    {
+      "id": "01M8SN1ZBAEQNYVZ5XX80Z802G",
+      "name": "c_year",
+      "type": {
+        "kind": "native"
+      },
+      "nullable": true,
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "type": "year"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN1ZBA676MP90V2285CKCG",
+      "name": "c_enum",
+      "type": {
+        "kind": "native"
+      },
+      "nullable": true,
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_general_ci",
+            "type": "enum('x','y z','it''s')",
+            "values": [
+              "x",
+              "y z",
+              "it's"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN1ZBAMKJC4D222GZYJ445",
+      "name": "c_set",
+      "type": {
+        "kind": "native"
+      },
+      "nullable": true,
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_general_ci",
+            "type": "set('a','b','c')",
+            "values": [
+              "a",
+              "b",
+              "c"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN1ZBA3Q2PG3G4EJ56XPP2",
+      "name": "c_json",
+      "type": {
+        "kind": "json"
+      },
+      "nullable": true
+    },
+    {
+      "id": "01M8SN1ZBA4ZC288CDSYEWVTJF",
+      "name": "c_geometry",
+      "type": {
+        "kind": "native"
+      },
+      "nullable": true,
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "type": "geometry"
+          }
+        }
+      }
+    }
+  ],
+  "primary_key": {
+    "id": "01M8SN1ZBDHDMJHKQ95ARB6YKS",
+    "fields": [
+      "01M8SN1ZBAGDYTTSCZ8E4X508B"
+    ]
+  },
+  "extensions": {
+    "mysql": {
+      "version": 1,
+      "data": {
+        "charset": "utf8mb4",
+        "collation": "utf8mb4_general_ci",
+        "engine": "InnoDB"
+      }
+    }
+  }
+}

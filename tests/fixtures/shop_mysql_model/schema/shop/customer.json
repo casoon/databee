@@ -1,0 +1,350 @@
+{
+  "$schema": "../../.databee/schemas/entity.schema.json",
+  "id": "01M8SN1ZB8NN90WC1C9W4PMST9",
+  "namespace": "01M8SN1ZB5Q9ET174NWR6S0ZEM",
+  "name": "customer",
+  "kind": "table",
+  "comment": "Customers of the shop",
+  "fields": [
+    {
+      "id": "01M8SN1ZBAXM6DPJ8SR536CCQV",
+      "name": "id",
+      "type": {
+        "kind": "int",
+        "bits": 64
+      },
+      "nullable": false,
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "auto_increment": true,
+            "type": "bigint unsigned",
+            "unsigned": true
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN1ZBAZ33T7NA6F1V82APF",
+      "name": "email",
+      "type": {
+        "kind": "text",
+        "max_len": 190
+      },
+      "nullable": false,
+      "comment": "Login, unique ignoring case",
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_general_ci"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN1ZBAAYV5A3RKSE2TDQNT",
+      "name": "name",
+      "type": {
+        "kind": "text",
+        "max_len": 100
+      },
+      "nullable": false,
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_general_ci"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN1ZBAV2JRENW4BDC5N983",
+      "name": "country",
+      "type": {
+        "kind": "text",
+        "max_len": 2
+      },
+      "nullable": false,
+      "default": {
+        "source": "'DE'",
+        "canonical": "'DE'"
+      },
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "charset": "ascii",
+            "collation": "ascii_bin",
+            "type": "char(2)"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN1ZBAX9TM0N6FKQB1VA17",
+      "name": "is_active",
+      "type": {
+        "kind": "int",
+        "bits": 16
+      },
+      "nullable": false,
+      "default": {
+        "source": "1",
+        "canonical": "1"
+      },
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "type": "tinyint(1)"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN1ZBAHVEA19DC5FP48V5H",
+      "name": "balance",
+      "type": {
+        "kind": "decimal",
+        "precision": 12,
+        "scale": 2
+      },
+      "nullable": false,
+      "default": {
+        "source": "0.00",
+        "canonical": "0.00"
+      }
+    },
+    {
+      "id": "01M8SN1ZBAJK1FZ6VCHVMSMQ5T",
+      "name": "rating",
+      "type": {
+        "kind": "float",
+        "bits": 32
+      },
+      "nullable": true
+    },
+    {
+      "id": "01M8SN1ZBANEG0FRKBPQTD5GEN",
+      "name": "ratio",
+      "type": {
+        "kind": "float",
+        "bits": 64
+      },
+      "nullable": true
+    },
+    {
+      "id": "01M8SN1ZBAH4TDMNWSXGFC660P",
+      "name": "flags",
+      "type": {
+        "kind": "native"
+      },
+      "nullable": true,
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "type": "bit(8)"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN1ZBAY3G3TF088BQHB5ER",
+      "name": "bio",
+      "type": {
+        "kind": "text"
+      },
+      "nullable": true,
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_general_ci"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN1ZBAG7KRQ89KHTNSWVSB",
+      "name": "birthday",
+      "type": {
+        "kind": "date"
+      },
+      "nullable": true
+    },
+    {
+      "id": "01M8SN1ZBA5F1Z9QKS3N4MZSVH",
+      "name": "last_login",
+      "type": {
+        "kind": "timestamp",
+        "tz": false
+      },
+      "nullable": true,
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "type": "datetime(6)"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN1ZBARBMAM3QDMWEFS6GT",
+      "name": "created_at",
+      "type": {
+        "kind": "timestamp",
+        "tz": true
+      },
+      "nullable": false,
+      "default": {
+        "source": "CURRENT_TIMESTAMP",
+        "canonical": "CURRENT_TIMESTAMP"
+      }
+    },
+    {
+      "id": "01M8SN1ZBARQ070JDXTPN128SW",
+      "name": "updated_at",
+      "type": {
+        "kind": "timestamp",
+        "tz": true
+      },
+      "nullable": false,
+      "default": {
+        "source": "CURRENT_TIMESTAMP",
+        "canonical": "CURRENT_TIMESTAMP"
+      },
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "on_update": "CURRENT_TIMESTAMP"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN1ZBA0NW35XRD9KGSPB0N",
+      "name": "status",
+      "type": {
+        "kind": "native"
+      },
+      "nullable": false,
+      "default": {
+        "source": "'new'",
+        "canonical": "'new'"
+      },
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_general_ci",
+            "type": "enum('new','active','blocked')",
+            "values": [
+              "new",
+              "active",
+              "blocked"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN1ZBADNAGXA1DNDCTPYZ7",
+      "name": "tags",
+      "type": {
+        "kind": "native"
+      },
+      "nullable": true,
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_general_ci",
+            "type": "set('vip','newsletter','beta')",
+            "values": [
+              "vip",
+              "newsletter",
+              "beta"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "primary_key": {
+    "id": "01M8SN1ZBDZP2KV1GV2VWV7HS4",
+    "fields": [
+      "01M8SN1ZBAXM6DPJ8SR536CCQV"
+    ]
+  },
+  "unique_keys": [
+    {
+      "id": "01M8SN1ZBD71RMA9X4A5K14C8D",
+      "name": "uq_customer_email",
+      "fields": [
+        "01M8SN1ZBAZ33T7NA6F1V82APF"
+      ]
+    }
+  ],
+  "indexes": [
+    {
+      "id": "01M8SN1ZBD1NXTB6YC2NXRMWAD",
+      "name": "ft_customer_bio",
+      "parts": [
+        {
+          "field": "01M8SN1ZBAY3G3TF088BQHB5ER"
+        }
+      ],
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "method": "FULLTEXT"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN1ZBDP8TRCCF2V99W9QGE",
+      "name": "idx_customer_name",
+      "parts": [
+        {
+          "field": "01M8SN1ZBAAYV5A3RKSE2TDQNT"
+        }
+      ],
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "method": "BTREE",
+            "parts": [
+              {
+                "prefix": 20
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "extensions": {
+    "mysql": {
+      "version": 1,
+      "data": {
+        "charset": "utf8mb4",
+        "collation": "utf8mb4_general_ci",
+        "engine": "InnoDB"
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+---
+source: crates/databee-transform/tests/transform.rs
+expression: "fit.targets.iter().map(|t| (t.dialect, t.score, t.rating)).collect::<Vec<_>>()"
+---
+[
+  [
+    "postgres",
+    98,
+    "excellent"
+  ],
+  [
+    "mysql",
+    81,
+    "good"
+  ],
+  [
+    "mssql",
+    77,
+    "good"
+  ],
+  [
+    "sqlite",
+    71,
+    "workable"
+  ],
+  [
+    "mongodb",
+    60,
+    "workable"
+  ]
+]

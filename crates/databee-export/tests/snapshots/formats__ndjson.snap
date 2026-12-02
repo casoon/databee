@@ -1,0 +1,7 @@
+---
+source: crates/databee-export/tests/formats.rs
+expression: "render(DataFormat::Ndjson)"
+---
+{"id":1,"name":"a, \"b\"\nc","ok":true,"price":"12.50","ratio":1e+20,"blob":"Zm9v","doc":{"k":[1,2.0]},"at":"2024-01-02T03:04:05.5Z","tags":["x","y z",null]}
+{"id":2,"name":"","ok":false,"price":"NaN","ratio":"NaN","blob":null,"doc":null,"at":null,"tags":[]}
+{"id":3,"name":"it's a \\ path\ttab","ok":null,"price":null,"ratio":null,"blob":null,"doc":null,"at":null,"tags":null}

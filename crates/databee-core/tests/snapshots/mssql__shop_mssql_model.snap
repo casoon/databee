@@ -1,0 +1,1602 @@
+---
+source: crates/databee-core/tests/mssql.rs
+assertion_line: 169
+expression: golden(&env.dir)
+---
+=== schema/namespaces.json
+{
+  "$schema": "../.databee/schemas/namespaces.schema.json",
+  "namespaces": [
+    {
+      "id": "id-1",
+      "name": "dbo"
+    },
+    {
+      "id": "id-2",
+      "name": "ref"
+    },
+    {
+      "id": "id-3",
+      "name": "shop",
+      "comment": "Tables of the shop"
+    }
+  ]
+}
+=== schema/ref/country.json
+{
+  "$schema": "../../.databee/schemas/entity.schema.json",
+  "id": "id-4",
+  "namespace": "id-2",
+  "name": "country",
+  "kind": "table",
+  "fields": [
+    {
+      "id": "id-5",
+      "name": "code",
+      "type": {
+        "kind": "text",
+        "max_len": 2
+      },
+      "nullable": false,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "collation": "Latin1_General_100_BIN2",
+            "type": "char(2)"
+          }
+        }
+      }
+    },
+    {
+      "id": "id-6",
+      "name": "name",
+      "type": {
+        "kind": "text",
+        "max_len": 100
+      },
+      "nullable": false
+    }
+  ],
+  "primary_key": {
+    "id": "id-7",
+    "name": "pk_country",
+    "fields": [
+      "id-5"
+    ]
+  }
+}
+=== schema/shop/all_types.json
+{
+  "$schema": "../../.databee/schemas/entity.schema.json",
+  "id": "id-8",
+  "namespace": "id-3",
+  "name": "all_types",
+  "kind": "table",
+  "fields": [
+    {
+      "id": "id-9",
+      "name": "id",
+      "type": {
+        "kind": "int",
+        "bits": 32
+      },
+      "nullable": false
+    },
+    {
+      "id": "id-10",
+      "name": "c_bit",
+      "type": {
+        "kind": "bool"
+      },
+      "nullable": true
+    },
+    {
+      "id": "id-11",
+      "name": "c_tinyint",
+      "type": {
+        "kind": "int",
+        "bits": 16
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "tinyint"
+          }
+        }
+      }
+    },
+    {
+      "id": "id-12",
+      "name": "c_smallint",
+      "type": {
+        "kind": "int",
+        "bits": 16
+      },
+      "nullable": true
+    },
+    {
+      "id": "id-13",
+      "name": "c_int",
+      "type": {
+        "kind": "int",
+        "bits": 32
+      },
+      "nullable": true
+    },
+    {
+      "id": "id-14",
+      "name": "c_bigint",
+      "type": {
+        "kind": "int",
+        "bits": 64
+      },
+      "nullable": true
+    },
+    {
+      "id": "id-15",
+      "name": "c_decimal",
+      "type": {
+        "kind": "decimal",
+        "precision": 18,
+        "scale": 4
+      },
+      "nullable": true
+    },
+    {
+      "id": "id-16",
+      "name": "c_numeric",
+      "type": {
+        "kind": "decimal",
+        "precision": 9,
+        "scale": 2
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "numeric(9,2)"
+          }
+        }
+      }
+    },
+    {
+      "id": "id-17",
+      "name": "c_money",
+      "type": {
+        "kind": "decimal",
+        "precision": 19,
+        "scale": 4
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "money"
+          }
+        }
+      }
+    },
+    {
+      "id": "id-18",
+      "name": "c_smallmoney",
+      "type": {
+        "kind": "decimal",
+        "precision": 10,
+        "scale": 4
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "smallmoney"
+          }
+        }
+      }
+    },
+    {
+      "id": "id-19",
+      "name": "c_real",
+      "type": {
+        "kind": "float",
+        "bits": 32
+      },
+      "nullable": true
+    },
+    {
+      "id": "id-20",
+      "name": "c_float",
+      "type": {
+        "kind": "float",
+        "bits": 64
+      },
+      "nullable": true
+    },
+    {
+      "id": "id-21",
+      "name": "c_char",
+      "type": {
+        "kind": "text",
+        "max_len": 3
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "char(3)"
+          }
+        }
+      }
+    },
+    {
+      "id": "id-22",
+      "name": "c_varchar",
+      "type": {
+        "kind": "text",
+        "max_len": 50
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "varchar(50)"
+          }
+        }
+      }
+    },
+    {
+      "id": "id-23",
+      "name": "c_nchar",
+      "type": {
+        "kind": "text",
+        "max_len": 5
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "nchar(5)"
+          }
+        }
+      }
+    },
+    {
+      "id": "id-24",
+      "name": "c_nvarchar",
+      "type": {
+        "kind": "text",
+        "max_len": 50
+      },
+      "nullable": true
+    },
+    {
+      "id": "id-25",
+      "name": "c_nvarchar_max",
+      "type": {
+        "kind": "text"
+      },
+      "nullable": true
+    },
+    {
+      "id": "id-26",
+      "name": "c_varchar_max",
+      "type": {
+        "kind": "text"
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "varchar(max)"
+          }
+        }
+      }
+    },
+    {
+      "id": "id-27",
+      "name": "c_text",
+      "type": {
+        "kind": "text"
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "text"
+          }
+        }
+      }
+    },
+    {
+      "id": "id-28",
+      "name": "c_ntext",
+      "type": {
+        "kind": "text"
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "ntext"
+          }
+        }
+      }
+    },
+    {
+      "id": "id-29",
+      "name": "c_binary",
+      "type": {
+        "kind": "bytes"
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "binary(4)"
+          }
+        }
+      }
+    },
+    {
+      "id": "id-30",
+      "name": "c_varbinary",
+      "type": {
+        "kind": "bytes"
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "varbinary(16)"
+          }
+        }
+      }
+    },
+    {
+      "id": "id-31",
+      "name": "c_varbinary_max",
+      "type": {
+        "kind": "bytes"
+      },
+      "nullable": true
+    },
+    {
+      "id": "id-32",
+      "name": "c_image",
+      "type": {
+        "kind": "bytes"
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "image"
+          }
+        }
+      }
+    },
+    {
+      "id": "id-33",
+      "name": "c_date",
+      "type": {
+        "kind": "date"
+      },
+      "nullable": true
+    },
+    {
+      "id": "id-34",
+      "name": "c_time",
+      "type": {
+        "kind": "time",
+        "tz": false
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "time(3)"
+          }
+        }
+      }
+    },
+    {
+      "id": "id-35",
+      "name": "c_datetime",
+      "type": {
+        "kind": "timestamp",
+        "tz": false
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "datetime"
+          }
+        }
+      }
+    },
+    {
+      "id": "id-36",
+      "name": "c_datetime2",
+      "type": {
+        "kind": "timestamp",
+        "tz": false
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "datetime2(5)"
+          }
+        }
+      }
+    },
+    {
+      "id": "id-37",
+      "name": "c_smalldatetime",
+      "type": {
+        "kind": "timestamp",
+        "tz": false
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "smalldatetime"
+          }
+        }
+      }
+    },
+    {
+      "id": "id-38",
+      "name": "c_datetimeoffset",
+      "type": {
+        "kind": "timestamp",
+        "tz": true
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "datetimeoffset(2)"
+          }
+        }
+      }
+    },
+    {
+      "id": "id-39",
+      "name": "c_uniqueidentifier",
+      "type": {
+        "kind": "uuid"
+      },
+      "nullable": true
+    },
+    {
+      "id": "id-40",
+      "name": "c_xml",
+      "type": {
+        "kind": "native"
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "xml"
+          }
+        }
+      }
+    },
+    {
+      "id": "id-41",
+      "name": "c_variant",
+      "type": {
+        "kind": "native"
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "sql_variant"
+          }
+        }
+      }
+    },
+    {
+      "id": "id-42",
+      "name": "c_hierarchyid",
+      "type": {
+        "kind": "native"
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "hierarchyid"
+          }
+        }
+      }
+    },
+    {
+      "id": "id-43",
+      "name": "c_geometry",
+      "type": {
+        "kind": "native"
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "geometry"
+          }
+        }
+      }
+    },
+    {
+      "id": "id-44",
+      "name": "c_geography",
+      "type": {
+        "kind": "native"
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "geography"
+          }
+        }
+      }
+    }
+  ],
+  "primary_key": {
+    "id": "id-45",
+    "name": "pk_all_types",
+    "fields": [
+      "id-9"
+    ]
+  }
+}
+=== schema/shop/category.json
+{
+  "$schema": "../../.databee/schemas/entity.schema.json",
+  "id": "id-46",
+  "namespace": "id-3",
+  "name": "category",
+  "kind": "table",
+  "comment": "Product categories",
+  "fields": [
+    {
+      "id": "id-47",
+      "name": "id",
+      "type": {
+        "kind": "int",
+        "bits": 32
+      },
+      "nullable": false,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "identity": {
+              "increment": 1,
+              "seed": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "id-48",
+      "name": "parent_id",
+      "type": {
+        "kind": "int",
+        "bits": 32
+      },
+      "nullable": true
+    },
+    {
+      "id": "id-49",
+      "name": "name",
+      "type": {
+        "kind": "text",
+        "max_len": 80
+      },
+      "nullable": false
+    },
+    {
+      "id": "id-50",
+      "name": "node",
+      "type": {
+        "kind": "native"
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "hierarchyid"
+          }
+        }
+      }
+    }
+  ],
+  "primary_key": {
+    "id": "id-51",
+    "name": "pk_category",
+    "fields": [
+      "id-47"
+    ]
+  },
+  "foreign_keys": [
+    {
+      "id": "id-52",
+      "name": "fk_category_parent",
+      "fields": [
+        "id-48"
+      ],
+      "target_entity": "id-46",
+      "target_fields": [
+        "id-47"
+      ]
+    }
+  ]
+}
+=== schema/shop/customer.json
+{
+  "$schema": "../../.databee/schemas/entity.schema.json",
+  "id": "id-53",
+  "namespace": "id-3",
+  "name": "customer",
+  "kind": "table",
+  "fields": [
+    {
+      "id": "id-54",
+      "name": "id",
+      "type": {
+        "kind": "int",
+        "bits": 64
+      },
+      "nullable": false,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "identity": {
+              "increment": 5,
+              "seed": 1000
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "id-55",
+      "name": "email",
+      "type": {
+        "kind": "text",
+        "max_len": 200
+      },
+      "nullable": false,
+      "comment": "Login, unique with case",
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "collation": "SQL_Latin1_General_CP1_CS_AS"
+          }
+        }
+      }
+    },
+    {
+      "id": "id-56",
+      "name": "display_name",
+      "type": {
+        "kind": "text",
+        "max_len": 80
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "varchar(80)"
+          }
+        }
+      }
+    },
+    {
+      "id": "id-57",
+      "name": "country",
+      "type": {
+        "kind": "text",
+        "max_len": 2
+      },
+      "nullable": false,
+      "default": {
+        "source": "('DE')",
+        "canonical": "('DE')"
+      },
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "collation": "Latin1_General_100_BIN2",
+            "default_name": "df_customer_country",
+            "type": "char(2)"
+          }
+        }
+      }
+    },
+    {
+      "id": "id-58",
+      "name": "is_active",
+      "type": {
+        "kind": "bool"
+      },
+      "nullable": false,
+      "default": {
+        "source": "((1))",
+        "canonical": "((1))"
+      }
+    },
+    {
+      "id": "id-59",
+      "name": "balance",
+      "type": {
+        "kind": "decimal",
+        "precision": 19,
+        "scale": 4
+      },
+      "nullable": false,
+      "default": {
+        "source": "((0))",
+        "canonical": "((0))"
+      },
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "money"
+          }
+        }
+      }
+    },
+    {
+      "id": "id-60",
+      "name": "rating",
+      "type": {
+        "kind": "float",
+        "bits": 32
+      },
+      "nullable": true
+    },
+    {
+      "id": "id-61",
+      "name": "ratio",
+      "type": {
+        "kind": "float",
+        "bits": 64
+      },
+      "nullable": true
+    },
+    {
+      "id": "id-62",
+      "name": "bio",
+      "type": {
+        "kind": "text"
+      },
+      "nullable": true
+    },
+    {
+      "id": "id-63",
+      "name": "birthday",
+      "type": {
+        "kind": "date"
+      },
+      "nullable": true
+    },
+    {
+      "id": "id-64",
+      "name": "created_at",
+      "type": {
+        "kind": "timestamp",
+        "tz": false
+      },
+      "nullable": false,
+      "default": {
+        "source": "(sysutcdatetime())",
+        "canonical": "(sysutcdatetime())"
+      },
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "default_name": "df_customer_created",
+            "type": "datetime2(3)"
+          }
+        }
+      }
+    }
+  ],
+  "primary_key": {
+    "id": "id-65",
+    "name": "pk_customer",
+    "fields": [
+      "id-54"
+    ],
+    "extensions": {
+      "mssql": {
+        "version": 1,
+        "data": {
+          "clustered": false
+        }
+      }
+    }
+  },
+  "unique_keys": [
+    {
+      "id": "id-66",
+      "name": "uq_customer_email",
+      "fields": [
+        "id-55"
+      ]
+    }
+  ],
+  "foreign_keys": [
+    {
+      "id": "id-67",
+      "name": "fk_customer_country",
+      "fields": [
+        "id-57"
+      ],
+      "target_entity": "id-4",
+      "target_fields": [
+        "id-5"
+      ],
+      "on_update": "cascade"
+    }
+  ],
+  "indexes": [
+    {
+      "id": "id-68",
+      "name": "ix_customer_created",
+      "parts": [
+        {
+          "field": "id-64"
+        }
+      ],
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "clustered": true,
+            "parts": [
+              {
+                "desc": true
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "id-69",
+      "name": "ux_customer_display",
+      "unique": true,
+      "parts": [
+        {
+          "field": "id-56"
+        }
+      ],
+      "predicate": {
+        "source": "[display_name] IS NOT NULL",
+        "canonical": "[display_name] IS NOT NULL"
+      }
+    }
+  ]
+}
+=== schema/shop/fact.json
+{
+  "$schema": "../../.databee/schemas/entity.schema.json",
+  "id": "id-70",
+  "namespace": "id-3",
+  "name": "fact",
+  "kind": "table",
+  "fields": [
+    {
+      "id": "id-71",
+      "name": "id",
+      "type": {
+        "kind": "int",
+        "bits": 32
+      },
+      "nullable": false
+    },
+    {
+      "id": "id-72",
+      "name": "amount",
+      "type": {
+        "kind": "decimal",
+        "precision": 12,
+        "scale": 2
+      },
+      "nullable": false
+    }
+  ],
+  "primary_key": {
+    "id": "id-73",
+    "name": "pk_fact",
+    "fields": [
+      "id-71"
+    ]
+  }
+}
+=== schema/shop/log_line.json
+{
+  "$schema": "../../.databee/schemas/entity.schema.json",
+  "id": "id-74",
+  "namespace": "id-3",
+  "name": "log_line",
+  "kind": "table",
+  "fields": [
+    {
+      "id": "id-75",
+      "name": "at",
+      "type": {
+        "kind": "timestamp",
+        "tz": false
+      },
+      "nullable": false,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "datetime2(0)"
+          }
+        }
+      }
+    },
+    {
+      "id": "id-76",
+      "name": "line",
+      "type": {
+        "kind": "text",
+        "max_len": 200
+      },
+      "nullable": false
+    }
+  ]
+}
+=== schema/shop/order.json
+{
+  "$schema": "../../.databee/schemas/entity.schema.json",
+  "id": "id-77",
+  "namespace": "id-3",
+  "name": "order",
+  "kind": "table",
+  "fields": [
+    {
+      "id": "id-78",
+      "name": "id",
+      "type": {
+        "kind": "int",
+        "bits": 32
+      },
+      "nullable": false,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "identity": {
+              "increment": 1,
+              "seed": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "id-79",
+      "name": "customer_id",
+      "type": {
+        "kind": "int",
+        "bits": 64
+      },
+      "nullable": false
+    },
+    {
+      "id": "id-80",
+      "name": "placed_at",
+      "type": {
+        "kind": "timestamp",
+        "tz": true
+      },
+      "nullable": false,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "datetimeoffset(3)"
+          }
+        }
+      }
+    },
+    {
+      "id": "id-81",
+      "name": "shipped_on",
+      "type": {
+        "kind": "date"
+      },
+      "nullable": true
+    },
+    {
+      "id": "id-82",
+      "name": "status",
+      "type": {
+        "kind": "text",
+        "max_len": 20
+      },
+      "nullable": false,
+      "default": {
+        "source": "('new')",
+        "canonical": "('new')"
+      },
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "default_name": "df_order_status",
+            "type": "varchar(20)"
+          }
+        }
+      }
+    },
+    {
+      "id": "id-83",
+      "name": "note",
+      "type": {
+        "kind": "text",
+        "max_len": 500
+      },
+      "nullable": true
+    }
+  ],
+  "primary_key": {
+    "id": "id-84",
+    "name": "pk_order",
+    "fields": [
+      "id-78"
+    ]
+  },
+  "foreign_keys": [
+    {
+      "id": "id-85",
+      "name": "fk_order_customer",
+      "fields": [
+        "id-79"
+      ],
+      "target_entity": "id-53",
+      "target_fields": [
+        "id-54"
+      ],
+      "on_delete": "cascade"
+    }
+  ],
+  "checks": [
+    {
+      "id": "id-86",
+      "name": "ck_order_status",
+      "expr": {
+        "source": "[status]='shipped' OR [status]='paid' OR [status]='new'",
+        "canonical": "[status]='shipped' OR [status]='paid' OR [status]='new'"
+      }
+    }
+  ],
+  "indexes": [
+    {
+      "id": "id-87",
+      "name": "ix_order_open",
+      "parts": [
+        {
+          "field": "id-79"
+        },
+        {
+          "field": "id-80"
+        }
+      ],
+      "predicate": {
+        "source": "[status]<>'shipped'",
+        "canonical": "[status]<>'shipped'"
+      },
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "parts": [
+              {},
+              {
+                "desc": true
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
+=== schema/shop/order_item.json
+{
+  "$schema": "../../.databee/schemas/entity.schema.json",
+  "id": "id-88",
+  "namespace": "id-3",
+  "name": "order_item",
+  "kind": "table",
+  "fields": [
+    {
+      "id": "id-89",
+      "name": "order_id",
+      "type": {
+        "kind": "int",
+        "bits": 32
+      },
+      "nullable": false
+    },
+    {
+      "id": "id-90",
+      "name": "line_no",
+      "type": {
+        "kind": "int",
+        "bits": 16
+      },
+      "nullable": false
+    },
+    {
+      "id": "id-91",
+      "name": "product_id",
+      "type": {
+        "kind": "int",
+        "bits": 32
+      },
+      "nullable": false
+    },
+    {
+      "id": "id-92",
+      "name": "qty",
+      "type": {
+        "kind": "int",
+        "bits": 32
+      },
+      "nullable": false,
+      "default": {
+        "source": "((1))",
+        "canonical": "((1))"
+      },
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "default_name": "df_item_qty"
+          }
+        }
+      }
+    }
+  ],
+  "primary_key": {
+    "id": "id-93",
+    "name": "pk_order_item",
+    "fields": [
+      "id-89",
+      "id-90"
+    ]
+  },
+  "foreign_keys": [
+    {
+      "id": "id-94",
+      "name": "fk_item_order",
+      "fields": [
+        "id-89"
+      ],
+      "target_entity": "id-77",
+      "target_fields": [
+        "id-78"
+      ],
+      "on_delete": "cascade"
+    },
+    {
+      "id": "id-95",
+      "name": "fk_item_product",
+      "fields": [
+        "id-91"
+      ],
+      "target_entity": "id-96",
+      "target_fields": [
+        "id-97"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "id-98",
+      "name": "ck_item_qty",
+      "expr": {
+        "source": "[qty]>(0)",
+        "canonical": "[qty]>(0)"
+      }
+    }
+  ]
+}
+=== schema/shop/product.json
+{
+  "$schema": "../../.databee/schemas/entity.schema.json",
+  "id": "id-96",
+  "namespace": "id-3",
+  "name": "product",
+  "kind": "table",
+  "fields": [
+    {
+      "id": "id-97",
+      "name": "id",
+      "type": {
+        "kind": "int",
+        "bits": 32
+      },
+      "nullable": false,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "identity": {
+              "increment": 1,
+              "seed": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "id-99",
+      "name": "category_id",
+      "type": {
+        "kind": "int",
+        "bits": 32
+      },
+      "nullable": true
+    },
+    {
+      "id": "id-100",
+      "name": "sku",
+      "type": {
+        "kind": "text",
+        "max_len": 40
+      },
+      "nullable": false,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "varchar(40)"
+          }
+        }
+      }
+    },
+    {
+      "id": "id-101",
+      "name": "title",
+      "type": {
+        "kind": "text",
+        "max_len": 200
+      },
+      "nullable": false
+    },
+    {
+      "id": "id-102",
+      "name": "price",
+      "type": {
+        "kind": "decimal",
+        "precision": 10,
+        "scale": 2
+      },
+      "nullable": false
+    },
+    {
+      "id": "id-103",
+      "name": "gross",
+      "type": {
+        "kind": "decimal",
+        "precision": 10,
+        "scale": 2
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "generated": "CONVERT([decimal](10,2),[price]*(1.19))",
+            "storage": "stored"
+          }
+        }
+      }
+    },
+    {
+      "id": "id-104",
+      "name": "price_cents",
+      "type": {
+        "kind": "int",
+        "bits": 32
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "generated": "CONVERT([int],[price]*(100))",
+            "storage": "virtual"
+          }
+        }
+      }
+    },
+    {
+      "id": "id-105",
+      "name": "weight_g",
+      "type": {
+        "kind": "int",
+        "bits": 16
+      },
+      "nullable": true
+    },
+    {
+      "id": "id-106",
+      "name": "stock",
+      "type": {
+        "kind": "int",
+        "bits": 16
+      },
+      "nullable": false,
+      "default": {
+        "source": "((0))",
+        "canonical": "((0))"
+      },
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "default_name": "df_product_stock"
+          }
+        }
+      }
+    },
+    {
+      "id": "id-107",
+      "name": "rank_no",
+      "type": {
+        "kind": "int",
+        "bits": 16
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "tinyint"
+          }
+        }
+      }
+    },
+    {
+      "id": "id-108",
+      "name": "attrs",
+      "type": {
+        "kind": "text"
+      },
+      "nullable": true
+    }
+  ],
+  "primary_key": {
+    "id": "id-109",
+    "name": "pk_product",
+    "fields": [
+      "id-97"
+    ]
+  },
+  "unique_keys": [
+    {
+      "id": "id-110",
+      "name": "uq_product_sku",
+      "fields": [
+        "id-100"
+      ]
+    }
+  ],
+  "foreign_keys": [
+    {
+      "id": "id-111",
+      "name": "fk_product_category",
+      "fields": [
+        "id-99"
+      ],
+      "target_entity": "id-46",
+      "target_fields": [
+        "id-47"
+      ],
+      "on_delete": "set_null"
+    }
+  ],
+  "checks": [
+    {
+      "id": "id-112",
+      "name": "chk_product_price",
+      "expr": {
+        "source": "[price]>=(0)",
+        "canonical": "[price]>=(0)"
+      }
+    },
+    {
+      "id": "id-113",
+      "name": "chk_product_sku",
+      "expr": {
+        "source": "len([sku])>(2)",
+        "canonical": "len([sku])>(2)"
+      }
+    }
+  ],
+  "indexes": [
+    {
+      "id": "id-114",
+      "name": "ix_product_category",
+      "parts": [
+        {
+          "field": "id-99"
+        },
+        {
+          "field": "id-102"
+        }
+      ],
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "include": [
+              "title",
+              "stock"
+            ],
+            "parts": [
+              {},
+              {
+                "desc": true
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
+=== schema/shop/setting.json
+{
+  "$schema": "../../.databee/schemas/entity.schema.json",
+  "id": "id-115",
+  "namespace": "id-3",
+  "name": "setting",
+  "kind": "table",
+  "fields": [
+    {
+      "id": "id-116",
+      "name": "name",
+      "type": {
+        "kind": "text",
+        "max_len": 60
+      },
+      "nullable": false
+    },
+    {
+      "id": "id-117",
+      "name": "value",
+      "type": {
+        "kind": "native"
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "sql_variant"
+          }
+        }
+      }
+    },
+    {
+      "id": "id-118",
+      "name": "contact",
+      "type": {
+        "kind": "text",
+        "max_len": 200
+      },
+      "nullable": false
+    }
+  ],
+  "primary_key": {
+    "id": "id-119",
+    "name": "pk_setting",
+    "fields": [
+      "id-116"
+    ]
+  }
+}
+=== schema/shop/sync_state.json
+{
+  "$schema": "../../.databee/schemas/entity.schema.json",
+  "id": "id-120",
+  "namespace": "id-3",
+  "name": "sync_state",
+  "kind": "table",
+  "fields": [
+    {
+      "id": "id-121",
+      "name": "id",
+      "type": {
+        "kind": "int",
+        "bits": 32
+      },
+      "nullable": false
+    },
+    {
+      "id": "id-122",
+      "name": "token",
+      "type": {
+        "kind": "native"
+      },
+      "nullable": false,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "rowversion"
+          }
+        }
+      }
+    },
+    {
+      "id": "id-123",
+      "name": "payload",
+      "type": {
+        "kind": "bytes"
+      },
+      "nullable": true
+    }
+  ],
+  "primary_key": {
+    "id": "id-124",
+    "name": "pk_sync_state",
+    "fields": [
+      "id-121"
+    ]
+  }
+}
+=== schema/types.json
+{
+  "$schema": "../.databee/schemas/types.schema.json",
+  "types": []
+}

@@ -1,0 +1,10 @@
+format_version = 1
+name = "shop"
+dialect = "sqlite"
+
+[extensions.sqlite]
+version = 1
+
+[extensions.sqlite.data]
+encoding = "UTF-8"
+version = "3.53.2"

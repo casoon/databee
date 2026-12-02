@@ -1,0 +1,90 @@
+{
+  "$schema": "../../.databee/schemas/entity.schema.json",
+  "id": "0000000000000000000000000H",
+  "namespace": "00000000000000000000000001",
+  "name": "product",
+  "kind": "table",
+  "comment": "Things for sale",
+  "fields": [
+    {
+      "id": "0000000000000000000000000C",
+      "name": "id",
+      "type": {
+        "kind": "int",
+        "bits": 32
+      },
+      "nullable": false,
+      "extensions": {
+        "postgres": {
+          "version": 1,
+          "data": {
+            "identity": "by_default"
+          }
+        }
+      }
+    },
+    {
+      "id": "0000000000000000000000000D",
+      "name": "sku",
+      "type": {
+        "kind": "text",
+        "max_len": 40
+      },
+      "nullable": false
+    },
+    {
+      "id": "0000000000000000000000000E",
+      "name": "name",
+      "type": {
+        "kind": "text",
+        "max_len": 200
+      },
+      "nullable": false
+    },
+    {
+      "id": "0000000000000000000000000F",
+      "name": "price",
+      "type": {
+        "kind": "decimal",
+        "precision": 10,
+        "scale": 2
+      },
+      "nullable": false
+    },
+    {
+      "id": "0000000000000000000000000G",
+      "name": "tags",
+      "type": {
+        "kind": "array",
+        "item": {
+          "kind": "text"
+        }
+      },
+      "nullable": true
+    }
+  ],
+  "primary_key": {
+    "id": "0000000000000000000000000J",
+    "fields": [
+      "0000000000000000000000000C"
+    ]
+  },
+  "unique_keys": [
+    {
+      "id": "0000000000000000000000000K",
+      "name": "product_sku_key",
+      "fields": [
+        "0000000000000000000000000D"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "0000000000000000000000000M",
+      "name": "product_price_check",
+      "expr": {
+        "source": "price >= 0"
+      }
+    }
+  ]
+}

@@ -1,0 +1,282 @@
+{
+  "$schema": "../../.databee/schemas/entity.schema.json",
+  "id": "01M8SN1ZB8WXFG8HAX64M48PF3",
+  "namespace": "01M8SN1ZB5Q9ET174NWR6S0ZEM",
+  "name": "product",
+  "kind": "table",
+  "fields": [
+    {
+      "id": "01M8SN1ZBAX2KVTEGQK12H8C3F",
+      "name": "id",
+      "type": {
+        "kind": "int",
+        "bits": 32
+      },
+      "nullable": false,
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "auto_increment": true
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN1ZBA2DG0KCNV87JGB599",
+      "name": "category_id",
+      "type": {
+        "kind": "int",
+        "bits": 32
+      },
+      "nullable": true
+    },
+    {
+      "id": "01M8SN1ZBAVXBKJ98DC2S1GC8Q",
+      "name": "sku",
+      "type": {
+        "kind": "text",
+        "max_len": 40
+      },
+      "nullable": false,
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_general_ci"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN1ZBA9RZFAZ4VMV39Y8AK",
+      "name": "title",
+      "type": {
+        "kind": "text",
+        "max_len": 200
+      },
+      "nullable": false,
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_general_ci"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN1ZBA0T22JKS70SC1C3GA",
+      "name": "price",
+      "type": {
+        "kind": "decimal",
+        "precision": 10,
+        "scale": 2
+      },
+      "nullable": false
+    },
+    {
+      "id": "01M8SN1ZBAMQW5DV7DX6DWK6MY",
+      "name": "gross",
+      "type": {
+        "kind": "decimal",
+        "precision": 10,
+        "scale": 2
+      },
+      "nullable": true,
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "generated": "`price` * 1.19",
+            "storage": "stored"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN1ZBAS5QW57BRB7RK9E8S",
+      "name": "price_cents",
+      "type": {
+        "kind": "int",
+        "bits": 32
+      },
+      "nullable": true,
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "generated": "`price` * 100",
+            "storage": "virtual"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN1ZBAMG97JC69H4BQ2X8E",
+      "name": "weight_g",
+      "type": {
+        "kind": "int",
+        "bits": 32
+      },
+      "nullable": true,
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "type": "mediumint unsigned",
+            "unsigned": true
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN1ZBA9KTAHK1C8MT3MRAA",
+      "name": "stock",
+      "type": {
+        "kind": "int",
+        "bits": 16
+      },
+      "nullable": false,
+      "default": {
+        "source": "0",
+        "canonical": "0"
+      }
+    },
+    {
+      "id": "01M8SN1ZBBBCRZEPRYJJVJE5WV",
+      "name": "rank_no",
+      "type": {
+        "kind": "int",
+        "bits": 16
+      },
+      "nullable": true,
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "type": "tinyint"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN1ZBB77Q9HGQ6NKNYEA02",
+      "name": "attrs",
+      "type": {
+        "kind": "json"
+      },
+      "nullable": true
+    },
+    {
+      "id": "01M8SN1ZBB7J47TF5DRJWCS4F5",
+      "name": "location",
+      "type": {
+        "kind": "native"
+      },
+      "nullable": false,
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "type": "point"
+          }
+        }
+      }
+    }
+  ],
+  "primary_key": {
+    "id": "01M8SN1ZBDB0P0HY26HYVQDRFM",
+    "fields": [
+      "01M8SN1ZBAX2KVTEGQK12H8C3F"
+    ]
+  },
+  "unique_keys": [
+    {
+      "id": "01M8SN1ZBD4DAQ1TW6C6MPXSR1",
+      "name": "uq_product_sku",
+      "fields": [
+        "01M8SN1ZBAVXBKJ98DC2S1GC8Q"
+      ]
+    }
+  ],
+  "foreign_keys": [
+    {
+      "id": "01M8SN1ZBFP7N6VBGZFD3HC02Z",
+      "name": "fk_product_category",
+      "fields": [
+        "01M8SN1ZBA2DG0KCNV87JGB599"
+      ],
+      "target_entity": "01M8SN1ZB8WBTW8KAFVZ45FES3",
+      "target_fields": [
+        "01M8SN1ZBA7D6NAEXQE6Q3SX9T"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "01M8SN1ZBHVHB3PSVZH3102174",
+      "name": "chk_product_price",
+      "expr": {
+        "source": "`price` >= 0",
+        "canonical": "`price` >= 0"
+      }
+    },
+    {
+      "id": "01M8SN1ZBHXKXX8CAPC458XSQH",
+      "name": "chk_product_sku",
+      "expr": {
+        "source": "char_length(`sku`) > 2",
+        "canonical": "char_length(`sku`) > 2"
+      }
+    }
+  ],
+  "indexes": [
+    {
+      "id": "01M8SN1ZBDFTF7CZVYKAP4H665",
+      "name": "idx_product_category",
+      "parts": [
+        {
+          "field": "01M8SN1ZBA2DG0KCNV87JGB599"
+        }
+      ],
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "method": "BTREE"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN1ZBD5QGRK4G5VPY86QBH",
+      "name": "sp_product_location",
+      "parts": [
+        {
+          "field": "01M8SN1ZBB7J47TF5DRJWCS4F5"
+        }
+      ],
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "method": "SPATIAL"
+          }
+        }
+      }
+    }
+  ],
+  "extensions": {
+    "mysql": {
+      "version": 1,
+      "data": {
+        "charset": "utf8mb4",
+        "collation": "utf8mb4_general_ci",
+        "engine": "InnoDB"
+      }
+    }
+  }
+}

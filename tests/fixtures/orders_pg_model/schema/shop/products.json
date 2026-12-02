@@ -1,0 +1,68 @@
+{
+  "$schema": "../../.databee/schemas/entity.schema.json",
+  "id": "01M8SX996AA0HSF3H9MZCA2K47",
+  "namespace": "01M8SX9969G1FBQZP3THK3XSTZ",
+  "name": "products",
+  "kind": "table",
+  "fields": [
+    {
+      "id": "01M8SX996FGEBAD593179QZKFG",
+      "name": "id",
+      "type": {
+        "kind": "int",
+        "bits": 64
+      },
+      "nullable": false,
+      "extensions": {
+        "postgres": {
+          "version": 1,
+          "data": {
+            "identity": "by_default"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SX996FE9NCW78Q7JXT97C2",
+      "name": "sku",
+      "type": {
+        "kind": "text"
+      },
+      "nullable": false
+    },
+    {
+      "id": "01M8SX996FWVS4PWAEZ2QBPGVS",
+      "name": "name",
+      "type": {
+        "kind": "text"
+      },
+      "nullable": false
+    },
+    {
+      "id": "01M8SX996FQNDEN1JMVWV6W6YB",
+      "name": "price",
+      "type": {
+        "kind": "decimal",
+        "precision": 10,
+        "scale": 2
+      },
+      "nullable": false
+    }
+  ],
+  "primary_key": {
+    "id": "01M8SX996GZNDADD3S92NSHTEV",
+    "name": "products_pkey",
+    "fields": [
+      "01M8SX996FGEBAD593179QZKFG"
+    ]
+  },
+  "unique_keys": [
+    {
+      "id": "01M8SX996GMX9DKJ2KAFP68345",
+      "name": "products_sku_key",
+      "fields": [
+        "01M8SX996FE9NCW78Q7JXT97C2"
+      ]
+    }
+  ]
+}

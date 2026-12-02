@@ -1,0 +1,9 @@
+---
+source: crates/databee-transform/tests/transform.rs
+expression: t.report.render_text(true)
+---
+postgres -> mysql: complete, 12 exact, 9 equivalent, 3 lossy, 0 manual, 1 unsupported
+DB-TRF-001 lossy       app.account.created_at - timestamptz becomes timestamp (UTC); the range ends 2038-01-19 (schema/app/account.json /fields/3)
+DB-TRF-001 lossy       app.order.placed_at - timestamptz becomes timestamp (UTC); the range ends 2038-01-19 (schema/app/order.json /fields/3)
+DB-TRF-016 unsupported app.order.order_open_idx - partial index has no counterpart in MySQL; the index is left out (schema/app/order.json /indexes/1)
+DB-TRF-001 lossy       app.product.tags - array has no counterpart; the column becomes JSON (the values need a conversion the data rules do not cover yet) (schema/app/product.json /fields/4)

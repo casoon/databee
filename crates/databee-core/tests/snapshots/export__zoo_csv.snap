@@ -1,0 +1,10 @@
+---
+source: crates/databee-core/tests/export.rs
+expression: "String::from_utf8(files[path].clone()).unwrap().replace(\"\\r\\n\", \"<CRLF>\\n\")"
+---
+id,b,i2,i4,i8,n,nn,r,d,t,v,c,by,u,dt,tm,tmtz,ts,tstz,iv,j,jb,ia,ta,tza,ba,na,ja,e,ea,ip,len<CRLF>
+1,true,-32768,2147483647,9223372036854775807,12345.60,0.000000000000000000001,0.1,0.1,"line one
+line ""two"", with comma	tab and back\slash",it's,ab,\xdeadbeef,123e4567-e89b-12d3-a456-426614174000,2024-02-29,23:59:59.999999,12:30:00+05:30,2024-03-10 12:30:45.123456,2024-03-10 07:00:45.123456+00,P1Y2M3DT4H5M6.789S,"{ ""a"" : [1,  2.50, null],
+ ""b"": ""x  y"" }","{""a"": {""k"": [true, false]}, ""z"": 1}","{1,NULL,3}","{""a b"",""c,d"",""q\""uote"",NULL,""NULL"",""""}","{""2024-01-01 00:00:00+00"",""2024-06-30 21:59:59.5+00""}","{""\\xff"",""\\x""}","{1.50,NULL,3}","{""{\""k\"": 1}"",NULL}",it's ok,"{sad,happy}",192.168.0.1/24,50<CRLF>
+2,false,0,0,0,-0.01,12345678901234567890.123456789,NaN,Infinity,"","","",\x,,0044-03-15,00:00:00,00:00:00+00,1999-12-31 23:59:59,-infinity,P-1D,null,[],"{{1,2},{3,4}}","{""€ ü 日本""}",,{},,{},happy,,,0<CRLF>
+3,,,,,,,,-Infinity,,,,,,,,,,,,,,,,,,,,,,,0<CRLF>

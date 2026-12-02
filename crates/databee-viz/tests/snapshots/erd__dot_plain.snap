@@ -1,0 +1,16 @@
+---
+source: crates/databee-viz/tests/erd.rs
+expression: "erd_dot(&p, &ErdOptions::default())"
+---
+digraph "orders" {
+  rankdir=LR;
+  node [shape=plain, fontname="Helvetica"];
+  edge [fontname="Helvetica", fontsize=10];
+  "customer" [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0"><TR><TD COLSPAN="3" BGCOLOR="lightgrey"><B>customer</B></TD></TR><TR><TD PORT="id" ALIGN="LEFT">id</TD><TD ALIGN="LEFT">bigint</TD><TD>PK</TD></TR><TR><TD PORT="email" ALIGN="LEFT">email</TD><TD ALIGN="LEFT">citext</TD><TD>UK</TD></TR><TR><TD PORT="name" ALIGN="LEFT">name</TD><TD ALIGN="LEFT">varchar(200)</TD><TD></TD></TR><TR><TD PORT="created_at" ALIGN="LEFT">created_at</TD><TD ALIGN="LEFT">timestamptz</TD><TD></TD></TR></TABLE>>];
+  "customer profile" [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0"><TR><TD COLSPAN="3" BGCOLOR="lightgrey"><B>customer profile</B></TD></TR><TR><TD PORT="customer_id" ALIGN="LEFT">customer_id</TD><TD ALIGN="LEFT">bigint</TD><TD>FK, UK</TD></TR><TR><TD PORT="bio text" ALIGN="LEFT">bio text</TD><TD ALIGN="LEFT">text</TD><TD></TD></TR></TABLE>>];
+  "order" [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0"><TR><TD COLSPAN="3" BGCOLOR="lightgrey"><B>order</B></TD></TR><TR><TD PORT="id" ALIGN="LEFT">id</TD><TD ALIGN="LEFT">bigint</TD><TD>PK</TD></TR><TR><TD PORT="customer_id" ALIGN="LEFT">customer_id</TD><TD ALIGN="LEFT">bigint</TD><TD>FK</TD></TR><TR><TD PORT="status" ALIGN="LEFT">status</TD><TD ALIGN="LEFT">order_status</TD><TD></TD></TR><TR><TD PORT="total" ALIGN="LEFT">total</TD><TD ALIGN="LEFT">numeric(12,2)</TD><TD></TD></TR><TR><TD PORT="created_at" ALIGN="LEFT">created_at</TD><TD ALIGN="LEFT">timestamptz</TD><TD></TD></TR></TABLE>>];
+  "order_note" [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0"><TR><TD COLSPAN="3" BGCOLOR="lightgrey"><B>order_note</B></TD></TR><TR><TD PORT="order_id" ALIGN="LEFT">order_id</TD><TD ALIGN="LEFT">bigint</TD><TD>FK</TD></TR></TABLE>>];
+  "customer profile":"customer_id" -> "customer":"id" [label="profile_customer_fkey"];
+  "order":"customer_id" -> "customer":"id" [label="order_customer_id_fkey"];
+  "order_note":"order_id" -> "order":"id" [label="note_order_fkey"];
+}

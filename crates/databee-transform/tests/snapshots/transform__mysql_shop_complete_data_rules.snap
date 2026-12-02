@@ -1,0 +1,227 @@
+---
+source: crates/databee-transform/tests/transform.rs
+expression: t.data.columns
+---
+[
+  {
+    "entity": "01M8SN1ZB82PF8S3BQ084VGHYC",
+    "field": "01M8SN1ZBAZ10K2Q7MR65DS70K",
+    "table": "shop.all_types",
+    "column": "c_bit",
+    "rules": [
+      {
+        "rule": "bit_to_binary_string",
+        "width": 1
+      }
+    ]
+  },
+  {
+    "entity": "01M8SN1ZB82PF8S3BQ084VGHYC",
+    "field": "01M8SN1ZBAVY0YYZ1B32C2ZXMF",
+    "table": "shop.all_types",
+    "column": "c_date",
+    "rules": [
+      {
+        "rule": "zero_date",
+        "action": "null"
+      }
+    ]
+  },
+  {
+    "entity": "01M8SN1ZB82PF8S3BQ084VGHYC",
+    "field": "01M8SN1ZBA4EJ6794JFJ1J91SP",
+    "table": "shop.all_types",
+    "column": "c_datetime",
+    "rules": [
+      {
+        "rule": "zero_date",
+        "action": "null"
+      }
+    ]
+  },
+  {
+    "entity": "01M8SN1ZB82PF8S3BQ084VGHYC",
+    "field": "01M8SN1ZBAXMF66W7VCFBT6Z5H",
+    "table": "shop.all_types",
+    "column": "c_timestamp",
+    "rules": [
+      {
+        "rule": "zero_date",
+        "action": "null"
+      }
+    ]
+  },
+  {
+    "entity": "01M8SN1ZB82PF8S3BQ084VGHYC",
+    "field": "01M8SN1ZBAMKJC4D222GZYJ445",
+    "table": "shop.all_types",
+    "column": "c_set",
+    "rules": [
+      {
+        "rule": "set_to_array"
+      }
+    ]
+  },
+  {
+    "entity": "01M8SN1ZB8NN90WC1C9W4PMST9",
+    "field": "01M8SN1ZBAXM6DPJ8SR536CCQV",
+    "table": "shop.customer",
+    "column": "id",
+    "rules": [
+      {
+        "rule": "unsigned_to_bigint"
+      }
+    ]
+  },
+  {
+    "entity": "01M8SN1ZB8NN90WC1C9W4PMST9",
+    "field": "01M8SN1ZBAX9TM0N6FKQB1VA17",
+    "table": "shop.customer",
+    "column": "is_active",
+    "rules": [
+      {
+        "rule": "tinyint_to_bool"
+      }
+    ]
+  },
+  {
+    "entity": "01M8SN1ZB8NN90WC1C9W4PMST9",
+    "field": "01M8SN1ZBAH4TDMNWSXGFC660P",
+    "table": "shop.customer",
+    "column": "flags",
+    "rules": [
+      {
+        "rule": "bit_to_binary_string",
+        "width": 8
+      }
+    ]
+  },
+  {
+    "entity": "01M8SN1ZB8NN90WC1C9W4PMST9",
+    "field": "01M8SN1ZBAG7KRQ89KHTNSWVSB",
+    "table": "shop.customer",
+    "column": "birthday",
+    "rules": [
+      {
+        "rule": "zero_date",
+        "action": "null"
+      }
+    ]
+  },
+  {
+    "entity": "01M8SN1ZB8NN90WC1C9W4PMST9",
+    "field": "01M8SN1ZBA5F1Z9QKS3N4MZSVH",
+    "table": "shop.customer",
+    "column": "last_login",
+    "rules": [
+      {
+        "rule": "zero_date",
+        "action": "null"
+      }
+    ]
+  },
+  {
+    "entity": "01M8SN1ZB8NN90WC1C9W4PMST9",
+    "field": "01M8SN1ZBARBMAM3QDMWEFS6GT",
+    "table": "shop.customer",
+    "column": "created_at",
+    "rules": [
+      {
+        "rule": "zero_date",
+        "action": "null"
+      }
+    ]
+  },
+  {
+    "entity": "01M8SN1ZB8NN90WC1C9W4PMST9",
+    "field": "01M8SN1ZBARQ070JDXTPN128SW",
+    "table": "shop.customer",
+    "column": "updated_at",
+    "rules": [
+      {
+        "rule": "zero_date",
+        "action": "null"
+      }
+    ]
+  },
+  {
+    "entity": "01M8SN1ZB8NN90WC1C9W4PMST9",
+    "field": "01M8SN1ZBADNAGXA1DNDCTPYZ7",
+    "table": "shop.customer",
+    "column": "tags",
+    "rules": [
+      {
+        "rule": "set_to_array"
+      }
+    ]
+  },
+  {
+    "entity": "01M8SN1ZB8EAGZEY0HM9WH0AZ6",
+    "field": "01M8SN1ZBAD0ZRFCQ0YQHZ99RK",
+    "table": "shop.legacy_event",
+    "column": "happened",
+    "rules": [
+      {
+        "rule": "zero_date",
+        "action": "null"
+      }
+    ]
+  },
+  {
+    "entity": "01M8SN1ZB8EAGZEY0HM9WH0AZ6",
+    "field": "01M8SN1ZBAZAK2V3YBCX897W62",
+    "table": "shop.legacy_event",
+    "column": "due",
+    "rules": [
+      {
+        "rule": "zero_date",
+        "action": "null"
+      }
+    ]
+  },
+  {
+    "entity": "01M8SN1ZB84Q7PWJXF5497YZFV",
+    "field": "01M8SN1ZBA2J7RWCRGDNTJEZX0",
+    "table": "shop.order_item",
+    "column": "order_id",
+    "rules": [
+      {
+        "rule": "unsigned_to_bigint"
+      }
+    ]
+  },
+  {
+    "entity": "01M8SN1ZB8Q84Q5AH4J0KAJ8JA",
+    "field": "01M8SN1ZBAGS4BB290V3PWNZJ8",
+    "table": "shop.orders",
+    "column": "id",
+    "rules": [
+      {
+        "rule": "unsigned_to_bigint"
+      }
+    ]
+  },
+  {
+    "entity": "01M8SN1ZB8Q84Q5AH4J0KAJ8JA",
+    "field": "01M8SN1ZBA12WCVGE2QQ09Z421",
+    "table": "shop.orders",
+    "column": "customer_id",
+    "rules": [
+      {
+        "rule": "unsigned_to_bigint"
+      }
+    ]
+  },
+  {
+    "entity": "01M8SN1ZB8Q84Q5AH4J0KAJ8JA",
+    "field": "01M8SN1ZBA2M20WGP6WXW9748Z",
+    "table": "shop.orders",
+    "column": "placed_at",
+    "rules": [
+      {
+        "rule": "zero_date",
+        "action": "null"
+      }
+    ]
+  }
+]

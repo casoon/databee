@@ -1,0 +1,106 @@
+{
+  "$schema": "../../.databee/schemas/entity.schema.json",
+  "id": "01M8SN6W833DXMHHXNMXP89Z9Q",
+  "namespace": "01M8SN6W7ZX2T5A32ZP1XQFEQB",
+  "name": "tag",
+  "kind": "table",
+  "fields": [
+    {
+      "id": "01M8SN6W84KZ07WCK9S5YVHDNF",
+      "name": "id",
+      "type": {
+        "kind": "int",
+        "bits": 64
+      },
+      "nullable": false,
+      "extensions": {
+        "sqlite": {
+          "version": 1,
+          "data": {
+            "affinity": "integer"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN6W84FGAGX2A6N47MC0D9",
+      "name": "name",
+      "type": {
+        "kind": "text"
+      },
+      "nullable": false,
+      "extensions": {
+        "sqlite": {
+          "version": 1,
+          "data": {
+            "affinity": "text"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN6W846WTVF6DV1CYDW39T",
+      "name": "weight",
+      "type": {
+        "kind": "float",
+        "bits": 64
+      },
+      "nullable": true,
+      "extensions": {
+        "sqlite": {
+          "version": 1,
+          "data": {
+            "affinity": "real"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN6W843G9AP8Z06JNKJQAA",
+      "name": "data",
+      "type": {
+        "kind": "bytes"
+      },
+      "nullable": true,
+      "extensions": {
+        "sqlite": {
+          "version": 1,
+          "data": {
+            "affinity": "blob"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN6W84NM0BFZ4Q867H43EA",
+      "name": "any_value",
+      "type": {
+        "kind": "native"
+      },
+      "nullable": true,
+      "extensions": {
+        "sqlite": {
+          "version": 1,
+          "data": {
+            "affinity": "numeric",
+            "type": "ANY"
+          }
+        }
+      }
+    }
+  ],
+  "primary_key": {
+    "id": "01M8SN6W84TKVV7E1SEZ1F8T6V",
+    "fields": [
+      "01M8SN6W84KZ07WCK9S5YVHDNF"
+    ]
+  },
+  "extensions": {
+    "sqlite": {
+      "version": 1,
+      "data": {
+        "strict": true
+      }
+    }
+  }
+}

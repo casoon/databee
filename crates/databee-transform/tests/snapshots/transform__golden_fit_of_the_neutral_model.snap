@@ -1,0 +1,89 @@
+---
+source: crates/databee-transform/tests/transform.rs
+expression: fit.render_text()
+---
+Target fit of the postgres model: recommended postgres
+Access patterns: Sales: read-heavy; Sales: full-text
+
+postgres: 98 (excellent)
+  JSON columns (app.account.settings): fully supported by postgres
+  UUID columns (app.account.id, app.order.account_id): fully supported by postgres
+  array columns (app.product.tags): fully supported by postgres
+  boolean columns (app.account.is_active): fully supported by postgres
+  check constraints (app.product): fully supported by postgres
+  comments (app.account, app.order, app.product): fully supported by postgres
+  enum types (order_status): fully supported by postgres
+  expression indexes (app.order_item.order_item_lower_idx): fully supported by postgres
+  foreign keys (app.order, app.order_item): fully supported by postgres
+  identity columns (app.order.id, app.product.id): fully supported by postgres
+  partial indexes (app.order.order_open_idx): fully supported by postgres
+  time zone aware timestamps (app.account.created_at, app.order.placed_at): fully supported by postgres
+  access pattern Sales: read-heavy: every system serves reads well
+  access pattern Sales: full-text: PostgreSQL tsvector is richer than MySQL FULLTEXT, SQL Server full-text search (a separate component) and MongoDB text indexes; SQLite needs FTS virtual tables, -2
+
+mysql: 81 (good)
+  JSON columns (app.account.settings): fully supported by mysql
+  UUID columns (app.account.id, app.order.account_id): partly supported by mysql (char(36)), -1
+  array columns (app.product.tags): partly supported by mysql (stored as JSON), -4
+  boolean columns (app.account.is_active): partly supported by mysql (stored as 0 and 1), -1
+  check constraints (app.product): fully supported by mysql
+  comments (app.account, app.order, app.product): fully supported by mysql
+  enum types (order_status): partly supported by mysql (ENUM and SET are column types (native, with their values), there are no named enum types), -3
+  expression indexes (app.order_item.order_item_lower_idx): fully supported by mysql
+  foreign keys (app.order, app.order_item): fully supported by mysql
+  identity columns (app.order.id, app.product.id): fully supported by mysql
+  partial indexes (app.order.order_open_idx): partly supported by mysql (an index on a generated column), -4
+  time zone aware timestamps (app.account.created_at, app.order.placed_at): partly supported by mysql (UTC only, no stored zone), -2
+  access pattern Sales: read-heavy: every system serves reads well
+  access pattern Sales: full-text: PostgreSQL tsvector is richer than MySQL FULLTEXT, SQL Server full-text search (a separate component) and MongoDB text indexes; SQLite needs FTS virtual tables, -4
+  conversion without decisions: 12 exact, 9 equivalent, 3 lossy, 0 open decisions, 1 unsupported
+
+mssql: 77 (good)
+  JSON columns (app.account.settings): partly supported by mssql (nvarchar(max) with an ISJSON check, no JSON type), -2
+  UUID columns (app.account.id, app.order.account_id): fully supported by mssql
+  array columns (app.product.tags): not supported by mssql, -8
+  boolean columns (app.account.is_active): partly supported by mssql (bit, no true and false literals), -1
+  check constraints (app.product): fully supported by mssql
+  comments (app.account, app.order, app.product): fully supported by mssql
+  enum types (order_status): partly supported by mssql (nvarchar with a check), -3
+  expression indexes (app.order_item.order_item_lower_idx): partly supported by mssql (an index on a computed column), -3
+  foreign keys (app.order, app.order_item): fully supported by mssql
+  identity columns (app.order.id, app.product.id): fully supported by mssql
+  partial indexes (app.order.order_open_idx): fully supported by mssql
+  time zone aware timestamps (app.account.created_at, app.order.placed_at): partly supported by mssql (datetimeoffset keeps an offset, not a zone), -2
+  access pattern Sales: read-heavy: every system serves reads well
+  access pattern Sales: full-text: PostgreSQL tsvector is richer than MySQL FULLTEXT, SQL Server full-text search (a separate component) and MongoDB text indexes; SQLite needs FTS virtual tables, -4
+
+sqlite: 71 (workable)
+  JSON columns (app.account.settings): partly supported by sqlite (stored as text), -2
+  UUID columns (app.account.id, app.order.account_id): partly supported by sqlite (text), -1
+  array columns (app.product.tags): partly supported by sqlite (stored as JSON), -4
+  boolean columns (app.account.is_active): partly supported by sqlite (stored as 0 and 1), -1
+  check constraints (app.product): fully supported by sqlite
+  comments (app.account, app.order, app.product): not supported by sqlite, -2
+  enum types (order_status): partly supported by sqlite (text with a check), -3
+  expression indexes (app.order_item.order_item_lower_idx): fully supported by sqlite
+  foreign keys (app.order, app.order_item): fully supported by sqlite
+  identity columns (app.order.id, app.product.id): partly supported by sqlite (only INTEGER PRIMARY KEY AUTOINCREMENT), -4
+  partial indexes (app.order.order_open_idx): fully supported by sqlite
+  time zone aware timestamps (app.account.created_at, app.order.placed_at): partly supported by sqlite (stored as text), -2
+  access pattern Sales: read-heavy: every system serves reads well
+  access pattern Sales: full-text: PostgreSQL tsvector is richer than MySQL FULLTEXT, SQL Server full-text search (a separate component) and MongoDB text indexes; SQLite needs FTS virtual tables, -10
+  conversion without decisions: 12 exact, 9 equivalent, 8 lossy, 1 open decisions, 0 unsupported
+
+mongodb: 60 (workable)
+  JSON columns (app.account.settings): fully supported by mongodb
+  UUID columns (app.account.id, app.order.account_id): partly supported by mongodb (binary data of subtype 4), -1
+  array columns (app.product.tags): fully supported by mongodb
+  boolean columns (app.account.is_active): fully supported by mongodb
+  check constraints (app.product): not supported by mongodb, -6
+  comments (app.account, app.order, app.product): partly supported by mongodb (the description of a field in the $jsonSchema validator is its comment; collections have none), -1
+  enum types (order_status): not supported by mongodb, -6
+  expression indexes (app.order_item.order_item_lower_idx): not supported by mongodb, -6
+  foreign keys (app.order, app.order_item): partly supported by mongodb (a reference is inferred from ObjectId values that match the _id of another collection; it is marked inferred and never enforced), -8
+  identity columns (app.order.id, app.product.id): not supported by mongodb, -8
+  partial indexes (app.order.order_open_idx): fully supported by mongodb
+  time zone aware timestamps (app.account.created_at, app.order.placed_at): fully supported by mongodb
+  access pattern Sales: read-heavy: every system serves reads well
+  access pattern Sales: full-text: PostgreSQL tsvector is richer than MySQL FULLTEXT, SQL Server full-text search (a separate component) and MongoDB text indexes; SQLite needs FTS virtual tables, -4
+  conversion without decisions: 5 exact, 14 equivalent, 10 lossy, 4 open decisions, 1 unsupported

@@ -1,0 +1,131 @@
+{
+  "$schema": "../../.databee/schemas/entity.schema.json",
+  "id": "01M8SN1ZB8Q84Q5AH4J0KAJ8JA",
+  "namespace": "01M8SN1ZB5Q9ET174NWR6S0ZEM",
+  "name": "orders",
+  "kind": "table",
+  "fields": [
+    {
+      "id": "01M8SN1ZBAGS4BB290V3PWNZJ8",
+      "name": "id",
+      "type": {
+        "kind": "int",
+        "bits": 64
+      },
+      "nullable": false,
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "auto_increment": true,
+            "type": "bigint unsigned",
+            "unsigned": true
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN1ZBA12WCVGE2QQ09Z421",
+      "name": "customer_id",
+      "type": {
+        "kind": "int",
+        "bits": 64
+      },
+      "nullable": false,
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "type": "bigint unsigned",
+            "unsigned": true
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN1ZBA2M20WGP6WXW9748Z",
+      "name": "placed_at",
+      "type": {
+        "kind": "timestamp",
+        "tz": false
+      },
+      "nullable": false
+    },
+    {
+      "id": "01M8SN1ZBATQVNC1DN3JSGAH1J",
+      "name": "note",
+      "type": {
+        "kind": "text"
+      },
+      "nullable": true,
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_general_ci"
+          }
+        }
+      }
+    }
+  ],
+  "primary_key": {
+    "id": "01M8SN1ZBDW7MW80SKQ531P9J2",
+    "fields": [
+      "01M8SN1ZBAGS4BB290V3PWNZJ8"
+    ]
+  },
+  "foreign_keys": [
+    {
+      "id": "01M8SN1ZBFK9B7353YTBFC9C9R",
+      "name": "fk_orders_customer",
+      "fields": [
+        "01M8SN1ZBA12WCVGE2QQ09Z421"
+      ],
+      "target_entity": "01M8SN1ZB8NN90WC1C9W4PMST9",
+      "target_fields": [
+        "01M8SN1ZBAXM6DPJ8SR536CCQV"
+      ],
+      "on_delete": "cascade",
+      "on_update": "restrict"
+    }
+  ],
+  "indexes": [
+    {
+      "id": "01M8SN1ZBD20BGTXXFB9810E33",
+      "name": "idx_orders_customer_placed",
+      "parts": [
+        {
+          "field": "01M8SN1ZBA12WCVGE2QQ09Z421"
+        },
+        {
+          "field": "01M8SN1ZBA2M20WGP6WXW9748Z"
+        }
+      ],
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "method": "BTREE",
+            "parts": [
+              {},
+              {
+                "desc": true
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "extensions": {
+    "mysql": {
+      "version": 1,
+      "data": {
+        "charset": "utf8mb4",
+        "collation": "utf8mb4_general_ci",
+        "engine": "InnoDB"
+      }
+    }
+  }
+}

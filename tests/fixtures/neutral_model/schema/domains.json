@@ -1,0 +1,15 @@
+{
+  "$schema": "../.databee/schemas/domains.schema.json",
+  "domains": [
+    {
+      "id": "00000000000000000000000018",
+      "name": "Sales",
+      "description": "Order handling.\naccess: read-heavy, full-text",
+      "entities": [
+        "0000000000000000000000000T",
+        "00000000000000000000000013",
+        "0000000000000000000000000H"
+      ]
+    }
+  ]
+}

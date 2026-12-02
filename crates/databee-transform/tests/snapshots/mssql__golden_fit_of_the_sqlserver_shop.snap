@@ -1,0 +1,71 @@
+---
+source: crates/databee-transform/tests/mssql.rs
+expression: fit.render_text()
+---
+Target fit of the mssql model: recommended mssql
+
+mssql: 97 (excellent)
+  UUID columns (shop.all_types.c_uniqueidentifier): fully supported by mssql
+  boolean columns (shop.all_types.c_bit, shop.customer.is_active): partly supported by mssql (bit, no true and false literals), -1
+  check constraints (shop.order, shop.order_item, shop.product): fully supported by mssql
+  comments (shop.category, shop.customer.email): fully supported by mssql
+  foreign keys (shop.category, shop.customer, shop.order, shop.order_item, ... 5 in all): fully supported by mssql
+  generated columns (shop.product.gross, shop.product.price_cents): fully supported by mssql
+  identity columns (shop.category.id, shop.customer.id, shop.order.id, shop.product.id): fully supported by mssql
+  native types (shop.all_types.c_xml, shop.all_types.c_variant, shop.all_types.c_hierarchyid, shop.all_types.c_geometry, ... 8 in all): fully supported by mssql (types only the source dialect has)
+  partial indexes (shop.customer.ux_customer_display, shop.order.ix_order_open): fully supported by mssql
+  several namespaces (dbo, ref, shop): fully supported by mssql
+  time zone aware timestamps (shop.all_types.c_datetimeoffset, shop.order.placed_at): partly supported by mssql (datetimeoffset keeps an offset, not a zone), -2
+
+postgres: 95 (excellent)
+  UUID columns (shop.all_types.c_uniqueidentifier): fully supported by postgres
+  boolean columns (shop.all_types.c_bit, shop.customer.is_active): fully supported by postgres
+  check constraints (shop.order, shop.order_item, shop.product): fully supported by postgres
+  comments (shop.category, shop.customer.email): fully supported by postgres
+  foreign keys (shop.category, shop.customer, shop.order, shop.order_item, ... 5 in all): fully supported by postgres
+  generated columns (shop.product.gross, shop.product.price_cents): fully supported by postgres
+  identity columns (shop.category.id, shop.customer.id, shop.order.id, shop.product.id): fully supported by postgres
+  native types (shop.all_types.c_xml, shop.all_types.c_variant, shop.all_types.c_hierarchyid, shop.all_types.c_geometry, ... 8 in all): not supported by postgres (types only the source dialect has), -5
+  partial indexes (shop.customer.ux_customer_display, shop.order.ix_order_open): fully supported by postgres
+  several namespaces (dbo, ref, shop): fully supported by postgres
+  time zone aware timestamps (shop.all_types.c_datetimeoffset, shop.order.placed_at): fully supported by postgres
+  conversion without decisions: 38 exact, 60 equivalent, 10 lossy, 11 open decisions, 16 unsupported
+
+mysql: 87 (good)
+  UUID columns (shop.all_types.c_uniqueidentifier): partly supported by mysql (char(36)), -1
+  boolean columns (shop.all_types.c_bit, shop.customer.is_active): partly supported by mysql (stored as 0 and 1), -1
+  check constraints (shop.order, shop.order_item, shop.product): fully supported by mysql
+  comments (shop.category, shop.customer.email): fully supported by mysql
+  foreign keys (shop.category, shop.customer, shop.order, shop.order_item, ... 5 in all): fully supported by mysql
+  generated columns (shop.product.gross, shop.product.price_cents): fully supported by mysql
+  identity columns (shop.category.id, shop.customer.id, shop.order.id, shop.product.id): fully supported by mysql
+  native types (shop.all_types.c_xml, shop.all_types.c_variant, shop.all_types.c_hierarchyid, shop.all_types.c_geometry, ... 8 in all): not supported by mysql (types only the source dialect has), -5
+  partial indexes (shop.customer.ux_customer_display, shop.order.ix_order_open): partly supported by mysql (an index on a generated column), -4
+  several namespaces (dbo, ref, shop): fully supported by mysql
+  time zone aware timestamps (shop.all_types.c_datetimeoffset, shop.order.placed_at): partly supported by mysql (UTC only, no stored zone), -2
+
+sqlite: 81 (good)
+  UUID columns (shop.all_types.c_uniqueidentifier): partly supported by sqlite (text), -1
+  boolean columns (shop.all_types.c_bit, shop.customer.is_active): partly supported by sqlite (stored as 0 and 1), -1
+  check constraints (shop.order, shop.order_item, shop.product): fully supported by sqlite
+  comments (shop.category, shop.customer.email): not supported by sqlite, -2
+  foreign keys (shop.category, shop.customer, shop.order, shop.order_item, ... 5 in all): fully supported by sqlite
+  generated columns (shop.product.gross, shop.product.price_cents): fully supported by sqlite
+  identity columns (shop.category.id, shop.customer.id, shop.order.id, shop.product.id): partly supported by sqlite (only INTEGER PRIMARY KEY AUTOINCREMENT), -4
+  native types (shop.all_types.c_xml, shop.all_types.c_variant, shop.all_types.c_hierarchyid, shop.all_types.c_geometry, ... 8 in all): not supported by sqlite (types only the source dialect has), -5
+  partial indexes (shop.customer.ux_customer_display, shop.order.ix_order_open): fully supported by sqlite
+  several namespaces (dbo, ref, shop): partly supported by sqlite (one namespace, `main`), -4
+  time zone aware timestamps (shop.all_types.c_datetimeoffset, shop.order.placed_at): partly supported by sqlite (stored as text), -2
+
+mongodb: 65 (workable)
+  UUID columns (shop.all_types.c_uniqueidentifier): partly supported by mongodb (binary data of subtype 4), -1
+  boolean columns (shop.all_types.c_bit, shop.customer.is_active): fully supported by mongodb
+  check constraints (shop.order, shop.order_item, shop.product): not supported by mongodb, -6
+  comments (shop.category, shop.customer.email): partly supported by mongodb (the description of a field in the $jsonSchema validator is its comment; collections have none), -1
+  foreign keys (shop.category, shop.customer, shop.order, shop.order_item, ... 5 in all): partly supported by mongodb (a reference is inferred from ObjectId values that match the _id of another collection; it is marked inferred and never enforced), -8
+  generated columns (shop.product.gross, shop.product.price_cents): not supported by mongodb, -6
+  identity columns (shop.category.id, shop.customer.id, shop.order.id, shop.product.id): not supported by mongodb, -8
+  native types (shop.all_types.c_xml, shop.all_types.c_variant, shop.all_types.c_hierarchyid, shop.all_types.c_geometry, ... 8 in all): not supported by mongodb (types only the source dialect has), -5
+  partial indexes (shop.customer.ux_customer_display, shop.order.ix_order_open): fully supported by mongodb
+  several namespaces (dbo, ref, shop): fully supported by mongodb
+  time zone aware timestamps (shop.all_types.c_datetimeoffset, shop.order.placed_at): fully supported by mongodb

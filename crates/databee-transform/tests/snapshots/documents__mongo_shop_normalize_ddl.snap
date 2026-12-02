@@ -1,0 +1,96 @@
+---
+source: crates/databee-transform/tests/documents.rs
+expression: pg_ddl(&t.project)
+---
+CREATE SCHEMA IF NOT EXISTS "shop";
+CREATE TABLE "shop"."audit_log" (
+    "_id" character(24) NOT NULL,
+    PRIMARY KEY ("_id")
+);
+CREATE TABLE "shop"."customers" (
+    "_id" character(24) NOT NULL,
+    "name" text NOT NULL,
+    "email" text NOT NULL,
+    "status" text NOT NULL,
+    "created_at" timestamp with time zone NOT NULL,
+    "phone" text,
+    "loyalty_points" text,
+    "birthday" timestamp with time zone,
+    "address_street" text,
+    "address_city" text,
+    "address_zip" text,
+    "address_country" text,
+    "tags" text[],
+    "preferences" jsonb,
+    "referred_by" character(24),
+    PRIMARY KEY ("_id")
+);
+CREATE TABLE "shop"."customers_addresses" (
+    "customers_id" character(24) NOT NULL,
+    "ordinal" integer NOT NULL,
+    "kind" text NOT NULL,
+    "street" text NOT NULL,
+    "city" text NOT NULL,
+    "zip" text NOT NULL,
+    PRIMARY KEY ("customers_id", "ordinal")
+);
+CREATE TABLE "shop"."orders" (
+    "_id" character(24) NOT NULL,
+    "customer_id" character(24) NOT NULL,
+    "placed_at" timestamp with time zone NOT NULL,
+    "status" text NOT NULL,
+    "total" numeric NOT NULL,
+    "shipping_method" text,
+    "shipping_address_city" text,
+    "coupon" text,
+    PRIMARY KEY ("_id")
+);
+CREATE TABLE "shop"."orders_items" (
+    "orders_id" character(24) NOT NULL,
+    "ordinal" integer NOT NULL,
+    "product_id" character(24) NOT NULL,
+    "qty" integer NOT NULL,
+    "unit_price" numeric NOT NULL,
+    PRIMARY KEY ("orders_id", "ordinal")
+);
+CREATE TABLE "shop"."products" (
+    "_id" character(24) NOT NULL,
+    "sku" text NOT NULL,
+    "name" text NOT NULL,
+    "price" numeric NOT NULL,
+    "description" text,
+    "categories" text[],
+    "attrs_layout" text,
+    "attrs_switch" text,
+    "attrs_length_m" integer,
+    "attrs_diagonal_in" integer,
+    "attrs_hdr" boolean,
+    "attrs_fov" integer,
+    "dims_w" integer,
+    "dims_h" integer,
+    PRIMARY KEY ("_id")
+);
+CREATE TABLE "shop"."sessions" (
+    "_id" character(24) NOT NULL,
+    "customer_id" character(24) NOT NULL,
+    "created_at" timestamp with time zone NOT NULL,
+    "token" text NOT NULL,
+    PRIMARY KEY ("_id")
+);
+ALTER TABLE "shop"."customers" ADD CONSTRAINT "ref_customers_referred_by" FOREIGN KEY ("referred_by") REFERENCES "shop"."customers" ("_id");
+ALTER TABLE "shop"."customers_addresses" ADD CONSTRAINT "fk_customers_addresses_customers" FOREIGN KEY ("customers_id") REFERENCES "shop"."customers" ("_id") ON DELETE CASCADE;
+ALTER TABLE "shop"."orders" ADD CONSTRAINT "ref_orders_customer_id" FOREIGN KEY ("customer_id") REFERENCES "shop"."customers" ("_id");
+ALTER TABLE "shop"."orders_items" ADD CONSTRAINT "fk_orders_items_orders" FOREIGN KEY ("orders_id") REFERENCES "shop"."orders" ("_id") ON DELETE CASCADE;
+ALTER TABLE "shop"."orders_items" ADD CONSTRAINT "ref_orders_items_product_id" FOREIGN KEY ("product_id") REFERENCES "shop"."products" ("_id");
+ALTER TABLE "shop"."sessions" ADD CONSTRAINT "ref_sessions_customer_id" FOREIGN KEY ("customer_id") REFERENCES "shop"."customers" ("_id");
+CREATE UNIQUE INDEX "email_unique" ON "shop"."customers" ("email");
+CREATE INDEX "phone_sparse" ON "shop"."customers" ("phone");
+CREATE INDEX "status_created" ON "shop"."customers" ("status", "created_at" DESC);
+CREATE INDEX "customer_id_1" ON "shop"."orders" ("customer_id");
+CREATE INDEX "paid_total" ON "shop"."orders" ("total") WHERE status = 'paid';
+CREATE INDEX "name_description_text" ON "shop"."products" USING gin ((to_tsvector('simple', coalesce("description", '') || ' ' || coalesce("name", ''))));
+CREATE UNIQUE INDEX "sku_unique" ON "shop"."products" ("sku");
+CREATE INDEX "created_ttl" ON "shop"."sessions" ("created_at");
+COMMENT ON COLUMN "shop"."customers_addresses"."ordinal" IS 'position in the array, counting from 0';
+COMMENT ON COLUMN "shop"."orders_items"."ordinal" IS 'position in the array, counting from 0';
+COMMENT ON COLUMN "shop"."products"."sku" IS 'stock keeping unit';

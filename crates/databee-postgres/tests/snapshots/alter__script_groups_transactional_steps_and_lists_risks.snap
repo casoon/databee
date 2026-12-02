@@ -1,0 +1,22 @@
+---
+source: crates/databee-postgres/tests/alter.rs
+expression: "p.to_script().replace(&p.from_hash, \"<from>\").replace(&p.to_hash, \"<to>\")"
+---
+-- databee ALTER plan
+-- from model <from>
+-- to model   <to>
+-- Destructive:
+--   step 1: ALTER TABLE "public"."order" DROP COLUMN "created_at"
+--   step 3: ALTER TABLE "public"."order" ALTER COLUMN "total" TYPE numeric(8,2)
+-- Rewrites the table:
+--   step 3: ALTER TABLE "public"."order" ALTER COLUMN "total" TYPE numeric(8,2)
+-- Needs a backfill:
+--   step 2: ALTER TABLE "public"."customer" ADD COLUMN "region" text NOT NULL
+
+BEGIN;
+ALTER TABLE "public"."order" DROP COLUMN "created_at";
+ALTER TABLE "public"."customer" ADD COLUMN "region" text NOT NULL;
+ALTER TABLE "public"."order" ALTER COLUMN "total" TYPE numeric(8,2);
+COMMIT;
+
+CREATE INDEX CONCURRENTLY "order_total_idx" ON "public"."order" ("total");

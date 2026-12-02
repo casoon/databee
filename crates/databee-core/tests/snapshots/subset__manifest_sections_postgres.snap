@@ -1,0 +1,98 @@
+---
+source: crates/databee-core/tests/subset.rs
+expression: sections
+---
+{
+  "subset": {
+    "mode": "all",
+    "dangling": "follow",
+    "roots": [
+      {
+        "entity": "public.customers",
+        "where": "country = 'DE'",
+        "sample": {
+          "rows": 4
+        },
+        "include_children": true
+      }
+    ],
+    "entities": {
+      "public.country_codes": {
+        "constrained": false
+      },
+      "public.customers": {
+        "constrained": true,
+        "selected": 4,
+        "pulled": 0
+      },
+      "public.order_items": {
+        "constrained": true,
+        "selected": 24,
+        "pulled": 0
+      },
+      "public.orders": {
+        "constrained": true,
+        "selected": 12,
+        "pulled": 0
+      },
+      "public.products": {
+        "constrained": true,
+        "selected": 0,
+        "pulled": 12
+      }
+    },
+    "key_limit": 1000000
+  },
+  "masked": {
+    "public.customers": {
+      "birth_date": {
+        "strategy": "shift_date"
+      },
+      "email": {
+        "strategy": "fake:email"
+      },
+      "full_name": {
+        "strategy": "fake:name"
+      },
+      "id": {
+        "strategy": "hash"
+      },
+      "note": {
+        "strategy": "null"
+      },
+      "phone": {
+        "strategy": "keep_format"
+      },
+      "referred_by": {
+        "strategy": "hash",
+        "follows": "public.customers.id"
+      }
+    },
+    "public.order_items": {
+      "product_id": {
+        "strategy": "hash",
+        "follows": "public.products.id"
+      }
+    },
+    "public.orders": {
+      "customer_id": {
+        "strategy": "hash",
+        "follows": "public.customers.id"
+      }
+    },
+    "public.products": {
+      "id": {
+        "strategy": "hash"
+      },
+      "name": {
+        "strategy": "fake:text"
+      },
+      "price": {
+        "strategy": "round"
+      },
+      "sku": {
+        "strategy": "hash"
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+/plan/
+/target/
+.DS_Store
+.claude/worktrees/
+/studio/ui/src/lib/route/pkg/
+/.aqk/
+/.claude/
+/CLAUDE.md
+/AGENTS.md
+node_modules/
+dist/
+.astro/
+/studio/src-tauri/gen/
+.env*

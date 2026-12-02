@@ -1,0 +1,208 @@
+---
+source: crates/databee-model/tests/project_files.rs
+expression: rendered
+---
+{
+  "project.toml": "format_version = 1\nname = \"orders\"\n",
+  "schema/namespaces.json": {
+    "$schema": "../.databee/schemas/namespaces.schema.json",
+    "namespaces": [
+      {
+        "comment": "Default namespace",
+        "id": "00000000000000000000000001",
+        "name": "public"
+      }
+    ]
+  },
+  "schema/public/customer.json": {
+    "$schema": "../../.databee/schemas/entity.schema.json",
+    "fields": [
+      {
+        "comment": "Surrogate key",
+        "id": "00000000000000000000000003",
+        "name": "id",
+        "nullable": false,
+        "type": {
+          "bits": 64,
+          "kind": "int"
+        }
+      },
+      {
+        "extensions": {
+          "postgres": {
+            "data": {
+              "type": "citext"
+            },
+            "version": 1
+          }
+        },
+        "id": "00000000000000000000000004",
+        "name": "email",
+        "nullable": false,
+        "type": {
+          "kind": "native"
+        }
+      },
+      {
+        "id": "00000000000000000000000005",
+        "name": "name",
+        "nullable": false,
+        "type": {
+          "kind": "text",
+          "max_len": 200
+        }
+      },
+      {
+        "default": {
+          "source": "now()"
+        },
+        "id": "00000000000000000000000006",
+        "name": "created_at",
+        "nullable": false,
+        "type": {
+          "kind": "timestamp",
+          "tz": true
+        }
+      }
+    ],
+    "id": "00000000000000000000000007",
+    "kind": "table",
+    "name": "customer",
+    "namespace": "00000000000000000000000001",
+    "primary_key": {
+      "fields": [
+        "00000000000000000000000003"
+      ],
+      "id": "00000000000000000000000008",
+      "name": "customer_pkey",
+      "name_generated": true
+    },
+    "unique_keys": [
+      {
+        "fields": [
+          "00000000000000000000000004"
+        ],
+        "id": "00000000000000000000000009",
+        "name": "customer_email_key"
+      }
+    ]
+  },
+  "schema/public/order.json": {
+    "$schema": "../../.databee/schemas/entity.schema.json",
+    "checks": [
+      {
+        "expr": {
+          "source": "total >= 0"
+        },
+        "id": "0000000000000000000000000J",
+        "name": "order_total_check"
+      }
+    ],
+    "fields": [
+      {
+        "id": "0000000000000000000000000A",
+        "name": "id",
+        "nullable": false,
+        "type": {
+          "bits": 64,
+          "kind": "int"
+        }
+      },
+      {
+        "id": "0000000000000000000000000B",
+        "name": "customer_id",
+        "nullable": false,
+        "type": {
+          "bits": 64,
+          "kind": "int"
+        }
+      },
+      {
+        "id": "0000000000000000000000000C",
+        "name": "status",
+        "nullable": false,
+        "type": {
+          "kind": "enum",
+          "type_id": "00000000000000000000000002"
+        }
+      },
+      {
+        "id": "0000000000000000000000000D",
+        "name": "total",
+        "nullable": false,
+        "type": {
+          "kind": "decimal",
+          "precision": 12,
+          "scale": 2
+        }
+      },
+      {
+        "default": {
+          "source": "now()"
+        },
+        "id": "0000000000000000000000000E",
+        "name": "created_at",
+        "nullable": false,
+        "type": {
+          "kind": "timestamp",
+          "tz": true
+        }
+      }
+    ],
+    "foreign_keys": [
+      {
+        "fields": [
+          "0000000000000000000000000B"
+        ],
+        "id": "0000000000000000000000000H",
+        "name": "order_customer_id_fkey",
+        "name_generated": true,
+        "on_delete": "restrict",
+        "target_entity": "00000000000000000000000007",
+        "target_fields": [
+          "00000000000000000000000003"
+        ]
+      }
+    ],
+    "id": "0000000000000000000000000F",
+    "indexes": [
+      {
+        "id": "0000000000000000000000000K",
+        "name": "order_customer_id_idx",
+        "parts": [
+          {
+            "field": "0000000000000000000000000B"
+          }
+        ]
+      }
+    ],
+    "kind": "table",
+    "name": "order",
+    "namespace": "00000000000000000000000001",
+    "primary_key": {
+      "fields": [
+        "0000000000000000000000000A"
+      ],
+      "id": "0000000000000000000000000G",
+      "name": "order_pkey",
+      "name_generated": true
+    }
+  },
+  "schema/types.json": {
+    "$schema": "../.databee/schemas/types.schema.json",
+    "types": [
+      {
+        "id": "00000000000000000000000002",
+        "kind": "enum",
+        "name": "order_status",
+        "namespace": "00000000000000000000000001",
+        "values": [
+          "pending",
+          "paid",
+          "shipped",
+          "cancelled"
+        ]
+      }
+    ]
+  }
+}

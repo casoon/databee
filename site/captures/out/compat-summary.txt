@@ -1,0 +1,2 @@
+mysql to postgres: incomplete (open decisions)
+  35 exact, 47 equivalent, 15 lossy, 18 open decisions, 0 unsupported

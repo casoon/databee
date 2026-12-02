@@ -1,0 +1,44 @@
+---
+source: crates/databee-transform/tests/transform.rs
+expression: sql
+---
+CREATE TABLE `account` (
+    `id` char(36) NOT NULL DEFAULT (uuid()),
+    `email` varchar(190) NOT NULL,
+    `display_name` varchar(100),
+    `created_at` timestamp NOT NULL DEFAULT now(),
+    `settings` json,
+    `is_active` tinyint(1) NOT NULL DEFAULT true,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `account_email_key` (`email`)
+) COMMENT='People who can order';
+CREATE TABLE `order` (
+    `id` bigint NOT NULL AUTO_INCREMENT,
+    `account_id` char(36) NOT NULL,
+    `status` enum('open','paid','shipped','cancelled') NOT NULL DEFAULT 'open',
+    `placed_at` timestamp NOT NULL DEFAULT now(),
+    `note` longtext,
+    PRIMARY KEY (`id`)
+) COMMENT='Customer orders';
+CREATE TABLE `order_item` (
+    `order_id` bigint NOT NULL,
+    `line_no` int NOT NULL,
+    `product_id` int NOT NULL,
+    `qty` int NOT NULL DEFAULT 1,
+    PRIMARY KEY (`order_id`, `line_no`)
+);
+CREATE TABLE `product` (
+    `id` int NOT NULL AUTO_INCREMENT,
+    `sku` varchar(40) NOT NULL,
+    `name` varchar(200) NOT NULL,
+    `price` decimal(10,2) NOT NULL,
+    `tags` json,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `product_sku_key` (`sku`),
+    CONSTRAINT `product_price_check` CHECK (`price` >= 0)
+) COMMENT='Things for sale';
+CREATE INDEX `order_account_idx` ON `order` (`account_id`);
+CREATE INDEX `order_item_lower_idx` ON `order_item` ((`qty` * 2));
+ALTER TABLE `order` ADD CONSTRAINT `order_account_fkey` FOREIGN KEY (`account_id`) REFERENCES `account` (`id`) ON DELETE CASCADE;
+ALTER TABLE `order_item` ADD CONSTRAINT `order_item_order_fkey` FOREIGN KEY (`order_id`) REFERENCES `order` (`id`) ON DELETE CASCADE;
+ALTER TABLE `order_item` ADD CONSTRAINT `order_item_product_fkey` FOREIGN KEY (`product_id`) REFERENCES `product` (`id`);

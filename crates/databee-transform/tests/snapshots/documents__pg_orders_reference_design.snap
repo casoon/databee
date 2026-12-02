@@ -1,0 +1,57 @@
+---
+source: crates/databee-transform/tests/documents.rs
+expression: design(&t.project)
+---
+customer_profiles Collection
+  _id Int { bits: B64 }
+  bio Text { max_len: None } null
+  website Text { max_len: None } null
+  primary key (_id)
+  reference customer_profiles_customer_id_fkey (_id) -> customers [Declared]
+customers Collection
+  _id Int { bits: B64 }
+  name Text { max_len: None }
+  email Text { max_len: None }
+  created_at Timestamp { tz: true }
+  primary key (_id)
+  index customers_email_key unique (email)
+order_items Collection
+  _id Native<objectId>
+  order_id Int { bits: B64 }
+  line_no Int { bits: B32 }
+  product_id Int { bits: B64 }
+  qty Int { bits: B32 }
+  unit_price Native<decimal>
+  primary key (_id)
+  index order_items_pk unique (order_id, line_no)
+  reference order_items_order_id_fkey (order_id) -> orders [Declared]
+  reference order_items_product_id_fkey (product_id) -> products [Declared]
+orders Collection
+  _id Int { bits: B64 }
+  customer_id Int { bits: B64 }
+  placed_at Timestamp { tz: true }
+  status Text { max_len: None }
+  total Native<decimal>
+  primary key (_id)
+  index orders_customer_id_idx (customer_id)
+  index orders_paid_idx (placed_at) where {"status": "paid"}
+  reference orders_customer_id_fkey (customer_id) -> customers [Declared]
+product_tags Collection
+  _id Native<objectId>
+  product_id Int { bits: B64 }
+  tag_id Int { bits: B64 }
+  primary key (_id)
+  index product_tags_pk unique (product_id, tag_id)
+  reference product_tags_product_id_fkey (product_id) -> products [Declared]
+  reference product_tags_tag_id_fkey (tag_id) -> tags [Declared]
+products Collection
+  _id Int { bits: B64 }
+  sku Text { max_len: None }
+  name Text { max_len: None }
+  price Native<decimal>
+  primary key (_id)
+  index products_sku_key unique (sku)
+tags Collection
+  _id Int { bits: B64 }
+  label Text { max_len: None }
+  primary key (_id)

@@ -1,0 +1,4 @@
+warning DB-TRF-001: lossy shop.all_types.c_time: TIME becomes time
+error DB-TRF-009: manual shop.customer.id: BIGINT UNSIGNED reaches 18446744073709551615, bigint stops at 9223372036854775807
+error DB-TRF-008: manual shop.customer.is_active: TINYINT(1) is boolean only if the data has boolean meaning (values 0 and 1)
+error DB-TRF-014: manual shop.customer.ft_customer_bio: FULLTEXT search has no direct counterpart (tsvector with a GIN index)

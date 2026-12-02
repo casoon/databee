@@ -1,0 +1,9 @@
+---
+source: crates/databee-export/tests/formats.rs
+expression: "render(DataFormat::SqlCopy)"
+---
+COPY "public"."t" ("id", "name", "ok", "price", "ratio", "blob", "doc", "at", "tags") FROM stdin;
+1	a, "b"\nc	t	12.50	1e+20	\\x666f6f	{"k": [1, 2.0]}	2024-01-02 03:04:05.5+00	{x,"y z",NULL}
+2		false	NaN	NaN	\N	\N	\N	{}
+3	it's a \\ path\ttab	\N	\N	\N	\N	\N	\N	\N
+\.

@@ -1,0 +1,21 @@
+---
+source: crates/databee-transform/tests/documents.rs
+expression: t.report.render_text(true)
+---
+mongodb -> postgres: complete, 28 exact, 31 equivalent, 16 lossy, 0 manual, 0 unsupported
+DB-TRF-018 lossy       shop.audit_log - collection options are not carried: capped, max, size; a capped collection evicts old documents, a table keeps every row
+DB-TRF-031 lossy       shop.customers.phone - the field is sometimes absent and sometimes null; both become NULL (schema/shop/customers.json /fields/5)
+DB-TRF-028 lossy       shop.customers.loyalty_points - values of several types (int 9, string 2) become text; the type of a single value is lost; nullable (may be absent: present in 11/12 sampled documents) (schema/shop/customers.json /fields/6)
+DB-TRF-031 lossy       shop.customers.birthday - the field is sometimes absent and sometimes null; both become NULL (schema/shop/customers.json /fields/7)
+DB-TRF-028 lossy       shop.customers.address.zip - values of several types (int 1, string 10) become text; the type of a single value is lost; nullable (the object it belongs to may be absent: present in 11/11 sampled `address` objects (whole collection)) (schema/shop/customers.json /fields/8/children/2)
+DB-TRF-027 lossy       shop.customers.address - embedded object becomes the columns address_street, address_city, address_zip, address_country; an absent object and an object whose fields are all NULL cannot be told apart (schema/shop/customers.json /fields/8) {recommended: flatten (4 simple fields become typed, queryable columns)}
+DB-TRF-028 lossy       shop.orders.total - values of several types (decimal 2, double 3, int 1) become numeric; a value that does not convert fails the transfer; NOT NULL (inferred: present in 6/6 sampled documents (whole collection)) (schema/shop/orders.json /fields/4)
+DB-TRF-028 lossy       shop.orders.items.unit_price - values of several types (double 7, int 2) become numeric; a value that does not convert fails the transfer; NOT NULL (inferred: present in 9/9 sampled `items` objects (whole collection)) (schema/shop/orders.json /fields/5/children/2)
+DB-TRF-027 lossy       shop.orders.shipping.address - embedded object becomes the columns shipping_address_city; an absent object and an object whose fields are all NULL cannot be told apart (schema/shop/orders.json /fields/6/children/1) {recommended: flatten (1 simple fields become typed, queryable columns)}
+DB-TRF-027 lossy       shop.orders.shipping - embedded object becomes the columns shipping_method, shipping_address_city; an absent object and an object whose fields are all NULL cannot be told apart (schema/shop/orders.json /fields/6) {recommended: jsonb (the structure is nested: columns would multiply)}
+DB-TRF-031 lossy       shop.orders.coupon - the field is sometimes absent and sometimes null; both become NULL (schema/shop/orders.json /fields/7)
+DB-TRF-028 lossy       shop.products.price - values of several types (decimal 3, double 1, int 1) become numeric; a value that does not convert fails the transfer; NOT NULL (declared: required by the validator; present in 5/5 sampled documents) (schema/shop/products.json /fields/3)
+DB-TRF-027 lossy       shop.products.attrs - embedded object becomes the columns attrs_layout, attrs_switch, attrs_length_m, attrs_diagonal_in, attrs_hdr, attrs_fov; an absent object and an object whose fields are all NULL cannot be told apart (schema/shop/products.json /fields/6) {recommended: flatten (6 simple fields become typed, queryable columns)}
+DB-TRF-027 lossy       shop.products.dims - embedded object becomes the columns dims_w, dims_h; an absent object and an object whose fields are all NULL cannot be told apart (schema/shop/products.json /fields/7) {recommended: flatten (2 simple fields become typed, queryable columns)}
+DB-TRF-014 lossy       shop.products.name_description_text - text index becomes a GIN index over to_tsvector('simple', ...); the weights and $text queries do not carry over, queries use @@ (schema/shop/products.json /indexes/0)
+DB-TRF-016 lossy       shop.sessions.created_ttl - TTL (3600 s) is not carried: PostgreSQL does not delete expired rows, a scheduled job has to (schema/shop/sessions.json /indexes/0)

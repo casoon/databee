@@ -1,0 +1,850 @@
+{
+  "$schema": "../../.databee/schemas/entity.schema.json",
+  "id": "01M8SWKRXJ9YRYJ27JJNZC7FZX",
+  "namespace": "01M8SWKRXJ25N3ENQEKFA5VP12",
+  "name": "customers",
+  "kind": "collection",
+  "fields": [
+    {
+      "id": "01M8SWKRXJFH5JA8WB9AH1PCH6",
+      "name": "_id",
+      "type": {
+        "kind": "native"
+      },
+      "nullable": false,
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "bson_type": "objectId",
+            "rationale": "every document has an _id",
+            "requirement": "primary key",
+            "types": {
+              "objectId": 12
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SWKRXJ87S7HTC1XGQ66N4H",
+      "name": "name",
+      "type": {
+        "kind": "text"
+      },
+      "nullable": false,
+      "meta": {
+        "origin": "inferred",
+        "confidence": 1.0
+      },
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "bson_type": "string",
+            "presence": {
+              "of": 12,
+              "present": 12
+            },
+            "rationale": "present in 12/12 sampled documents (whole collection)",
+            "requirement": "inferred",
+            "types": {
+              "string": 12
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SWKRXJYTPNK75TQB7ZWR4K",
+      "name": "email",
+      "type": {
+        "kind": "text"
+      },
+      "nullable": false,
+      "meta": {
+        "origin": "inferred",
+        "confidence": 1.0
+      },
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "bson_type": "string",
+            "presence": {
+              "of": 12,
+              "present": 12
+            },
+            "rationale": "present in 12/12 sampled documents (whole collection)",
+            "requirement": "inferred",
+            "types": {
+              "string": 12
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SWKRXJS5F94KTZWXV7VA0W",
+      "name": "status",
+      "type": {
+        "kind": "text"
+      },
+      "nullable": false,
+      "meta": {
+        "origin": "inferred",
+        "confidence": 1.0
+      },
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "bson_type": "string",
+            "presence": {
+              "of": 12,
+              "present": 12
+            },
+            "rationale": "present in 12/12 sampled documents (whole collection)",
+            "requirement": "inferred",
+            "types": {
+              "string": 12
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SWKRXJ6JBA3HAR72PMHNSW",
+      "name": "created_at",
+      "type": {
+        "kind": "timestamp",
+        "tz": true
+      },
+      "nullable": false,
+      "meta": {
+        "origin": "inferred",
+        "confidence": 1.0
+      },
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "bson_type": "date",
+            "presence": {
+              "of": 12,
+              "present": 12
+            },
+            "rationale": "present in 12/12 sampled documents (whole collection)",
+            "requirement": "inferred",
+            "types": {
+              "date": 12
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SWKRXJ6ZKP6GACWD3SCWRQ",
+      "name": "phone",
+      "type": {
+        "kind": "text"
+      },
+      "nullable": true,
+      "optional": true,
+      "meta": {
+        "origin": "inferred",
+        "confidence": 1.0
+      },
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "bson_type": "string",
+            "presence": {
+              "of": 12,
+              "present": 3
+            },
+            "rationale": "present in 3/12 sampled documents",
+            "requirement": "optional",
+            "types": {
+              "null": 1,
+              "string": 2
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SWKRXJ5EKHTBGHJJP1GN9G",
+      "name": "loyalty_points",
+      "type": {
+        "kind": "union",
+        "variants": [
+          {
+            "kind": "int",
+            "bits": 32
+          },
+          {
+            "kind": "text"
+          }
+        ]
+      },
+      "nullable": false,
+      "optional": true,
+      "meta": {
+        "origin": "inferred",
+        "confidence": 1.0
+      },
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "bson_type": "int|string",
+            "presence": {
+              "of": 12,
+              "present": 11
+            },
+            "rationale": "present in 11/12 sampled documents",
+            "requirement": "optional",
+            "types": {
+              "int": 9,
+              "string": 2
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SWKRXJM5PYBR7VBW8ZAMRQ",
+      "name": "birthday",
+      "type": {
+        "kind": "timestamp",
+        "tz": true
+      },
+      "nullable": true,
+      "optional": true,
+      "meta": {
+        "origin": "inferred",
+        "confidence": 1.0
+      },
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "bson_type": "date",
+            "presence": {
+              "of": 12,
+              "present": 6
+            },
+            "rationale": "present in 6/12 sampled documents",
+            "requirement": "optional",
+            "types": {
+              "date": 4,
+              "null": 2
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SWKRXJWK7JH57Z7APR63K2",
+      "name": "address",
+      "type": {
+        "kind": "object"
+      },
+      "nullable": false,
+      "optional": true,
+      "children": [
+        {
+          "id": "01M8SWKRXJF32NMQ247T59Y1XB",
+          "name": "street",
+          "type": {
+            "kind": "text"
+          },
+          "nullable": false,
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "string",
+                "presence": {
+                  "of": 11,
+                  "present": 11
+                },
+                "rationale": "present in 11/11 sampled `address` objects (whole collection)",
+                "requirement": "inferred",
+                "types": {
+                  "string": 11
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "01M8SWKRXJBWJ6665QXR02EMRJ",
+          "name": "city",
+          "type": {
+            "kind": "text"
+          },
+          "nullable": false,
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "string",
+                "presence": {
+                  "of": 11,
+                  "present": 11
+                },
+                "rationale": "present in 11/11 sampled `address` objects (whole collection)",
+                "requirement": "inferred",
+                "types": {
+                  "string": 11
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "01M8SWKRXJKTPCF6ZZZHDBEM2P",
+          "name": "zip",
+          "type": {
+            "kind": "union",
+            "variants": [
+              {
+                "kind": "int",
+                "bits": 32
+              },
+              {
+                "kind": "text"
+              }
+            ]
+          },
+          "nullable": false,
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "int|string",
+                "presence": {
+                  "of": 11,
+                  "present": 11
+                },
+                "rationale": "present in 11/11 sampled `address` objects (whole collection)",
+                "requirement": "inferred",
+                "types": {
+                  "int": 1,
+                  "string": 10
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "01M8SWKRXJATYHT3VG64HC4E0P",
+          "name": "country",
+          "type": {
+            "kind": "text"
+          },
+          "nullable": false,
+          "optional": true,
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "string",
+                "presence": {
+                  "of": 11,
+                  "present": 10
+                },
+                "rationale": "present in 10/11 sampled `address` objects",
+                "requirement": "optional",
+                "types": {
+                  "string": 10
+                }
+              }
+            }
+          }
+        }
+      ],
+      "meta": {
+        "origin": "inferred",
+        "confidence": 1.0
+      },
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "bson_type": "object",
+            "presence": {
+              "of": 12,
+              "present": 11
+            },
+            "rationale": "present in 11/12 sampled documents",
+            "requirement": "optional",
+            "types": {
+              "object": 11
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SWKRXJFSGGYBMX6PS56N77",
+      "name": "tags",
+      "type": {
+        "kind": "array",
+        "item": {
+          "kind": "text"
+        }
+      },
+      "nullable": false,
+      "optional": true,
+      "meta": {
+        "origin": "inferred",
+        "confidence": 1.0
+      },
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "bson_type": "array<string>",
+            "presence": {
+              "of": 12,
+              "present": 5
+            },
+            "rationale": "present in 5/12 sampled documents",
+            "requirement": "optional",
+            "types": {
+              "array": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SWKRXJSDK6KAYW0TF3BK2M",
+      "name": "preferences",
+      "type": {
+        "kind": "object"
+      },
+      "nullable": false,
+      "optional": true,
+      "children": [
+        {
+          "id": "01M8SWKRXJZ3B0TKMYZ2XHS69Y",
+          "name": "newsletter",
+          "type": {
+            "kind": "bool"
+          },
+          "nullable": false,
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "bool",
+                "presence": {
+                  "of": 4,
+                  "present": 4
+                },
+                "rationale": "present in 4/4 sampled `preferences` objects (whole collection)",
+                "requirement": "inferred",
+                "types": {
+                  "bool": 4
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "01M8SWKRXJMDGEH6WFZ0BKE39C",
+          "name": "channels",
+          "type": {
+            "kind": "array",
+            "item": {
+              "kind": "text"
+            }
+          },
+          "nullable": false,
+          "optional": true,
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "array<string>",
+                "presence": {
+                  "of": 4,
+                  "present": 3
+                },
+                "rationale": "present in 3/4 sampled `preferences` objects",
+                "requirement": "optional",
+                "types": {
+                  "array": 3
+                }
+              }
+            }
+          }
+        }
+      ],
+      "meta": {
+        "origin": "inferred",
+        "confidence": 1.0
+      },
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "bson_type": "object",
+            "presence": {
+              "of": 12,
+              "present": 4
+            },
+            "rationale": "present in 4/12 sampled documents",
+            "requirement": "optional",
+            "types": {
+              "object": 4
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SWKRXJZ56Z2JYQE1FQBV8X",
+      "name": "addresses",
+      "type": {
+        "kind": "array",
+        "item": {
+          "kind": "object"
+        }
+      },
+      "nullable": false,
+      "optional": true,
+      "children": [
+        {
+          "id": "01M8SWKRXJW82SPASCX74V9PG5",
+          "name": "kind",
+          "type": {
+            "kind": "text"
+          },
+          "nullable": false,
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "string",
+                "presence": {
+                  "of": 3,
+                  "present": 3
+                },
+                "rationale": "present in 3/3 sampled `addresses` objects (whole collection)",
+                "requirement": "inferred",
+                "types": {
+                  "string": 3
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "01M8SWKRXJ1XXEENT8K79ZMH3Y",
+          "name": "street",
+          "type": {
+            "kind": "text"
+          },
+          "nullable": false,
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "string",
+                "presence": {
+                  "of": 3,
+                  "present": 3
+                },
+                "rationale": "present in 3/3 sampled `addresses` objects (whole collection)",
+                "requirement": "inferred",
+                "types": {
+                  "string": 3
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "01M8SWKRXJ057NBZ251GSWQ9DM",
+          "name": "city",
+          "type": {
+            "kind": "text"
+          },
+          "nullable": false,
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "string",
+                "presence": {
+                  "of": 3,
+                  "present": 3
+                },
+                "rationale": "present in 3/3 sampled `addresses` objects (whole collection)",
+                "requirement": "inferred",
+                "types": {
+                  "string": 3
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "01M8SWKRXJAMRA0A93SEC20KRS",
+          "name": "zip",
+          "type": {
+            "kind": "text"
+          },
+          "nullable": false,
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "string",
+                "presence": {
+                  "of": 3,
+                  "present": 3
+                },
+                "rationale": "present in 3/3 sampled `addresses` objects (whole collection)",
+                "requirement": "inferred",
+                "types": {
+                  "string": 3
+                }
+              }
+            }
+          }
+        }
+      ],
+      "meta": {
+        "origin": "inferred",
+        "confidence": 1.0
+      },
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "bson_type": "array<object>",
+            "presence": {
+              "of": 12,
+              "present": 2
+            },
+            "rationale": "present in 2/12 sampled documents",
+            "requirement": "optional",
+            "types": {
+              "array": 2
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SWKRXJDTZFM50AAG6AQC22",
+      "name": "referred_by",
+      "type": {
+        "kind": "native"
+      },
+      "nullable": false,
+      "optional": true,
+      "meta": {
+        "origin": "inferred",
+        "confidence": 1.0
+      },
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "bson_type": "objectId",
+            "presence": {
+              "of": 12,
+              "present": 4
+            },
+            "rationale": "present in 4/12 sampled documents",
+            "requirement": "optional",
+            "types": {
+              "objectId": 4
+            }
+          }
+        }
+      }
+    }
+  ],
+  "primary_key": {
+    "id": "01M8SWKRXJ3ZWGQ5M1BR1F0PX8",
+    "fields": [
+      "01M8SWKRXJFH5JA8WB9AH1PCH6"
+    ]
+  },
+  "foreign_keys": [
+    {
+      "id": "01M8SWKRXJT9YAFRNNJBPTR8C9",
+      "name": "ref_customers_referred_by",
+      "name_generated": true,
+      "fields": [
+        "01M8SWKRXJDTZFM50AAG6AQC22"
+      ],
+      "target_entity": "01M8SWKRXJ9YRYJ27JJNZC7FZX",
+      "target_fields": [
+        "01M8SWKRXJFH5JA8WB9AH1PCH6"
+      ],
+      "meta": {
+        "origin": "inferred",
+        "confidence": 1.0
+      },
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "distinct": 3,
+            "hits": 3,
+            "kind": "reference",
+            "rationale": "3 of 3 distinct ObjectId values (100.0 %) are the _id of a document in shop.customers",
+            "target": "shop.customers"
+          }
+        }
+      }
+    }
+  ],
+  "indexes": [
+    {
+      "id": "01M8SWKRXJH6BN507V52TF3W85",
+      "name": "email_unique",
+      "unique": true,
+      "parts": [
+        {
+          "field": "01M8SWKRXJYTPNK75TQB7ZWR4K"
+        }
+      ],
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "keys": [
+              [
+                "email",
+                1
+              ]
+            ],
+            "kind": "standard",
+            "version": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SWKRXJBHWY0X9SW3F1RK6P",
+      "name": "phone_sparse",
+      "parts": [
+        {
+          "field": "01M8SWKRXJ6ZKP6GACWD3SCWRQ"
+        }
+      ],
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "keys": [
+              [
+                "phone",
+                1
+              ]
+            ],
+            "kind": "standard",
+            "sparse": true,
+            "version": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SWKRXJSKX2MDVMT126BDWZ",
+      "name": "status_created",
+      "parts": [
+        {
+          "field": "01M8SWKRXJS5F94KTZWXV7VA0W"
+        },
+        {
+          "field": "01M8SWKRXJ6JBA3HAR72PMHNSW"
+        }
+      ],
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "keys": [
+              [
+                "status",
+                1
+              ],
+              [
+                "created_at",
+                -1
+              ]
+            ],
+            "kind": "standard",
+            "version": 2
+          }
+        }
+      }
+    }
+  ],
+  "extensions": {
+    "mongodb": {
+      "version": 1,
+      "data": {
+        "collection_type": "collection",
+        "sample": {
+          "mode": "first",
+          "requested": 1000,
+          "sampled": 12,
+          "whole_collection": true
+        }
+      }
+    }
+  }
+}

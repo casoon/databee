@@ -1,0 +1,47 @@
+---
+source: crates/databee-viz/tests/export.rs
+expression: f.content
+---
+{
+  "$id": "public.order.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "created_at": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "customer_id": {
+      "maximum": 9223372036854775807,
+      "minimum": -9223372036854775808,
+      "type": "integer"
+    },
+    "id": {
+      "maximum": 9223372036854775807,
+      "minimum": -9223372036854775808,
+      "type": "integer"
+    },
+    "status": {
+      "enum": [
+        "pending",
+        "paid",
+        "shipped",
+        "cancelled"
+      ],
+      "type": "string"
+    },
+    "total": {
+      "pattern": "^(-?\\d{1,10}(\\.\\d{2})?|NaN)$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "customer_id",
+    "status",
+    "total",
+    "created_at"
+  ],
+  "title": "public.order",
+  "type": "object"
+}

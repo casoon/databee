@@ -1,0 +1,43 @@
+{
+  "$schema": "../../.databee/schemas/entity.schema.json",
+  "id": "01M8V10MKFCH62BZ008JQ6DCJF",
+  "namespace": "01M8V10MD5YHKFMN1S3QHT273H",
+  "name": "country",
+  "kind": "table",
+  "fields": [
+    {
+      "id": "01M8V10MTAHDKQ1XMCNM4E8H1S",
+      "name": "code",
+      "type": {
+        "kind": "text",
+        "max_len": 2
+      },
+      "nullable": false,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "collation": "Latin1_General_100_BIN2",
+            "type": "char(2)"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8V10MTAXS3JK5PHN8G1G6Q2",
+      "name": "name",
+      "type": {
+        "kind": "text",
+        "max_len": 100
+      },
+      "nullable": false
+    }
+  ],
+  "primary_key": {
+    "id": "01M8V10MXFXN6Q8KKGWHW1QSSF",
+    "name": "pk_country",
+    "fields": [
+      "01M8V10MTAHDKQ1XMCNM4E8H1S"
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+---
+source: crates/databee-transform/tests/mssql.rs
+expression: t.data.columns
+---
+[]

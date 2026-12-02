@@ -1,0 +1,10 @@
+---
+source: crates/databee-core/tests/generate.rs
+expression: "text_of(&a, \"data/shop.orders.ndjson\")"
+---
+{"id":1,"customer_id":1,"placed_at":"2016-02-02T03:52:55Z","status":"new","total":"3076.19"}
+{"id":2,"customer_id":2,"placed_at":"2018-11-04T09:06:52Z","status":"paid","total":"7022.70"}
+{"id":3,"customer_id":2,"placed_at":"2023-12-26T15:56:02Z","status":"paid","total":"5769.45"}
+{"id":4,"customer_id":3,"placed_at":"2023-08-16T13:35:49Z","status":"new","total":"9938.13"}
+{"id":5,"customer_id":4,"placed_at":"2017-05-10T08:01:33Z","status":"new","total":"7262.90"}
+{"id":6,"customer_id":4,"placed_at":"2016-04-18T04:33:48Z","status":"paid","total":"6042.47"}

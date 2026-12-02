@@ -1,0 +1,103 @@
+{
+  "$schema": "../../.databee/schemas/entity.schema.json",
+  "id": "01M8SN1ZB8WBTW8KAFVZ45FES3",
+  "namespace": "01M8SN1ZB5Q9ET174NWR6S0ZEM",
+  "name": "category",
+  "kind": "table",
+  "comment": "Product categories",
+  "fields": [
+    {
+      "id": "01M8SN1ZBA7D6NAEXQE6Q3SX9T",
+      "name": "id",
+      "type": {
+        "kind": "int",
+        "bits": 32
+      },
+      "nullable": false,
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "auto_increment": true
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN1ZBAY9AW0HW5EPT4WX7Q",
+      "name": "parent_id",
+      "type": {
+        "kind": "int",
+        "bits": 32
+      },
+      "nullable": true
+    },
+    {
+      "id": "01M8SN1ZBAYBX8ECJMM5VVXZCP",
+      "name": "name",
+      "type": {
+        "kind": "text",
+        "max_len": 80
+      },
+      "nullable": false,
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_general_ci"
+          }
+        }
+      }
+    }
+  ],
+  "primary_key": {
+    "id": "01M8SN1ZBD861XBB32VDFWNC6B",
+    "fields": [
+      "01M8SN1ZBA7D6NAEXQE6Q3SX9T"
+    ]
+  },
+  "foreign_keys": [
+    {
+      "id": "01M8SN1ZBFFHGJQ85CGAQKQ92H",
+      "name": "fk_category_parent",
+      "fields": [
+        "01M8SN1ZBAY9AW0HW5EPT4WX7Q"
+      ],
+      "target_entity": "01M8SN1ZB8WBTW8KAFVZ45FES3",
+      "target_fields": [
+        "01M8SN1ZBA7D6NAEXQE6Q3SX9T"
+      ],
+      "on_delete": "set_null"
+    }
+  ],
+  "indexes": [
+    {
+      "id": "01M8SN1ZBDJPFG0JC64ST324Q9",
+      "name": "fk_category_parent",
+      "parts": [
+        {
+          "field": "01M8SN1ZBAY9AW0HW5EPT4WX7Q"
+        }
+      ],
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "method": "BTREE"
+          }
+        }
+      }
+    }
+  ],
+  "extensions": {
+    "mysql": {
+      "version": 1,
+      "data": {
+        "charset": "utf8mb4",
+        "collation": "utf8mb4_general_ci",
+        "engine": "InnoDB"
+      }
+    }
+  }
+}

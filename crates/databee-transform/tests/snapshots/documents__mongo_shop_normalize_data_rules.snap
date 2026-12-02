@@ -1,0 +1,396 @@
+---
+source: crates/databee-transform/tests/documents.rs
+expression: "serde_json::to_string_pretty(&t.data.documents).unwrap()"
+---
+{
+  "to_rows": [
+    {
+      "table": "shop.audit_log",
+      "collection": "shop.audit_log",
+      "path": [],
+      "shape": "document",
+      "columns": [
+        {
+          "column": "_id",
+          "path": [
+            "_id"
+          ]
+        }
+      ]
+    },
+    {
+      "table": "shop.customers",
+      "collection": "shop.customers",
+      "path": [],
+      "shape": "document",
+      "columns": [
+        {
+          "column": "_id",
+          "path": [
+            "_id"
+          ]
+        },
+        {
+          "column": "name",
+          "path": [
+            "name"
+          ]
+        },
+        {
+          "column": "email",
+          "path": [
+            "email"
+          ]
+        },
+        {
+          "column": "status",
+          "path": [
+            "status"
+          ]
+        },
+        {
+          "column": "created_at",
+          "path": [
+            "created_at"
+          ]
+        },
+        {
+          "column": "phone",
+          "path": [
+            "phone"
+          ]
+        },
+        {
+          "column": "loyalty_points",
+          "path": [
+            "loyalty_points"
+          ],
+          "kind": "text"
+        },
+        {
+          "column": "birthday",
+          "path": [
+            "birthday"
+          ]
+        },
+        {
+          "column": "address_street",
+          "path": [
+            "address",
+            "street"
+          ]
+        },
+        {
+          "column": "address_city",
+          "path": [
+            "address",
+            "city"
+          ]
+        },
+        {
+          "column": "address_zip",
+          "path": [
+            "address",
+            "zip"
+          ],
+          "kind": "text"
+        },
+        {
+          "column": "address_country",
+          "path": [
+            "address",
+            "country"
+          ]
+        },
+        {
+          "column": "tags",
+          "path": [
+            "tags"
+          ]
+        },
+        {
+          "column": "preferences",
+          "path": [
+            "preferences"
+          ],
+          "kind": "json"
+        },
+        {
+          "column": "referred_by",
+          "path": [
+            "referred_by"
+          ]
+        }
+      ]
+    },
+    {
+      "table": "shop.customers_addresses",
+      "collection": "shop.customers",
+      "parent": "shop.customers",
+      "path": [
+        "addresses"
+      ],
+      "shape": "array",
+      "parent_key": [
+        {
+          "column": "customers_id",
+          "parent_column": "_id"
+        }
+      ],
+      "ordinal": "ordinal",
+      "columns": [
+        {
+          "column": "kind",
+          "path": [
+            "kind"
+          ]
+        },
+        {
+          "column": "street",
+          "path": [
+            "street"
+          ]
+        },
+        {
+          "column": "city",
+          "path": [
+            "city"
+          ]
+        },
+        {
+          "column": "zip",
+          "path": [
+            "zip"
+          ]
+        }
+      ]
+    },
+    {
+      "table": "shop.orders",
+      "collection": "shop.orders",
+      "path": [],
+      "shape": "document",
+      "columns": [
+        {
+          "column": "_id",
+          "path": [
+            "_id"
+          ]
+        },
+        {
+          "column": "customer_id",
+          "path": [
+            "customer_id"
+          ]
+        },
+        {
+          "column": "placed_at",
+          "path": [
+            "placed_at"
+          ]
+        },
+        {
+          "column": "status",
+          "path": [
+            "status"
+          ]
+        },
+        {
+          "column": "total",
+          "path": [
+            "total"
+          ]
+        },
+        {
+          "column": "shipping_method",
+          "path": [
+            "shipping",
+            "method"
+          ]
+        },
+        {
+          "column": "shipping_address_city",
+          "path": [
+            "shipping",
+            "address",
+            "city"
+          ]
+        },
+        {
+          "column": "coupon",
+          "path": [
+            "coupon"
+          ]
+        }
+      ]
+    },
+    {
+      "table": "shop.orders_items",
+      "collection": "shop.orders",
+      "parent": "shop.orders",
+      "path": [
+        "items"
+      ],
+      "shape": "array",
+      "parent_key": [
+        {
+          "column": "orders_id",
+          "parent_column": "_id"
+        }
+      ],
+      "ordinal": "ordinal",
+      "columns": [
+        {
+          "column": "product_id",
+          "path": [
+            "product_id"
+          ]
+        },
+        {
+          "column": "qty",
+          "path": [
+            "qty"
+          ]
+        },
+        {
+          "column": "unit_price",
+          "path": [
+            "unit_price"
+          ]
+        }
+      ]
+    },
+    {
+      "table": "shop.products",
+      "collection": "shop.products",
+      "path": [],
+      "shape": "document",
+      "columns": [
+        {
+          "column": "_id",
+          "path": [
+            "_id"
+          ]
+        },
+        {
+          "column": "sku",
+          "path": [
+            "sku"
+          ]
+        },
+        {
+          "column": "name",
+          "path": [
+            "name"
+          ]
+        },
+        {
+          "column": "price",
+          "path": [
+            "price"
+          ]
+        },
+        {
+          "column": "description",
+          "path": [
+            "description"
+          ]
+        },
+        {
+          "column": "categories",
+          "path": [
+            "categories"
+          ]
+        },
+        {
+          "column": "attrs_layout",
+          "path": [
+            "attrs",
+            "layout"
+          ]
+        },
+        {
+          "column": "attrs_switch",
+          "path": [
+            "attrs",
+            "switch"
+          ]
+        },
+        {
+          "column": "attrs_length_m",
+          "path": [
+            "attrs",
+            "length_m"
+          ]
+        },
+        {
+          "column": "attrs_diagonal_in",
+          "path": [
+            "attrs",
+            "diagonal_in"
+          ]
+        },
+        {
+          "column": "attrs_hdr",
+          "path": [
+            "attrs",
+            "hdr"
+          ]
+        },
+        {
+          "column": "attrs_fov",
+          "path": [
+            "attrs",
+            "fov"
+          ]
+        },
+        {
+          "column": "dims_w",
+          "path": [
+            "dims",
+            "w"
+          ]
+        },
+        {
+          "column": "dims_h",
+          "path": [
+            "dims",
+            "h"
+          ]
+        }
+      ]
+    },
+    {
+      "table": "shop.sessions",
+      "collection": "shop.sessions",
+      "path": [],
+      "shape": "document",
+      "columns": [
+        {
+          "column": "_id",
+          "path": [
+            "_id"
+          ]
+        },
+        {
+          "column": "customer_id",
+          "path": [
+            "customer_id"
+          ]
+        },
+        {
+          "column": "created_at",
+          "path": [
+            "created_at"
+          ]
+        },
+        {
+          "column": "token",
+          "path": [
+            "token"
+          ]
+        }
+      ]
+    }
+  ]
+}

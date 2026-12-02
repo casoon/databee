@@ -1,0 +1,164 @@
+---
+source: crates/databee-render/tests/golden.rs
+expression: out.svg_or_html
+---
+<svg xmlns="http://www.w3.org/2000/svg" width="1392" height="592" viewBox="0 0 1392 592" role="img" aria-labelledby="databee-title databee-desc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12">
+  <title id="databee-title">orders: entity relationship diagram</title>
+  <desc id="databee-desc">orders: entity relationship diagram. 4 entities and 3 relationships. Entities: customer (4 columns), customer profile (2 columns), order (5 columns), order_note (1 column). Relationships: customer profile(customer_id) references customer(id); order(customer_id) references customer(id); order_note(order_id) references order(id).</desc>
+  <style>
+:root{--databee-text:#1f2328;--databee-muted:#59636e;--databee-line:#d0d7de;--databee-background:#f6f8fa;--databee-node:#ffffff;--databee-node-head:#eaeef2;--databee-accent:#0b6bcb;--databee-pk:#8250df;--databee-fk:#0f766e;--databee-added:#1a7f37;--databee-removed:#cf222e;--databee-changed:#bc4c00;--databee-warning:#9a6700;--databee-error:#a40e26}
+.f-text{fill:var(--databee-text)}
+.f-muted{fill:var(--databee-muted)}
+.f-background{fill:var(--databee-background)}
+.f-node{fill:var(--databee-node)}
+.f-node-head{fill:var(--databee-node-head)}
+.f-accent{fill:var(--databee-accent)}
+.f-pk{fill:var(--databee-pk)}
+.f-fk{fill:var(--databee-fk)}
+.s-muted{stroke:var(--databee-muted)}
+.s-line{stroke:var(--databee-line)}
+  </style>
+  <rect width="100%" height="100%" class="f-background"/>
+  <g class="relationship" data-id="0000000000000000000000000R" data-child="0000000000000000000000000P" data-parent="00000000000000000000000007" data-child-cardinality="0..1" data-parent-cardinality="1">
+    <title>profile_customer_fkey: customer profile(customer_id) references customer(id)</title>
+    <polyline points="520,116 420,116 420,108 408,108" class="s-muted" fill="none" shape-rendering="crispEdges"/>
+    <line x1="512" y1="111" x2="512" y2="121" class="s-muted" fill="none" shape-rendering="crispEdges"/>
+    <rect x="500" y="112" width="8" height="8" rx="4" class="f-background s-muted"/>
+    <line x1="416" y1="103" x2="416" y2="113" class="s-muted" fill="none" shape-rendering="crispEdges"/>
+    <line x1="420" y1="103" x2="420" y2="113" class="s-muted" fill="none" shape-rendering="crispEdges"/>
+  </g>
+  <g class="relationship" data-id="0000000000000000000000000H" data-child="0000000000000000000000000F" data-parent="00000000000000000000000007" data-child-cardinality="0..n" data-parent-cardinality="1">
+    <title>order_customer_id_fkey: order(customer_id) references customer(id)</title>
+    <polyline points="520,364 420,364 420,124 408,124" class="s-muted" fill="none" shape-rendering="crispEdges"/>
+    <line x1="508" y1="364" x2="520" y2="358" class="s-muted" fill="none" shape-rendering="crispEdges"/>
+    <line x1="508" y1="364" x2="520" y2="364" class="s-muted" fill="none" shape-rendering="crispEdges"/>
+    <line x1="508" y1="364" x2="520" y2="370" class="s-muted" fill="none" shape-rendering="crispEdges"/>
+    <rect x="496" y="360" width="8" height="8" rx="4" class="f-background s-muted"/>
+    <line x1="416" y1="119" x2="416" y2="129" class="s-muted" fill="none" shape-rendering="crispEdges"/>
+    <line x1="420" y1="119" x2="420" y2="129" class="s-muted" fill="none" shape-rendering="crispEdges"/>
+  </g>
+  <g class="relationship" data-id="0000000000000000000000000V" data-child="0000000000000000000000000T" data-parent="0000000000000000000000000F" data-child-cardinality="0..n" data-parent-cardinality="0..1">
+    <title>note_order_fkey: order_note(order_id) references order(id)</title>
+    <polyline points="984,116 884,116 884,324 872,324" class="s-muted" fill="none" shape-rendering="crispEdges"/>
+    <line x1="972" y1="116" x2="984" y2="110" class="s-muted" fill="none" shape-rendering="crispEdges"/>
+    <line x1="972" y1="116" x2="984" y2="116" class="s-muted" fill="none" shape-rendering="crispEdges"/>
+    <line x1="972" y1="116" x2="984" y2="122" class="s-muted" fill="none" shape-rendering="crispEdges"/>
+    <rect x="960" y="112" width="8" height="8" rx="4" class="f-background s-muted"/>
+    <line x1="880" y1="319" x2="880" y2="329" class="s-muted" fill="none" shape-rendering="crispEdges"/>
+    <rect x="884" y="320" width="8" height="8" rx="4" class="f-background s-muted"/>
+  </g>
+  <g class="entity" data-id="00000000000000000000000007" data-name="customer">
+    <title>table customer: 4 columns, primary key id</title>
+    <rect x="56" y="56" width="352" height="208" rx="4" class="f-node s-line"/>
+    <rect x="57" y="57" width="350" height="39" rx="3" class="f-node-head"/>
+    <rect x="57" y="76" width="350" height="20" class="f-node-head"/>
+    <line x1="56" y1="96" x2="408" y2="96" class="s-line" fill="none" shape-rendering="crispEdges"/>
+    <text x="68" y="81" class="f-text" font-size="13" font-weight="600">customer</text>
+    <g class="column" data-id="00000000000000000000000003">
+      <title>column id: bigint</title>
+      <text x="68" y="111" class="f-pk" font-size="9" font-weight="600">PK</text>
+      <text x="108" y="112" class="f-text">id</text>
+      <text x="396" y="112" class="f-muted" font-size="11" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" text-anchor="end">bigint</text>
+      <text x="108" y="128" class="f-muted" font-size="11">not null</text>
+    </g>
+    <g class="column" data-id="00000000000000000000000004">
+      <title>column email: citext</title>
+      <text x="86" y="151" class="f-accent" font-size="9" font-weight="600">UK</text>
+      <text x="108" y="152" class="f-text">email</text>
+      <text x="396" y="152" class="f-muted" font-size="11" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" text-anchor="end">citext</text>
+      <text x="108" y="168" class="f-muted" font-size="11">not null</text>
+    </g>
+    <g class="column" data-id="00000000000000000000000005">
+      <title>column name: varchar(200)</title>
+      <text x="108" y="192" class="f-text">name</text>
+      <text x="396" y="192" class="f-muted" font-size="11" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" text-anchor="end">varchar(200)</text>
+      <text x="108" y="208" class="f-muted" font-size="11">not null</text>
+    </g>
+    <g class="column" data-id="00000000000000000000000006">
+      <title>column created_at: timestamptz</title>
+      <text x="108" y="232" class="f-text">created_at</text>
+      <text x="396" y="232" class="f-muted" font-size="11" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" text-anchor="end">timestamptz</text>
+      <text x="108" y="248" class="f-muted" font-size="11">not null · default now()</text>
+    </g>
+  </g>
+  <g class="entity" data-id="0000000000000000000000000P" data-name="customer profile">
+    <title>table customer profile: 2 columns</title>
+    <rect x="520" y="56" width="352" height="128" rx="4" class="f-node s-line"/>
+    <rect x="521" y="57" width="350" height="39" rx="3" class="f-node-head"/>
+    <rect x="521" y="76" width="350" height="20" class="f-node-head"/>
+    <line x1="520" y1="96" x2="872" y2="96" class="s-line" fill="none" shape-rendering="crispEdges"/>
+    <text x="532" y="81" class="f-text" font-size="13" font-weight="600">customer profile</text>
+    <g class="column" data-id="0000000000000000000000000M">
+      <title>column customer_id: bigint</title>
+      <text x="532" y="111" class="f-fk" font-size="9" font-weight="600">FK</text>
+      <text x="550" y="111" class="f-accent" font-size="9" font-weight="600">UK</text>
+      <text x="572" y="112" class="f-text">customer_id</text>
+      <text x="860" y="112" class="f-muted" font-size="11" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" text-anchor="end">bigint</text>
+      <text x="572" y="128" class="f-muted" font-size="11">not null</text>
+    </g>
+    <g class="column" data-id="0000000000000000000000000N">
+      <title>column bio text: text</title>
+      <text x="572" y="152" class="f-text">bio text</text>
+      <text x="860" y="152" class="f-muted" font-size="11" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" text-anchor="end">text</text>
+      <text x="572" y="168" class="f-muted" font-size="11">not null</text>
+    </g>
+  </g>
+  <g class="entity" data-id="0000000000000000000000000F" data-name="order">
+    <title>table order: 5 columns, primary key id</title>
+    <rect x="520" y="264" width="352" height="272" rx="4" class="f-node s-line"/>
+    <rect x="521" y="265" width="350" height="39" rx="3" class="f-node-head"/>
+    <rect x="521" y="284" width="350" height="20" class="f-node-head"/>
+    <line x1="520" y1="304" x2="872" y2="304" class="s-line" fill="none" shape-rendering="crispEdges"/>
+    <text x="532" y="289" class="f-text" font-size="13" font-weight="600">order</text>
+    <g class="column" data-id="0000000000000000000000000A">
+      <title>column id: bigint</title>
+      <text x="532" y="319" class="f-pk" font-size="9" font-weight="600">PK</text>
+      <text x="590" y="320" class="f-text">id</text>
+      <text x="860" y="320" class="f-muted" font-size="11" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" text-anchor="end">bigint</text>
+      <text x="590" y="336" class="f-muted" font-size="11">not null</text>
+    </g>
+    <g class="column" data-id="0000000000000000000000000B">
+      <title>column customer_id: bigint</title>
+      <text x="550" y="359" class="f-fk" font-size="9" font-weight="600">FK</text>
+      <text x="568" y="359" class="f-muted" font-size="9" font-weight="600">IX</text>
+      <text x="590" y="360" class="f-text">customer_id</text>
+      <text x="860" y="360" class="f-muted" font-size="11" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" text-anchor="end">bigint</text>
+      <text x="590" y="376" class="f-muted" font-size="11">not null</text>
+    </g>
+    <g class="column" data-id="0000000000000000000000000C">
+      <title>column status: order_status</title>
+      <text x="590" y="400" class="f-text">status</text>
+      <text x="860" y="400" class="f-muted" font-size="11" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" text-anchor="end">order_status</text>
+      <text x="590" y="416" class="f-muted" font-size="11">not null</text>
+    </g>
+    <g class="column" data-id="0000000000000000000000000D">
+      <title>column total: numeric(12,2)</title>
+      <text x="590" y="440" class="f-text">total</text>
+      <text x="860" y="440" class="f-muted" font-size="11" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" text-anchor="end">numeric(12,2)</text>
+      <text x="590" y="456" class="f-muted" font-size="11">not null</text>
+    </g>
+    <g class="column" data-id="0000000000000000000000000E">
+      <title>column created_at: timestamptz</title>
+      <text x="590" y="480" class="f-text">created_at</text>
+      <text x="860" y="480" class="f-muted" font-size="11" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" text-anchor="end">timestamptz</text>
+      <text x="590" y="496" class="f-muted" font-size="11">not null · default now()</text>
+    </g>
+    <line x1="528" y1="506" x2="864" y2="506" class="s-line" fill="none" shape-rendering="crispEdges"/>
+    <text x="532" y="524" class="f-muted" font-size="11" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">index order_customer_id_idx (customer_id)</text>
+  </g>
+  <g class="entity" data-id="0000000000000000000000000T" data-name="order_note">
+    <title>table order_note: 1 column</title>
+    <rect x="984" y="56" width="352" height="88" rx="4" class="f-node s-line"/>
+    <rect x="985" y="57" width="350" height="39" rx="3" class="f-node-head"/>
+    <rect x="985" y="76" width="350" height="20" class="f-node-head"/>
+    <line x1="984" y1="96" x2="1336" y2="96" class="s-line" fill="none" shape-rendering="crispEdges"/>
+    <text x="996" y="81" class="f-text" font-size="13" font-weight="600">order_note</text>
+    <g class="column" data-id="0000000000000000000000000S">
+      <title>column order_id: bigint</title>
+      <text x="996" y="111" class="f-fk" font-size="9" font-weight="600">FK</text>
+      <text x="1018" y="112" class="f-text">order_id</text>
+      <text x="1324" y="112" class="f-muted" font-size="11" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" text-anchor="end">bigint</text>
+      <text x="1018" y="128" class="f-muted" font-size="11">null</text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,31 @@
+[package]
+name = "databee"
+description = "databee command line interface"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+databee-core.workspace = true
+databee-mcp.workspace = true
+databee-migrate.workspace = true
+databee-model.workspace = true
+databee-transform.workspace = true
+runemark.workspace = true
+schemars.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+mongodb = "3"
+sqlx.workspace = true
+jsonschema.workspace = true
+databee-viz.workspace = true
+rmcp = { version = "3", features = ["client"] }

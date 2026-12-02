@@ -1,0 +1,50 @@
+{
+  "$schema": "../../.databee/schemas/entity.schema.json",
+  "id": "01M8V10MKGH036BYYTYCDRBJKV",
+  "namespace": "01M8V10MD5GA9Q8NN6RTC8XSGK",
+  "name": "setting",
+  "kind": "table",
+  "fields": [
+    {
+      "id": "01M8V10MTAZ8ZKXWRDYH7KQGP9",
+      "name": "name",
+      "type": {
+        "kind": "text",
+        "max_len": 60
+      },
+      "nullable": false
+    },
+    {
+      "id": "01M8V10MTAMK9MKHV2JPSFNEHT",
+      "name": "value",
+      "type": {
+        "kind": "native"
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "sql_variant"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8V10MTAG3QH0Q46NS01820F",
+      "name": "contact",
+      "type": {
+        "kind": "text",
+        "max_len": 200
+      },
+      "nullable": false
+    }
+  ],
+  "primary_key": {
+    "id": "01M8V10MXFKF6W6FBPHDW8CZ61",
+    "name": "pk_setting",
+    "fields": [
+      "01M8V10MTAZ8ZKXWRDYH7KQGP9"
+    ]
+  }
+}

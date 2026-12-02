@@ -1,0 +1,17 @@
+{
+  "$schema": "../.databee/schemas/types.schema.json",
+  "types": [
+    {
+      "id": "00000000000000000000000002",
+      "namespace": "00000000000000000000000001",
+      "name": "order_status",
+      "kind": "enum",
+      "values": [
+        "open",
+        "paid",
+        "shipped",
+        "cancelled"
+      ]
+    }
+  ]
+}

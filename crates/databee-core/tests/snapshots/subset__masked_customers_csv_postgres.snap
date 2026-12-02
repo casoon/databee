@@ -1,0 +1,9 @@
+---
+source: crates/databee-core/tests/subset.rs
+expression: "std::fs::read_to_string(out.join(format!(\"data/{ns}.customers.csv\"))).unwrap()"
+---
+id,email,full_name,phone,birth_date,country,referred_by,note
+142653266,helga.graf87.4099780f3a36@example.com,Paul Maier,+39 199 4831205,1972-03-12,DE,,
+1889075693,david.voss10.f55fbd721321@example.net,Wanda Ott,+65 249 9602400,1974-05-17,DE,,
+258468164,lukas.arndt52.dccecdd1462e@example.org,Theo Thiel,+28 638 1626044,1976-07-19,DE,1889075693,
+35604373,clara.uhlig54.ae65568f8b11@example.org,Alma Conrad,+73 275 5654398,1978-09-22,DE,,

@@ -1,0 +1,26 @@
+{
+  "$schema": "../.databee/schemas/domains.schema.json",
+  "domains": [
+    {
+      "id": "01SA1E5D0MA1N0000000000001",
+      "name": "Sales",
+      "description": "Orders of customers.\naccess: read-heavy, embedded",
+      "entities": [
+        "01M8SX996ACBBHC1CVRY2PTKGJ",
+        "01M8SX996AEGZSP8CKA1768K28",
+        "01M8SX996AGD7P1HJFPSRRFPGT",
+        "01M8SX996ARXDJTXX3E6BGG8CR"
+      ]
+    },
+    {
+      "id": "01CATA10GD0MA1N00000000002",
+      "name": "Catalog",
+      "description": "Products and their tags.\naccess: read-heavy",
+      "entities": [
+        "01M8SX996AA0HSF3H9MZCA2K47",
+        "01M8SX996AA7MCD97CBPNS7CRK",
+        "01M8SX996AECSHN3YEN2ZH9C5B"
+      ]
+    }
+  ]
+}

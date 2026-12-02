@@ -1,0 +1,535 @@
+{
+  "auto": [
+    {
+      "h": 144,
+      "id": "01M8SD3C4Q1QZAV8ZS9Y8JSQQV",
+      "w": 304,
+      "x": 832,
+      "y": 0
+    },
+    {
+      "h": 96,
+      "id": "01M8SD3C4Q3PFYJA5NGWMTBZWP",
+      "w": 304,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "h": 144,
+      "id": "01M8SD3C4Q4VDB78Y70AFHXBV0",
+      "w": 304,
+      "x": 416,
+      "y": 0
+    },
+    {
+      "h": 144,
+      "id": "01M8SD3C4QJ8KF7YKHMNB7ETG9",
+      "w": 304,
+      "x": 416,
+      "y": 232
+    },
+    {
+      "h": 144,
+      "id": "01M8SD3C4QYQXYXCAJJ4EBX3TC",
+      "w": 304,
+      "x": 0,
+      "y": 160
+    }
+  ],
+  "layout": {
+    "saved": {}
+  },
+  "lint": [
+    {
+      "file": "schema/public/audit_log.json",
+      "json_path": "$",
+      "message": "Table `audit_log` has no primary key",
+      "rule_id": "PG001",
+      "severity": "warning",
+      "target": "01M8SD3C4Q3PFYJA5NGWMTBZWP"
+    },
+    {
+      "file": "schema/public/customer.json",
+      "json_path": "$.fields[1].type.max_len",
+      "message": "Field `customer.email` limits text to 254 characters; PostgreSQL stores `text` without a limit at the same cost",
+      "rule_id": "PG005",
+      "severity": "info",
+      "target": "01M8SD3C4QPA58GRCE2FA92KJF"
+    },
+    {
+      "file": "schema/public/order.json",
+      "fix": {
+        "patch": {
+          "file": "schema/public/order.json",
+          "ops": [
+            {
+              "op": "add",
+              "path": "/indexes",
+              "value": [
+                {
+                  "id": "01M8SD3C59FXXHWJY543KX1JAW",
+                  "name": "order_customer_id_idx",
+                  "name_generated": true,
+                  "parts": [
+                    {
+                      "field": "01M8SD3C4QDABJJDWPYZCD9HEB"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "json_path": "$.foreign_keys[0]",
+      "message": "Foreign key `order_customer_id_fkey` on `order` has no index starting with (customer_id)",
+      "rule_id": "PG002",
+      "severity": "warning",
+      "target": "01M8SD3C4QGTJXDBKYYNVTEA20"
+    },
+    {
+      "file": "schema/public/order_item.json",
+      "fix": {
+        "patch": {
+          "file": "schema/public/order_item.json",
+          "ops": [
+            {
+              "op": "add",
+              "path": "/indexes",
+              "value": [
+                {
+                  "id": "01M8SD3C59FT3FDQW2Z1948KXY",
+                  "name": "order_item_product_id_idx",
+                  "name_generated": true,
+                  "parts": [
+                    {
+                      "field": "01M8SD3C4QQPYRM7RMX7RGEV8S"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "json_path": "$.foreign_keys[1]",
+      "message": "Foreign key `order_item_product_id_fkey` on `order_item` has no index starting with (product_id)",
+      "rule_id": "PG002",
+      "severity": "warning",
+      "target": "01M8SD3C4QFX7CFNGBQWEH6174"
+    },
+    {
+      "file": "schema/public/product.json",
+      "json_path": "$.fields[1].type.max_len",
+      "message": "Field `product.sku` limits text to 32 characters; PostgreSQL stores `text` without a limit at the same cost",
+      "rule_id": "PG005",
+      "severity": "info",
+      "target": "01M8SD3C4QCD9NQ5FHZYMH4TEB"
+    }
+  ],
+  "project": {
+    "name": "orders",
+    "path": "/mock/orders",
+    "revision": "6c22ef81044a8c0ec999fab65a827b7918e20e8a1a1c1a73cfbbdff9ff80ee78"
+  },
+  "schema": {
+    "diagnostics": [],
+    "entities": [
+      {
+        "checks": [],
+        "comment": null,
+        "fields": [
+          {
+            "comment": null,
+            "default": null,
+            "id": "01M8SD3C4QAZ0YWCEVEBWN14NC",
+            "name": "at",
+            "nullable": false,
+            "type": {
+              "kind": "timestamp",
+              "tz": true
+            },
+            "type_text": "timestamptz"
+          },
+          {
+            "comment": null,
+            "default": null,
+            "id": "01M8SD3C4QT7105ASHS2T5H0RM",
+            "name": "message",
+            "nullable": false,
+            "type": {
+              "kind": "text"
+            },
+            "type_text": "text"
+          }
+        ],
+        "foreign_keys": [],
+        "id": "01M8SD3C4Q3PFYJA5NGWMTBZWP",
+        "indexes": [],
+        "kind": "table",
+        "name": "audit_log",
+        "primary_key": null,
+        "qualified_name": "public.audit_log",
+        "unique_keys": []
+      },
+      {
+        "checks": [],
+        "comment": null,
+        "fields": [
+          {
+            "comment": null,
+            "default": null,
+            "id": "01M8SD3C4QB7WN5X6G4TR7DD7J",
+            "name": "id",
+            "nullable": false,
+            "type": {
+              "bits": 64,
+              "kind": "int"
+            },
+            "type_text": "bigint"
+          },
+          {
+            "comment": null,
+            "default": null,
+            "id": "01M8SD3C4QPA58GRCE2FA92KJF",
+            "name": "email",
+            "nullable": false,
+            "type": {
+              "kind": "text",
+              "max_len": 254
+            },
+            "type_text": "varchar(254)"
+          },
+          {
+            "comment": null,
+            "default": null,
+            "id": "01M8SD3C4QKES7P7JASJBFE764",
+            "name": "name",
+            "nullable": true,
+            "type": {
+              "kind": "text"
+            },
+            "type_text": "text"
+          },
+          {
+            "comment": null,
+            "default": "now()",
+            "id": "01M8SD3C4Q80474DXJBYWB7A4Z",
+            "name": "created_at",
+            "nullable": false,
+            "type": {
+              "kind": "timestamp",
+              "tz": true
+            },
+            "type_text": "timestamptz"
+          }
+        ],
+        "foreign_keys": [],
+        "id": "01M8SD3C4QYQXYXCAJJ4EBX3TC",
+        "indexes": [],
+        "kind": "table",
+        "name": "customer",
+        "primary_key": {
+          "fields": [
+            "id"
+          ],
+          "id": "01M8SD3C4QHN1N50HKGQFR5Z11",
+          "name": "customer_pkey"
+        },
+        "qualified_name": "public.customer",
+        "unique_keys": [
+          {
+            "fields": [
+              "email"
+            ],
+            "id": "01M8SD3C4QGPAHTYKE8X1YKAJB",
+            "name": "customer_email_key"
+          }
+        ]
+      },
+      {
+        "checks": [],
+        "comment": null,
+        "fields": [
+          {
+            "comment": null,
+            "default": null,
+            "id": "01M8SD3C4QNRNRRM01E085J40K",
+            "name": "id",
+            "nullable": false,
+            "type": {
+              "bits": 64,
+              "kind": "int"
+            },
+            "type_text": "bigint"
+          },
+          {
+            "comment": null,
+            "default": null,
+            "id": "01M8SD3C4QDABJJDWPYZCD9HEB",
+            "name": "customer_id",
+            "nullable": false,
+            "type": {
+              "bits": 64,
+              "kind": "int"
+            },
+            "type_text": "bigint"
+          },
+          {
+            "comment": null,
+            "default": "'new'",
+            "id": "01M8SD3C4QBZFRJWCKXQP6NB06",
+            "name": "status",
+            "nullable": false,
+            "type": {
+              "kind": "enum",
+              "type_id": "01M8SD3C4QJCQEEXF8VK1R3CNN"
+            },
+            "type_text": "order_status"
+          },
+          {
+            "comment": null,
+            "default": "now()",
+            "id": "01M8SD3C4QWF9BD0A3HNN1E5TJ",
+            "name": "placed_at",
+            "nullable": false,
+            "type": {
+              "kind": "timestamp",
+              "tz": true
+            },
+            "type_text": "timestamptz"
+          }
+        ],
+        "foreign_keys": [
+          {
+            "child_cardinality": "0..n",
+            "fields": [
+              "customer_id"
+            ],
+            "id": "01M8SD3C4QGTJXDBKYYNVTEA20",
+            "name": "order_customer_id_fkey",
+            "on_delete": "no_action",
+            "on_update": "no_action",
+            "parent_cardinality": "1",
+            "target_entity": "public.customer",
+            "target_fields": [
+              "id"
+            ]
+          }
+        ],
+        "id": "01M8SD3C4Q4VDB78Y70AFHXBV0",
+        "indexes": [],
+        "kind": "table",
+        "name": "order",
+        "primary_key": {
+          "fields": [
+            "id"
+          ],
+          "id": "01M8SD3C4QF4EGDQCW03JR83M4",
+          "name": "order_pkey"
+        },
+        "qualified_name": "public.order",
+        "unique_keys": []
+      },
+      {
+        "checks": [],
+        "comment": null,
+        "fields": [
+          {
+            "comment": null,
+            "default": null,
+            "id": "01M8SD3C4QTX3GRNWXG1ZV5C2S",
+            "name": "order_id",
+            "nullable": false,
+            "type": {
+              "bits": 64,
+              "kind": "int"
+            },
+            "type_text": "bigint"
+          },
+          {
+            "comment": null,
+            "default": null,
+            "id": "01M8SD3C4QMHAKGG0C6QMHJH7B",
+            "name": "line_no",
+            "nullable": false,
+            "type": {
+              "bits": 32,
+              "kind": "int"
+            },
+            "type_text": "integer"
+          },
+          {
+            "comment": null,
+            "default": null,
+            "id": "01M8SD3C4QQPYRM7RMX7RGEV8S",
+            "name": "product_id",
+            "nullable": false,
+            "type": {
+              "bits": 64,
+              "kind": "int"
+            },
+            "type_text": "bigint"
+          },
+          {
+            "comment": null,
+            "default": null,
+            "id": "01M8SD3C4QDSQXCD4ZENQHBZVQ",
+            "name": "quantity",
+            "nullable": false,
+            "type": {
+              "bits": 32,
+              "kind": "int"
+            },
+            "type_text": "integer"
+          }
+        ],
+        "foreign_keys": [
+          {
+            "child_cardinality": "0..n",
+            "fields": [
+              "order_id"
+            ],
+            "id": "01M8SD3C4QX7RHE8TYS8T1QPZF",
+            "name": "order_item_order_id_fkey",
+            "on_delete": "no_action",
+            "on_update": "no_action",
+            "parent_cardinality": "1",
+            "target_entity": "public.order",
+            "target_fields": [
+              "id"
+            ]
+          },
+          {
+            "child_cardinality": "0..n",
+            "fields": [
+              "product_id"
+            ],
+            "id": "01M8SD3C4QFX7CFNGBQWEH6174",
+            "name": "order_item_product_id_fkey",
+            "on_delete": "no_action",
+            "on_update": "no_action",
+            "parent_cardinality": "1",
+            "target_entity": "public.product",
+            "target_fields": [
+              "id"
+            ]
+          }
+        ],
+        "id": "01M8SD3C4Q1QZAV8ZS9Y8JSQQV",
+        "indexes": [],
+        "kind": "table",
+        "name": "order_item",
+        "primary_key": {
+          "fields": [
+            "order_id",
+            "line_no"
+          ],
+          "id": "01M8SD3C4QCS7RJJ4GHY456VWX",
+          "name": "order_item_pkey"
+        },
+        "qualified_name": "public.order_item",
+        "unique_keys": []
+      },
+      {
+        "checks": [],
+        "comment": null,
+        "fields": [
+          {
+            "comment": null,
+            "default": null,
+            "id": "01M8SD3C4QCADT4WBYYPX4JY8H",
+            "name": "id",
+            "nullable": false,
+            "type": {
+              "bits": 64,
+              "kind": "int"
+            },
+            "type_text": "bigint"
+          },
+          {
+            "comment": null,
+            "default": null,
+            "id": "01M8SD3C4QCD9NQ5FHZYMH4TEB",
+            "name": "sku",
+            "nullable": false,
+            "type": {
+              "kind": "text",
+              "max_len": 32
+            },
+            "type_text": "varchar(32)"
+          },
+          {
+            "comment": null,
+            "default": null,
+            "id": "01M8SD3C4QX7JR0KDKA5HJS06P",
+            "name": "name",
+            "nullable": false,
+            "type": {
+              "kind": "text"
+            },
+            "type_text": "text"
+          },
+          {
+            "comment": null,
+            "default": null,
+            "id": "01M8SD3C4QK9T38TMSSVFJ30FJ",
+            "name": "price",
+            "nullable": false,
+            "type": {
+              "kind": "decimal",
+              "precision": 10,
+              "scale": 2
+            },
+            "type_text": "numeric(10,2)"
+          }
+        ],
+        "foreign_keys": [],
+        "id": "01M8SD3C4QJ8KF7YKHMNB7ETG9",
+        "indexes": [],
+        "kind": "table",
+        "name": "product",
+        "primary_key": {
+          "fields": [
+            "id"
+          ],
+          "id": "01M8SD3C4Q6K5G0JAN1BKVYWDE",
+          "name": "product_pkey"
+        },
+        "qualified_name": "public.product",
+        "unique_keys": [
+          {
+            "fields": [
+              "sku"
+            ],
+            "id": "01M8SD3C4QHKBPSWP6S9BBQF4J",
+            "name": "product_sku_key"
+          }
+        ]
+      }
+    ],
+    "namespaces": [
+      {
+        "comment": null,
+        "id": "01M8SD3C4QEFSQPZRJRZ26PNRY",
+        "name": "public"
+      }
+    ],
+    "project": "orders",
+    "revision": "6c22ef81044a8c0ec999fab65a827b7918e20e8a1a1c1a73cfbbdff9ff80ee78",
+    "types": [
+      {
+        "id": "01M8SD3C4QJCQEEXF8VK1R3CNN",
+        "kind": "enum",
+        "name": "order_status",
+        "qualified_name": "public.order_status",
+        "values": [
+          "new",
+          "paid",
+          "shipped",
+          "cancelled"
+        ]
+      }
+    ]
+  }
+}

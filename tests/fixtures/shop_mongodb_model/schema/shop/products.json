@@ -1,0 +1,608 @@
+{
+  "$schema": "../../.databee/schemas/entity.schema.json",
+  "id": "01M8SWKRXJJ9S7795B4ZHTF8RW",
+  "namespace": "01M8SWKRXJ25N3ENQEKFA5VP12",
+  "name": "products",
+  "kind": "collection",
+  "fields": [
+    {
+      "id": "01M8SWKRXJ39S552T4RGX2HCFW",
+      "name": "_id",
+      "type": {
+        "kind": "native"
+      },
+      "nullable": false,
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "bson_type": "objectId",
+            "rationale": "every document has an _id",
+            "requirement": "primary key",
+            "types": {
+              "objectId": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SWKRXJCA0PWNASBT0VHRD2",
+      "name": "sku",
+      "type": {
+        "kind": "text"
+      },
+      "nullable": false,
+      "comment": "stock keeping unit",
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "bson_type": "string",
+            "presence": {
+              "of": 5,
+              "present": 5
+            },
+            "rationale": "required by the validator; present in 5/5 sampled documents",
+            "requirement": "declared",
+            "types": {
+              "string": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SWKRXJVEW9320AKE6SFX0C",
+      "name": "name",
+      "type": {
+        "kind": "text"
+      },
+      "nullable": false,
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "bson_type": "string",
+            "presence": {
+              "of": 5,
+              "present": 5
+            },
+            "rationale": "required by the validator; present in 5/5 sampled documents",
+            "requirement": "declared",
+            "types": {
+              "string": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SWKRXJMD411RJS54S14G18",
+      "name": "price",
+      "type": {
+        "kind": "union",
+        "variants": [
+          {
+            "kind": "native"
+          },
+          {
+            "kind": "float",
+            "bits": 64
+          },
+          {
+            "kind": "int",
+            "bits": 32
+          }
+        ]
+      },
+      "nullable": false,
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "bson_type": "decimal|double|int",
+            "presence": {
+              "of": 5,
+              "present": 5
+            },
+            "rationale": "required by the validator; present in 5/5 sampled documents",
+            "requirement": "declared",
+            "types": {
+              "decimal": 3,
+              "double": 1,
+              "int": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SWKRXJV07DPGZ8NWQH6NT4",
+      "name": "description",
+      "type": {
+        "kind": "text"
+      },
+      "nullable": false,
+      "optional": true,
+      "meta": {
+        "origin": "inferred",
+        "confidence": 1.0
+      },
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "bson_type": "string",
+            "presence": {
+              "of": 5,
+              "present": 3
+            },
+            "rationale": "present in 3/5 sampled documents",
+            "requirement": "optional",
+            "types": {
+              "string": 3
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SWKRXJBHN4W9VS37HWNX01",
+      "name": "categories",
+      "type": {
+        "kind": "array",
+        "item": {
+          "kind": "text"
+        }
+      },
+      "nullable": false,
+      "optional": true,
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "bson_type": "array<string>",
+            "presence": {
+              "of": 5,
+              "present": 5
+            },
+            "rationale": "not required by the validator; present in 5/5 sampled documents",
+            "requirement": "optional",
+            "types": {
+              "array": 5
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SWKRXJZ7039RN5Y4Z6C64X",
+      "name": "attrs",
+      "type": {
+        "kind": "object"
+      },
+      "nullable": false,
+      "optional": true,
+      "children": [
+        {
+          "id": "01M8SWKRXJVS4Z9AV1YX10S6V2",
+          "name": "layout",
+          "type": {
+            "kind": "text"
+          },
+          "nullable": false,
+          "optional": true,
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "string",
+                "presence": {
+                  "of": 4,
+                  "present": 1
+                },
+                "rationale": "present in 1/4 sampled `attrs` objects",
+                "requirement": "optional",
+                "types": {
+                  "string": 1
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "01M8SWKRXJ3YXNJD969PWX0EC1",
+          "name": "switch",
+          "type": {
+            "kind": "text"
+          },
+          "nullable": false,
+          "optional": true,
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "string",
+                "presence": {
+                  "of": 4,
+                  "present": 1
+                },
+                "rationale": "present in 1/4 sampled `attrs` objects",
+                "requirement": "optional",
+                "types": {
+                  "string": 1
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "01M8SWKRXJFQA518F1YQWJ8Y55",
+          "name": "length_m",
+          "type": {
+            "kind": "int",
+            "bits": 32
+          },
+          "nullable": false,
+          "optional": true,
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "int",
+                "presence": {
+                  "of": 4,
+                  "present": 1
+                },
+                "rationale": "present in 1/4 sampled `attrs` objects",
+                "requirement": "optional",
+                "types": {
+                  "int": 1
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "01M8SWKRXJ0N062FPSCA5GYCWH",
+          "name": "diagonal_in",
+          "type": {
+            "kind": "int",
+            "bits": 32
+          },
+          "nullable": false,
+          "optional": true,
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "int",
+                "presence": {
+                  "of": 4,
+                  "present": 1
+                },
+                "rationale": "present in 1/4 sampled `attrs` objects",
+                "requirement": "optional",
+                "types": {
+                  "int": 1
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "01M8SWKRXJWHY8C9T0B76AQD5V",
+          "name": "hdr",
+          "type": {
+            "kind": "bool"
+          },
+          "nullable": false,
+          "optional": true,
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "bool",
+                "presence": {
+                  "of": 4,
+                  "present": 1
+                },
+                "rationale": "present in 1/4 sampled `attrs` objects",
+                "requirement": "optional",
+                "types": {
+                  "bool": 1
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "01M8SWKRXJXB4486YB158WJHDH",
+          "name": "fov",
+          "type": {
+            "kind": "int",
+            "bits": 32
+          },
+          "nullable": false,
+          "optional": true,
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "int",
+                "presence": {
+                  "of": 4,
+                  "present": 1
+                },
+                "rationale": "present in 1/4 sampled `attrs` objects",
+                "requirement": "optional",
+                "types": {
+                  "int": 1
+                }
+              }
+            }
+          }
+        }
+      ],
+      "meta": {
+        "origin": "inferred",
+        "confidence": 1.0
+      },
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "bson_type": "object",
+            "presence": {
+              "of": 5,
+              "present": 4
+            },
+            "rationale": "present in 4/5 sampled documents",
+            "requirement": "optional",
+            "types": {
+              "object": 4
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SWKRXJ2BXEH1AWKNWGB2P7",
+      "name": "dims",
+      "type": {
+        "kind": "object"
+      },
+      "nullable": false,
+      "optional": true,
+      "children": [
+        {
+          "id": "01M8SWKRXJDR88NP9WV8EN2CYA",
+          "name": "w",
+          "type": {
+            "kind": "int",
+            "bits": 32
+          },
+          "nullable": false,
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "int",
+                "presence": {
+                  "of": 1,
+                  "present": 1
+                },
+                "rationale": "present in 1/1 sampled `dims` objects (whole collection)",
+                "requirement": "inferred",
+                "types": {
+                  "int": 1
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "01M8SWKRXJ98CYD8PN9P3MXT1Y",
+          "name": "h",
+          "type": {
+            "kind": "int",
+            "bits": 32
+          },
+          "nullable": false,
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "int",
+                "presence": {
+                  "of": 1,
+                  "present": 1
+                },
+                "rationale": "present in 1/1 sampled `dims` objects (whole collection)",
+                "requirement": "inferred",
+                "types": {
+                  "int": 1
+                }
+              }
+            }
+          }
+        }
+      ],
+      "meta": {
+        "origin": "inferred",
+        "confidence": 1.0
+      },
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "bson_type": "object",
+            "presence": {
+              "of": 5,
+              "present": 1
+            },
+            "rationale": "present in 1/5 sampled documents",
+            "requirement": "optional",
+            "types": {
+              "object": 1
+            }
+          }
+        }
+      }
+    }
+  ],
+  "primary_key": {
+    "id": "01M8SWKRXJG4YVBQN4CM0CY9E8",
+    "fields": [
+      "01M8SWKRXJ39S552T4RGX2HCFW"
+    ]
+  },
+  "indexes": [
+    {
+      "id": "01M8SWKRXJNQ58TNBDMJTT4FQS",
+      "name": "name_description_text",
+      "parts": [
+        {
+          "field": "01M8SWKRXJV07DPGZ8NWQH6NT4"
+        },
+        {
+          "field": "01M8SWKRXJVEW9320AKE6SFX0C"
+        }
+      ],
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "keys": [
+              [
+                "description",
+                "text"
+              ],
+              [
+                "name",
+                "text"
+              ]
+            ],
+            "kind": "text",
+            "text": {
+              "default_language": "english",
+              "language_override": "language",
+              "version": 3,
+              "weights": {
+                "description": 1,
+                "name": 5
+              }
+            },
+            "version": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SWKRXJYETTAK653RSPB1QG",
+      "name": "sku_unique",
+      "unique": true,
+      "parts": [
+        {
+          "field": "01M8SWKRXJCA0PWNASBT0VHRD2"
+        }
+      ],
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "keys": [
+              [
+                "sku",
+                1
+              ]
+            ],
+            "kind": "standard",
+            "version": 2
+          }
+        }
+      }
+    }
+  ],
+  "extensions": {
+    "mongodb": {
+      "version": 1,
+      "data": {
+        "collection_type": "collection",
+        "sample": {
+          "mode": "first",
+          "requested": 1000,
+          "sampled": 5,
+          "whole_collection": true
+        },
+        "validation_action": "error",
+        "validation_level": "moderate",
+        "validator": {
+          "$jsonSchema": {
+            "bsonType": "object",
+            "properties": {
+              "categories": {
+                "bsonType": "array",
+                "items": {
+                  "bsonType": "string"
+                }
+              },
+              "name": {
+                "bsonType": "string"
+              },
+              "price": {
+                "bsonType": [
+                  "decimal",
+                  "double",
+                  "int"
+                ]
+              },
+              "sku": {
+                "bsonType": "string",
+                "description": "stock keeping unit"
+              }
+            },
+            "required": [
+              "sku",
+              "name",
+              "price"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

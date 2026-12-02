@@ -1,0 +1,7 @@
+---
+source: crates/databee-viz/tests/export.rs
+expression: "losses.iter().map(|d: &Diagnostic|\nformat!(\"{} {} {}: {}\", d.rule_id, d.file.as_deref().unwrap(),\nd.json_path.as_deref().unwrap(), d.message)).collect::<Vec<_>>().join(\"\\n\")"
+---
+DB-EXP-003 schema/public/type_zoo.json $.fields[33].type: field `addr`: type `inet` is exported as text and described as a string only
+DB-EXP-003 schema/public/type_zoo.json $.fields[41].type: field `span_ym`: type `interval year to month` is exported as text and described as a string only
+DB-EXP-003 schema/public/type_zoo.json $.checks[0]: check constraint `type_zoo_price_check` is not part of the schema; the database still enforces it

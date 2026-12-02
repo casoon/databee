@@ -1,0 +1,23 @@
+[package]
+name = "databee-mcp"
+description = "MCP server for databee: read-only schema tools over stdio"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+databee-core.workspace = true
+databee-model.workspace = true
+rmcp = { version = "3", features = ["server", "macros", "transport-io"] }
+schemars.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+databee-migrate.workspace = true
+rmcp = { version = "3", features = ["client", "server", "macros", "transport-io"] }
+tempfile.workspace = true

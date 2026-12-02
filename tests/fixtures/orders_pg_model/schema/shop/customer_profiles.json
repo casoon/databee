@@ -1,0 +1,54 @@
+{
+  "$schema": "../../.databee/schemas/entity.schema.json",
+  "id": "01M8SX996AEGZSP8CKA1768K28",
+  "namespace": "01M8SX9969G1FBQZP3THK3XSTZ",
+  "name": "customer_profiles",
+  "kind": "table",
+  "fields": [
+    {
+      "id": "01M8SX996FD825RATXHN5PM9QA",
+      "name": "customer_id",
+      "type": {
+        "kind": "int",
+        "bits": 64
+      },
+      "nullable": false
+    },
+    {
+      "id": "01M8SX996FP8C17EWA9KRVRQSJ",
+      "name": "bio",
+      "type": {
+        "kind": "text"
+      },
+      "nullable": true
+    },
+    {
+      "id": "01M8SX996F5CWXAR852TJ3THKE",
+      "name": "website",
+      "type": {
+        "kind": "text"
+      },
+      "nullable": true
+    }
+  ],
+  "primary_key": {
+    "id": "01M8SX996GM9966Q0EWZ4HBF9E",
+    "name": "customer_profiles_pkey",
+    "fields": [
+      "01M8SX996FD825RATXHN5PM9QA"
+    ]
+  },
+  "foreign_keys": [
+    {
+      "id": "01M8SX996GCH12BJMYNZWSSM8S",
+      "name": "customer_profiles_customer_id_fkey",
+      "fields": [
+        "01M8SX996FD825RATXHN5PM9QA"
+      ],
+      "target_entity": "01M8SX996ARXDJTXX3E6BGG8CR",
+      "target_fields": [
+        "01M8SX996FXGGWZPTX9KEJWXRJ"
+      ]
+    }
+  ]
+}

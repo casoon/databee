@@ -1,0 +1,9 @@
+---
+source: crates/databee-export/tests/formats.rs
+expression: "render(DataFormat::Csv).replace(\"\\r\\n\", \"<CRLF>\\n\")"
+---
+id,name,ok,price,ratio,blob,doc,at,tags<CRLF>
+1,"a, ""b""
+c",true,12.50,1e+20,\x666f6f,"{""k"": [1, 2.0]}",2024-01-02 03:04:05.5+00,"{x,""y z"",NULL}"<CRLF>
+2,"",false,NaN,NaN,,,,{}<CRLF>
+3,it's a \ path	tab,,,,,,,<CRLF>

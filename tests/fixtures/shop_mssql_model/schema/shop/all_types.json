@@ -1,0 +1,512 @@
+{
+  "$schema": "../../.databee/schemas/entity.schema.json",
+  "id": "01M8V10MKFHVBZYGX5GMXHAK9T",
+  "namespace": "01M8V10MD5GA9Q8NN6RTC8XSGK",
+  "name": "all_types",
+  "kind": "table",
+  "fields": [
+    {
+      "id": "01M8V10MTAZWBJ8F9BVKQJQ2VM",
+      "name": "id",
+      "type": {
+        "kind": "int",
+        "bits": 32
+      },
+      "nullable": false
+    },
+    {
+      "id": "01M8V10MTAFRH2BC7KSECQJKYM",
+      "name": "c_bit",
+      "type": {
+        "kind": "bool"
+      },
+      "nullable": true
+    },
+    {
+      "id": "01M8V10MTA3G4CHZSW41CYF3YP",
+      "name": "c_tinyint",
+      "type": {
+        "kind": "int",
+        "bits": 16
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "tinyint"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8V10MTA5XVZ685HGWD04J0R",
+      "name": "c_smallint",
+      "type": {
+        "kind": "int",
+        "bits": 16
+      },
+      "nullable": true
+    },
+    {
+      "id": "01M8V10MTA8RJVFV2GRHAQT1TD",
+      "name": "c_int",
+      "type": {
+        "kind": "int",
+        "bits": 32
+      },
+      "nullable": true
+    },
+    {
+      "id": "01M8V10MTAADNG1Q7SQ5KPN9WR",
+      "name": "c_bigint",
+      "type": {
+        "kind": "int",
+        "bits": 64
+      },
+      "nullable": true
+    },
+    {
+      "id": "01M8V10MTA451KZB07W5FT9X5Q",
+      "name": "c_decimal",
+      "type": {
+        "kind": "decimal",
+        "precision": 18,
+        "scale": 4
+      },
+      "nullable": true
+    },
+    {
+      "id": "01M8V10MTAJ1SCHPR2C0YH5B40",
+      "name": "c_numeric",
+      "type": {
+        "kind": "decimal",
+        "precision": 9,
+        "scale": 2
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "numeric(9,2)"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8V10MTA81QZPFFVGQHCWMJN",
+      "name": "c_money",
+      "type": {
+        "kind": "decimal",
+        "precision": 19,
+        "scale": 4
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "money"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8V10MTA67981KRFEVEW9PZK",
+      "name": "c_smallmoney",
+      "type": {
+        "kind": "decimal",
+        "precision": 10,
+        "scale": 4
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "smallmoney"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8V10MTARYWZSWR4AEYAD294",
+      "name": "c_real",
+      "type": {
+        "kind": "float",
+        "bits": 32
+      },
+      "nullable": true
+    },
+    {
+      "id": "01M8V10MTAQ0PS394TFY6Z2YY7",
+      "name": "c_float",
+      "type": {
+        "kind": "float",
+        "bits": 64
+      },
+      "nullable": true
+    },
+    {
+      "id": "01M8V10MTA1HF6Y2FG5NAB5HSP",
+      "name": "c_char",
+      "type": {
+        "kind": "text",
+        "max_len": 3
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "char(3)"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8V10MTAVMD50MJJQ5C72E5J",
+      "name": "c_varchar",
+      "type": {
+        "kind": "text",
+        "max_len": 50
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "varchar(50)"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8V10MTAGZGB51AJVZQCBXJ9",
+      "name": "c_nchar",
+      "type": {
+        "kind": "text",
+        "max_len": 5
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "nchar(5)"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8V10MTAW4G5DPWYMSVJ6A63",
+      "name": "c_nvarchar",
+      "type": {
+        "kind": "text",
+        "max_len": 50
+      },
+      "nullable": true
+    },
+    {
+      "id": "01M8V10MTA8C4P7MV7XQ6MPK0G",
+      "name": "c_nvarchar_max",
+      "type": {
+        "kind": "text"
+      },
+      "nullable": true
+    },
+    {
+      "id": "01M8V10MTA7K6Q8CFQC19FYZCS",
+      "name": "c_varchar_max",
+      "type": {
+        "kind": "text"
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "varchar(max)"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8V10MTAT1EK2JRGTCWKC33D",
+      "name": "c_text",
+      "type": {
+        "kind": "text"
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "text"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8V10MTAD4DJ8BQQ39DHAE2J",
+      "name": "c_ntext",
+      "type": {
+        "kind": "text"
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "ntext"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8V10MTA62SB3H68CABE4PK9",
+      "name": "c_binary",
+      "type": {
+        "kind": "bytes"
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "binary(4)"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8V10MTAJMGFB7MRN0NR9PAG",
+      "name": "c_varbinary",
+      "type": {
+        "kind": "bytes"
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "varbinary(16)"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8V10MTAEZQE6G9X92RYYVF2",
+      "name": "c_varbinary_max",
+      "type": {
+        "kind": "bytes"
+      },
+      "nullable": true
+    },
+    {
+      "id": "01M8V10MTA2RKX9026XR9N8C6M",
+      "name": "c_image",
+      "type": {
+        "kind": "bytes"
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "image"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8V10MTAJVVBVA00ZAQR9RSQ",
+      "name": "c_date",
+      "type": {
+        "kind": "date"
+      },
+      "nullable": true
+    },
+    {
+      "id": "01M8V10MTAN5ACKP0J288962YE",
+      "name": "c_time",
+      "type": {
+        "kind": "time",
+        "tz": false
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "time(3)"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8V10MTA7SSCMDSF1WEAXG76",
+      "name": "c_datetime",
+      "type": {
+        "kind": "timestamp",
+        "tz": false
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "datetime"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8V10MTA6119DS1CFCWVR9TB",
+      "name": "c_datetime2",
+      "type": {
+        "kind": "timestamp",
+        "tz": false
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "datetime2(5)"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8V10MTARMCFG6HHM6GK6FHB",
+      "name": "c_smalldatetime",
+      "type": {
+        "kind": "timestamp",
+        "tz": false
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "smalldatetime"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8V10MTAG3NHQAMFBCNHNBKV",
+      "name": "c_datetimeoffset",
+      "type": {
+        "kind": "timestamp",
+        "tz": true
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "datetimeoffset(2)"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8V10MTA011365ZZB9JF0RG1",
+      "name": "c_uniqueidentifier",
+      "type": {
+        "kind": "uuid"
+      },
+      "nullable": true
+    },
+    {
+      "id": "01M8V10MTAB2M11YQYKJKREEGE",
+      "name": "c_xml",
+      "type": {
+        "kind": "native"
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "xml"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8V10MTAECWW3V8Z63XV6ZFR",
+      "name": "c_variant",
+      "type": {
+        "kind": "native"
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "sql_variant"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8V10MTANEJDDF0YWH52WVTW",
+      "name": "c_hierarchyid",
+      "type": {
+        "kind": "native"
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "hierarchyid"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8V10MTA0K6FHC7RT9BG4B6X",
+      "name": "c_geometry",
+      "type": {
+        "kind": "native"
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "geometry"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8V10MTACYMTK9DZQAYN69YY",
+      "name": "c_geography",
+      "type": {
+        "kind": "native"
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "geography"
+          }
+        }
+      }
+    }
+  ],
+  "primary_key": {
+    "id": "01M8V10MXF8J5K7PTSBSX9AZSB",
+    "name": "pk_all_types",
+    "fields": [
+      "01M8V10MTAZWBJ8F9BVKQJQ2VM"
+    ]
+  }
+}

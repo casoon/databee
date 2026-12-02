@@ -1,0 +1,40 @@
+---
+source: crates/databee-viz/tests/dbml_export.rs
+expression: to_dbml(&p)
+---
+Project orders {
+  database_type: 'PostgreSQL'
+  schema_notes: '{"public":"Default namespace"}'
+}
+
+Enum order_status {
+  pending
+  paid
+  shipped
+  cancelled
+}
+
+Table customer {
+  id bigint [pk, not null, note: 'Surrogate key']
+  email citext [not null, unique]
+  name varchar(200) [not null]
+  created_at timestamptz [not null, default: `now()`]
+}
+
+Table order {
+  id bigint [pk, not null]
+  customer_id bigint [not null]
+  status order_status [not null]
+  total numeric(12,2) [not null]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    customer_id [name: 'order_customer_id_idx']
+  }
+
+  checks {
+    `total >= 0` [name: 'order_total_check']
+  }
+}
+
+Ref: order.customer_id > customer.id [delete: restrict]

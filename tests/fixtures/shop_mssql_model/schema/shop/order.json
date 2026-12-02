@@ -1,0 +1,156 @@
+{
+  "$schema": "../../.databee/schemas/entity.schema.json",
+  "id": "01M8V10MKGZG7Q6FK76DN713CC",
+  "namespace": "01M8V10MD5GA9Q8NN6RTC8XSGK",
+  "name": "order",
+  "kind": "table",
+  "fields": [
+    {
+      "id": "01M8V10MTAKZ3VJAXYNJJS0BBN",
+      "name": "id",
+      "type": {
+        "kind": "int",
+        "bits": 32
+      },
+      "nullable": false,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "identity": {
+              "increment": 1,
+              "seed": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8V10MTA6R1WR5ZGZ9T320CY",
+      "name": "customer_id",
+      "type": {
+        "kind": "int",
+        "bits": 64
+      },
+      "nullable": false
+    },
+    {
+      "id": "01M8V10MTAP0M31KN4EEM450HN",
+      "name": "placed_at",
+      "type": {
+        "kind": "timestamp",
+        "tz": true
+      },
+      "nullable": false,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "datetimeoffset(3)"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8V10MTAK1J710D9J8QJ8HHR",
+      "name": "shipped_on",
+      "type": {
+        "kind": "date"
+      },
+      "nullable": true
+    },
+    {
+      "id": "01M8V10MTABP7V55XD8WPQ4S5G",
+      "name": "status",
+      "type": {
+        "kind": "text",
+        "max_len": 20
+      },
+      "nullable": false,
+      "default": {
+        "source": "('new')",
+        "canonical": "('new')"
+      },
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "default_name": "df_order_status",
+            "type": "varchar(20)"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8V10MTA5KEDF550NWDJ0P4X",
+      "name": "note",
+      "type": {
+        "kind": "text",
+        "max_len": 500
+      },
+      "nullable": true
+    }
+  ],
+  "primary_key": {
+    "id": "01M8V10MXFESG1FBMX4XT956GD",
+    "name": "pk_order",
+    "fields": [
+      "01M8V10MTAKZ3VJAXYNJJS0BBN"
+    ]
+  },
+  "foreign_keys": [
+    {
+      "id": "01M8V10N0W0P6X0WWK4SP0GR1H",
+      "name": "fk_order_customer",
+      "fields": [
+        "01M8V10MTA6R1WR5ZGZ9T320CY"
+      ],
+      "target_entity": "01M8V10MKG3CH3E06J42XVAVRF",
+      "target_fields": [
+        "01M8V10MTA9CBF0Z8GY6P6GVRR"
+      ],
+      "on_delete": "cascade"
+    }
+  ],
+  "checks": [
+    {
+      "id": "01M8V10N1YW881FKSJRQWJQXHX",
+      "name": "ck_order_status",
+      "expr": {
+        "source": "[status]='shipped' OR [status]='paid' OR [status]='new'",
+        "canonical": "[status]='shipped' OR [status]='paid' OR [status]='new'"
+      }
+    }
+  ],
+  "indexes": [
+    {
+      "id": "01M8V10MXFTM2F2FN8Y4G3YXJB",
+      "name": "ix_order_open",
+      "parts": [
+        {
+          "field": "01M8V10MTA6R1WR5ZGZ9T320CY"
+        },
+        {
+          "field": "01M8V10MTAP0M31KN4EEM450HN"
+        }
+      ],
+      "predicate": {
+        "source": "[status]<>'shipped'",
+        "canonical": "[status]<>'shipped'"
+      },
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "parts": [
+              {},
+              {
+                "desc": true
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

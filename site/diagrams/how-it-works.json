@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "type": "flow",
+  "title": "How databee works",
+  "description": "A database is read into model files, or designed by hand, by Studio or by an AI agent through changesets that are applied all or nothing. The model is validated and linted, and from it databee generates DDL, code and diagrams, or an ALTER plan that a human approves for its exact hash before it runs against the database.",
+  "source": "crates/databee-core, crates/databee-changeset, crates/databee-codegen",
+  "width": 1316,
+  "height": 300,
+  "flow": {
+    "nodes": [
+      {
+        "id": "db",
+        "label": "Database",
+        "kind": "external"
+      },
+      {
+        "id": "you",
+        "label": "You, Studio, agent",
+        "kind": "start"
+      },
+      {
+        "id": "model",
+        "label": "Model files"
+      },
+      {
+        "id": "check",
+        "label": "Validate, lint"
+      },
+      {
+        "id": "gen",
+        "label": "DDL, code, diagrams",
+        "kind": "end"
+      },
+      {
+        "id": "plan",
+        "label": "ALTER plan"
+      },
+      {
+        "id": "approve",
+        "label": "Approved?",
+        "kind": "decision"
+      },
+      {
+        "id": "apply",
+        "label": "Run on database",
+        "kind": "end"
+      }
+    ],
+    "edges": [
+      {
+        "from": "db",
+        "to": "model",
+        "label": "pull"
+      },
+      {
+        "from": "you",
+        "to": "model",
+        "label": "changeset"
+      },
+      {
+        "from": "model",
+        "to": "check"
+      },
+      {
+        "from": "check",
+        "to": "gen",
+        "label": "generate"
+      },
+      {
+        "from": "check",
+        "to": "plan",
+        "label": "diff to snapshot"
+      },
+      {
+        "from": "plan",
+        "to": "approve"
+      },
+      {
+        "from": "approve",
+        "to": "apply",
+        "label": "approved"
+      }
+    ]
+  }
+}

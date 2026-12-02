@@ -1,0 +1,84 @@
+{
+  "$schema": "../../.databee/schemas/entity.schema.json",
+  "id": "01M8V10MKGNEXX203GQBARSAJB",
+  "namespace": "01M8V10MD5GA9Q8NN6RTC8XSGK",
+  "name": "category",
+  "kind": "table",
+  "comment": "Product categories",
+  "fields": [
+    {
+      "id": "01M8V10MTA9SZ645JDF5Q4PDY6",
+      "name": "id",
+      "type": {
+        "kind": "int",
+        "bits": 32
+      },
+      "nullable": false,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "identity": {
+              "increment": 1,
+              "seed": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8V10MTA6803NC27WW2AFK10",
+      "name": "parent_id",
+      "type": {
+        "kind": "int",
+        "bits": 32
+      },
+      "nullable": true
+    },
+    {
+      "id": "01M8V10MTA9FNRRVNVYYGC4BRY",
+      "name": "name",
+      "type": {
+        "kind": "text",
+        "max_len": 80
+      },
+      "nullable": false
+    },
+    {
+      "id": "01M8V10MTAZWGK1EFE8P8RAA9N",
+      "name": "node",
+      "type": {
+        "kind": "native"
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "hierarchyid"
+          }
+        }
+      }
+    }
+  ],
+  "primary_key": {
+    "id": "01M8V10MXF9QXG23QYC3TRF8F0",
+    "name": "pk_category",
+    "fields": [
+      "01M8V10MTA9SZ645JDF5Q4PDY6"
+    ]
+  },
+  "foreign_keys": [
+    {
+      "id": "01M8V10N0WA88YDTZCS5DAGB4S",
+      "name": "fk_category_parent",
+      "fields": [
+        "01M8V10MTA6803NC27WW2AFK10"
+      ],
+      "target_entity": "01M8V10MKGNEXX203GQBARSAJB",
+      "target_fields": [
+        "01M8V10MTA9SZ645JDF5Q4PDY6"
+      ]
+    }
+  ]
+}

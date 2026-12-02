@@ -1,0 +1,25 @@
+---
+source: crates/databee-transform/tests/transform.rs
+expression: t.report.render_text(true)
+---
+mysql -> postgres: complete, 35 exact, 63 equivalent, 20 lossy, 0 manual, 0 unsupported
+DB-TRF-001 lossy       shop.all_types.c_time - TIME becomes time; MySQL times reach -838:59:59..838:59:59, time holds 00:00:00..24:00:00 (schema/shop/all_types.json /fields/23)
+DB-TRF-015 lossy       shop.all_types.c_geometry - GEOMETRY becomes text holding the WKT; spatial functions and indexes are not available (schema/shop/all_types.json /fields/30)
+DB-TRF-023 lossy       shop.all_types - 8 columns (c_char, c_varchar, c_tinytext, ...) compare text case-insensitively in the source; PostgreSQL compares case-sensitively (utf8mb4_general_ci)
+DB-TRF-023 lossy       shop.audit_entry - columns actor, detail compare text case-insensitively in the source; PostgreSQL compares case-sensitively (utf8mb4_general_ci)
+DB-TRF-004 lossy       shop.audit_entry.chk_audit_amount - the check is not enforced in the source (NOT ENFORCED); PostgreSQL has no such state, so it is left out (schema/shop/audit_entry.json /checks/0)
+DB-TRF-016 lossy       shop.audit_entry.idx_audit_detail - INVISIBLE index becomes an ordinary, visible index (schema/shop/audit_entry.json /indexes/1)
+DB-TRF-023 lossy       shop.category - column name compares text case-insensitively in the source; PostgreSQL compares case-sensitively (utf8mb4_general_ci)
+DB-TRF-018 lossy       shop.customer.country - character set ascii and collation ascii_bin differ from the table and are not kept (schema/shop/customer.json /fields/3)
+DB-TRF-018 lossy       shop.customer.updated_at - ON UPDATE CURRENT_TIMESTAMP has no counterpart; keep the value current with a trigger (schema/shop/customer.json /fields/13)
+DB-TRF-023 lossy       shop.customer - 5 columns (email, name, bio, ...) compare text case-insensitively in the source; PostgreSQL compares case-sensitively (utf8mb4_general_ci)
+DB-TRF-014 lossy       shop.customer.ft_customer_bio - FULLTEXT index becomes a GIN index over to_tsvector('simple', ...); queries MATCH ... AGAINST must be rewritten to use @@ (schema/shop/customer.json /indexes/0)
+DB-TRF-018 lossy       shop.legacy_event - table properties are not carried: charset latin1, collation latin1_swedish_ci, engine MyISAM; the engine is not transactional, PostgreSQL tables always are
+DB-TRF-010 lossy       shop.legacy_event.happened#default - default '0000-00-00 00:00:00' is left out and the column becomes nullable; zero dates become NULL (schema/shop/legacy_event.json /fields/1)
+DB-TRF-023 lossy       shop.legacy_event - column label compares text case-insensitively in the source; PostgreSQL compares case-sensitively (latin1_swedish_ci)
+DB-TRF-018 lossy       shop.order_item.qty - ZEROFILL (display with leading zeros) is not kept (schema/shop/order_item.json /fields/3)
+DB-TRF-023 lossy       shop.orders - column note compares text case-insensitively in the source; PostgreSQL compares case-sensitively (utf8mb4_general_ci)
+DB-TRF-005 lossy       shop.product.price_cents#generated - generated column becomes GENERATED ALWAYS AS (price * 100) STORED; PostgreSQL has stored columns only, a virtual column is computed and stored (schema/shop/product.json /fields/6)
+DB-TRF-015 lossy       shop.product.location - POINT becomes text holding the WKT; spatial functions and indexes are not available (schema/shop/product.json /fields/11)
+DB-TRF-023 lossy       shop.product - columns sku, title compare text case-insensitively in the source; PostgreSQL compares case-sensitively (utf8mb4_general_ci)
+DB-TRF-015 lossy       shop.product.sp_product_location - SPATIAL index is left out (the column is text) (schema/shop/product.json /indexes/1)

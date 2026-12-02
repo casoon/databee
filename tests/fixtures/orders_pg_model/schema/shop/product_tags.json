@@ -1,0 +1,59 @@
+{
+  "$schema": "../../.databee/schemas/entity.schema.json",
+  "id": "01M8SX996AA7MCD97CBPNS7CRK",
+  "namespace": "01M8SX9969G1FBQZP3THK3XSTZ",
+  "name": "product_tags",
+  "kind": "table",
+  "fields": [
+    {
+      "id": "01M8SX996FZACWA6644S3DAE1A",
+      "name": "product_id",
+      "type": {
+        "kind": "int",
+        "bits": 64
+      },
+      "nullable": false
+    },
+    {
+      "id": "01M8SX996FTPR8BXKKAM91J1J3",
+      "name": "tag_id",
+      "type": {
+        "kind": "int",
+        "bits": 64
+      },
+      "nullable": false
+    }
+  ],
+  "primary_key": {
+    "id": "01M8SX996GS7SFNBDP7T8BGFY3",
+    "name": "product_tags_pkey",
+    "fields": [
+      "01M8SX996FZACWA6644S3DAE1A",
+      "01M8SX996FTPR8BXKKAM91J1J3"
+    ]
+  },
+  "foreign_keys": [
+    {
+      "id": "01M8SX996G12XK182741RD3TAX",
+      "name": "product_tags_product_id_fkey",
+      "fields": [
+        "01M8SX996FZACWA6644S3DAE1A"
+      ],
+      "target_entity": "01M8SX996AA0HSF3H9MZCA2K47",
+      "target_fields": [
+        "01M8SX996FGEBAD593179QZKFG"
+      ]
+    },
+    {
+      "id": "01M8SX996GN1S46GJZJBMST4V0",
+      "name": "product_tags_tag_id_fkey",
+      "fields": [
+        "01M8SX996FTPR8BXKKAM91J1J3"
+      ],
+      "target_entity": "01M8SX996AECSHN3YEN2ZH9C5B",
+      "target_fields": [
+        "01M8SX996FM2RCFYRQRQ4B97QE"
+      ]
+    }
+  ]
+}

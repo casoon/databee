@@ -1,0 +1,18 @@
+{
+  "$schema": "../.databee/schemas/namespaces.schema.json",
+  "namespaces": [
+    {
+      "id": "01M8V10MD5JJZD9F934CXACGAE",
+      "name": "dbo"
+    },
+    {
+      "id": "01M8V10MD5YHKFMN1S3QHT273H",
+      "name": "ref"
+    },
+    {
+      "id": "01M8V10MD5GA9Q8NN6RTC8XSGK",
+      "name": "shop",
+      "comment": "Tables of the shop"
+    }
+  ]
+}

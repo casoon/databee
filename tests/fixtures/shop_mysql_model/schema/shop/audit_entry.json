@@ -1,0 +1,154 @@
+{
+  "$schema": "../../.databee/schemas/entity.schema.json",
+  "id": "01M8SN1ZB8A19AAYHGVQCN2KD7",
+  "namespace": "01M8SN1ZB5Q9ET174NWR6S0ZEM",
+  "name": "audit_entry",
+  "kind": "table",
+  "fields": [
+    {
+      "id": "01M8SN1ZBAJ00F0Y6P2W5ZKF27",
+      "name": "id",
+      "type": {
+        "kind": "int",
+        "bits": 64
+      },
+      "nullable": false,
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "auto_increment": true
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN1ZBA9BZJHEKYAV0JZ6VW",
+      "name": "actor",
+      "type": {
+        "kind": "text",
+        "max_len": 80
+      },
+      "nullable": false,
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_general_ci"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN1ZBARZYRES7GZ09ZWGMK",
+      "name": "detail",
+      "type": {
+        "kind": "text",
+        "max_len": 200
+      },
+      "nullable": true,
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_general_ci"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN1ZBA475K39FFG1R33BV1",
+      "name": "amount",
+      "type": {
+        "kind": "int",
+        "bits": 32
+      },
+      "nullable": false,
+      "default": {
+        "source": "0",
+        "canonical": "0"
+      }
+    }
+  ],
+  "primary_key": {
+    "id": "01M8SN1ZBDRQSDCN1V0VQS4FE2",
+    "fields": [
+      "01M8SN1ZBAJ00F0Y6P2W5ZKF27"
+    ]
+  },
+  "checks": [
+    {
+      "id": "01M8SN1ZBH0HBZ2XFKCCV73WF5",
+      "name": "chk_audit_amount",
+      "expr": {
+        "source": "`amount` >= 0",
+        "canonical": "`amount` >= 0"
+      },
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "enforced": false
+          }
+        }
+      }
+    }
+  ],
+  "indexes": [
+    {
+      "id": "01M8SN1ZBDPX8Y4MNKMTB99SFY",
+      "name": "idx_audit_actor_lower",
+      "parts": [
+        {
+          "expr": {
+            "source": "lower(`actor`)",
+            "canonical": "lower(`actor`)"
+          }
+        }
+      ],
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "method": "BTREE"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN1ZBDEXDNCSQ4M0050NBW",
+      "name": "idx_audit_detail",
+      "parts": [
+        {
+          "field": "01M8SN1ZBARZYRES7GZ09ZWGMK"
+        }
+      ],
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "method": "BTREE",
+            "parts": [
+              {
+                "prefix": 12
+              }
+            ],
+            "visible": false
+          }
+        }
+      }
+    }
+  ],
+  "extensions": {
+    "mysql": {
+      "version": 1,
+      "data": {
+        "charset": "utf8mb4",
+        "collation": "utf8mb4_general_ci",
+        "engine": "InnoDB"
+      }
+    }
+  }
+}

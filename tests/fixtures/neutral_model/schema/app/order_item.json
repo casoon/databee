@@ -1,0 +1,93 @@
+{
+  "$schema": "../../.databee/schemas/entity.schema.json",
+  "id": "00000000000000000000000013",
+  "namespace": "00000000000000000000000001",
+  "name": "order_item",
+  "kind": "table",
+  "fields": [
+    {
+      "id": "0000000000000000000000000Z",
+      "name": "order_id",
+      "type": {
+        "kind": "int",
+        "bits": 64
+      },
+      "nullable": false
+    },
+    {
+      "id": "00000000000000000000000010",
+      "name": "line_no",
+      "type": {
+        "kind": "int",
+        "bits": 32
+      },
+      "nullable": false
+    },
+    {
+      "id": "00000000000000000000000011",
+      "name": "product_id",
+      "type": {
+        "kind": "int",
+        "bits": 32
+      },
+      "nullable": false
+    },
+    {
+      "id": "00000000000000000000000012",
+      "name": "qty",
+      "type": {
+        "kind": "int",
+        "bits": 32
+      },
+      "nullable": false,
+      "default": {
+        "source": "1"
+      }
+    }
+  ],
+  "primary_key": {
+    "id": "00000000000000000000000014",
+    "fields": [
+      "0000000000000000000000000Z",
+      "00000000000000000000000010"
+    ]
+  },
+  "foreign_keys": [
+    {
+      "id": "00000000000000000000000015",
+      "name": "order_item_order_fkey",
+      "fields": [
+        "0000000000000000000000000Z"
+      ],
+      "target_entity": "0000000000000000000000000T",
+      "target_fields": [
+        "0000000000000000000000000N"
+      ],
+      "on_delete": "cascade"
+    },
+    {
+      "id": "00000000000000000000000016",
+      "name": "order_item_product_fkey",
+      "fields": [
+        "00000000000000000000000011"
+      ],
+      "target_entity": "0000000000000000000000000H",
+      "target_fields": [
+        "0000000000000000000000000C"
+      ]
+    }
+  ],
+  "indexes": [
+    {
+      "id": "00000000000000000000000017",
+      "name": "order_item_lower_idx",
+      "parts": [
+        {
+          "expr": {
+            "source": "qty * 2"
+          }
+        }
+      ]
+    }
+  ]
+}

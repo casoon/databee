@@ -1,0 +1,52 @@
+{
+  "$schema": "../../.databee/schemas/entity.schema.json",
+  "id": "01M8SWKRXJAD1T05V8YBZE6DPQ",
+  "namespace": "01M8SWKRXJ25N3ENQEKFA5VP12",
+  "name": "audit_log",
+  "kind": "collection",
+  "fields": [
+    {
+      "id": "01M8SWKRXJ65DJYN1K04QCD0NY",
+      "name": "_id",
+      "type": {
+        "kind": "native"
+      },
+      "nullable": false,
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "bson_type": "objectId",
+            "rationale": "every document has an _id",
+            "requirement": "primary key"
+          }
+        }
+      }
+    }
+  ],
+  "primary_key": {
+    "id": "01M8SWKRXJSYX4JRYV5YP1AD42",
+    "fields": [
+      "01M8SWKRXJ65DJYN1K04QCD0NY"
+    ]
+  },
+  "extensions": {
+    "mongodb": {
+      "version": 1,
+      "data": {
+        "collection_type": "collection",
+        "options": {
+          "capped": true,
+          "max": 100,
+          "size": 1048576
+        },
+        "sample": {
+          "mode": "first",
+          "requested": 1000,
+          "sampled": 0,
+          "whole_collection": true
+        }
+      }
+    }
+  }
+}

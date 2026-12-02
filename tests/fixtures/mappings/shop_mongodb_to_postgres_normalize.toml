@@ -1,0 +1,39 @@
+# Every decision of the shop collections: tables for the arrays of objects, columns for the
+# small objects, jsonb for the preferences, the references as foreign keys.
+[defaults]
+object_id = "char24"
+reference_fk = true
+fulltext = "tsvector"
+
+[columns."shop.customers.loyalty_points"]
+union = "text"
+[columns."shop.customers.address"]
+embedded = "flatten"
+[columns."shop.customers.address.zip"]
+union = "text"
+[columns."shop.customers.preferences"]
+embedded = "jsonb"
+[columns."shop.customers.addresses"]
+embedded = "normalize"
+[columns."shop.orders.total"]
+union = "target_type"
+target_type = "numeric"
+[columns."shop.orders.items"]
+embedded = "normalize"
+[columns."shop.orders.items.unit_price"]
+union = "target_type"
+target_type = "numeric"
+[columns."shop.orders.shipping"]
+embedded = "flatten"
+[columns."shop.orders.shipping.address"]
+embedded = "flatten"
+[columns."shop.products.price"]
+union = "target_type"
+target_type = "numeric"
+[columns."shop.products.attrs"]
+embedded = "flatten"
+[columns."shop.products.dims"]
+embedded = "flatten"
+
+[expressions."shop.orders.paid_total#predicate"]
+translate = "status = 'paid'"

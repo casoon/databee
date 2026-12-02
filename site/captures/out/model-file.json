@@ -1,0 +1,26 @@
+{
+  "$schema": "../../.databee/schemas/entity.schema.json",
+  "id": "01M8SX996ARXDJTXX3E6BGG8CR",
+  "namespace": "01M8SX9969G1FBQZP3THK3XSTZ",
+  "name": "customers",
+  "kind": "table",
+  "fields": [
+    {
+      "id": "01M8SX996FXGGWZPTX9KEJWXRJ",
+      "name": "id",
+      "type": {
+        "kind": "int",
+        "bits": 64
+      },
+      "nullable": false,
+      "extensions": {
+        "postgres": {
+          "version": 1,
+          "data": {
+            "identity": "by_default"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SX996FSRG3KJSAB0V87NYS",

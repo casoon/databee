@@ -1,0 +1,9 @@
+---
+source: crates/databee-transform/tests/transform.rs
+expression: t.report.render_text(true)
+---
+sqlite -> postgres: complete, 4 exact, 43 equivalent, 4 lossy, 0 manual, 0 unsupported
+DB-TRF-023 lossy       main.customer - column email compares text case-insensitively in the source; PostgreSQL compares case-sensitively (NOCASE)
+DB-TRF-018 lossy       main.customer.idx_customer_name - index part collation NOCASE is not kept (schema/main/customer.json /indexes/1)
+DB-TRF-001 lossy       main.loose.d - UNSIGNED BIG INT becomes bigint; the sign restriction is not kept (schema/main/loose.json /fields/3)
+DB-TRF-005 lossy       main.product.cents#generated - generated column becomes GENERATED ALWAYS AS (price * 100) STORED; PostgreSQL has stored columns only, a virtual column is computed and stored (schema/main/product.json /fields/5)

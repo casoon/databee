@@ -1,0 +1,489 @@
+---
+import {
+  Badge,
+  Badges,
+  Button,
+  CallToAction,
+  CodeBlock,
+  Compare,
+  ElementList,
+  Features,
+  Hero,
+  Install,
+  Section,
+  SpecList,
+  Split,
+  StatBand,
+  Tabs,
+  Terminal,
+  Tradeoffs,
+  AudienceList,
+} from '@casoon/pages-theme/components';
+import Base from '@casoon/pages-theme/layouts/Base.astro';
+import { url } from '@casoon/pages-theme/url';
+// Animated SVGs built with castwright from site/captures/hero*.terminal.yaml.
+import heroNarrowSvg from '../../captures/hero-narrow.svg?url';
+import heroSvg from '../../captures/hero.svg?url';
+// Everything below is output of the real binary (site/captures/capture.sh) or screenshots of the
+// real Studio interface (site/captures/studio.mjs).
+import apply1 from '../../captures/out/apply1.txt?raw';
+import changeset from '../../captures/out/changeset.json?raw';
+import codeCsharp from '../../captures/out/code-csharp.txt?raw';
+import codePython from '../../captures/out/code-python.txt?raw';
+import codeRust from '../../captures/out/code-rust.txt?raw';
+import codeTypescript from '../../captures/out/code-typescript.txt?raw';
+import compatLines from '../../captures/out/compat-lines.txt?raw';
+import compatSummary from '../../captures/out/compat-summary.txt?raw';
+import data from '../../captures/out/data.txt?raw';
+import erdDark from '../../captures/out/erd-dark.svg';
+import erdLight from '../../captures/out/erd-light.svg';
+import exportCheck from '../../captures/out/export-check.txt?raw';
+import exportProfile from '../../captures/out/export-profile.toml?raw';
+import fit from '../../captures/out/fit.txt?raw';
+import lint from '../../captures/out/lint.ansi?raw';
+import lintFix from '../../captures/out/lint-fix.ansi?raw';
+import mcp from '../../captures/out/mcp.json';
+import modelDiff from '../../captures/out/model-diff.txt?raw';
+import modelFile from '../../captures/out/model-file.json?raw';
+import plan from '../../captures/out/plan.ansi?raw';
+import undo from '../../captures/out/undo.txt?raw';
+import alterDark from '../assets/studio/alter-dark.png';
+import alterLight from '../assets/studio/alter-light.png';
+import approveDark from '../assets/studio/approve-dark.png';
+import approveLight from '../assets/studio/approve-light.png';
+import canvasDark from '../assets/studio/canvas-dark.png';
+import canvasLight from '../assets/studio/canvas-light.png';
+import ddlDark from '../assets/studio/ddl-dark.png';
+import ddlLight from '../assets/studio/ddl-light.png';
+import entityDark from '../assets/studio/entity-dark.png';
+import entityLight from '../assets/studio/entity-light.png';
+import newEntityDark from '../assets/studio/new-entity-dark.png';
+import newEntityLight from '../assets/studio/new-entity-light.png';
+import Shot from '../components/Shot.astro';
+import ThemedImage from '../components/ThemedImage.astro';
+import Diagram from '../components/Diagram.astro';
+
+const r = mcp.exchange.reply;
+const mcpReply = `{
+  "applied": ${r.applied},
+  "dry_run": ${r.dry_run},
+  "changed_files": [
+${r.changed_files.map((f) => `    ${JSON.stringify(f)}`).join(',\n')}
+  ],
+  "diagnostics": [
+${r.diagnostics.map((d) => `    ${JSON.stringify(d)}`).join(',\n')}
+  ]
+}`;
+const mcpCall = `schema_apply_changeset  (profile: designer)
+  dry_run: true
+  base_revision: ${mcp.exchange.arguments.base_revision}
+  ops: add_field shop.orders.shipped_at timestamptz NULL`;
+const profileBlurbs: Record<string, string> = {
+  reader: 'Look: summary, validation, diagrams, diff, the model with IDs. The default.',
+  designer: 'Change the model through changesets, and undo.',
+  generator: 'DDL, DBML and code.',
+  planner: 'Snapshots, ALTER plans, transformation, fit, migration plans.',
+  operator: 'Run a plan or migration that a human approved.',
+  exporter: 'Export profiles and runs, within `out/`.',
+};
+const toolTotal = Object.values(mcp.profiles).reduce((n, t) => n + t.length, 0);
+const [compatHead, compatCounts] = compatSummary.trim().split('\n');
+const fitRows = fit
+  .trim()
+  .split('\n')
+  .map((l) => {
+    const m = l.match(/^(\w+): (\d+) \((\w+)\)/)!;
+    return { term: m[1], value: `**${m[2]}** · ${m[3]}` };
+  });
+---
+
+<Base>
+  <Hero
+    title="Your database design, as files you can trust."
+    lead="Read your schema from PostgreSQL, MySQL, SQLite, SQL Server or MongoDB. Edit it visually or with an AI agent. Review every change in git, and ship it as a plan that only a human can approve."
+  >
+    <Install
+      commands={[
+        { label: 'cargo', command: 'cargo install --git https://github.com/casoon/databee databee' },
+      ]}
+    />
+    <div class="actions">
+      <Button href={url('docs/getting-started/first-project/')}>Start a project</Button>
+      <Button href="#studio" variant="quiet">See databee Studio ↓</Button>
+    </div>
+    <Badges>
+      <Badge>MIT OR Apache-2.0</Badge>
+      <Badge>pre-1.0</Badge>
+      <Badge>PostgreSQL first</Badge>
+    </Badges>
+    <picture slot="output">
+      <source media="(max-width: 640px)" srcset={heroNarrowSvg} width="460.8" height="422" />
+      <img
+        class="terminal-demo"
+        src={heroSvg}
+        width="561.6"
+        height="422"
+        alt="Terminal: databee lint prints a warning verdict for the project shop (0 errors, 1 warning, 0 info), a Warnings group with one finding, PG002: the foreign key order_user_fk on order has no index starting with user_id, and the next step databee lint --fix. databee lint --fix then reports no findings and an Applied fixes group with the same finding marked fixed."
+      />
+    </picture>
+  </Hero>
+
+  <StatBand
+    label="databee in numbers"
+    items={[
+      { value: '5', label: 'database families read into the model' },
+      { value: '4', label: 'languages of generated code' },
+      { value: String(toolTotal), label: 'MCP tools in 6 profiles, read-only by default' },
+      { value: '0', label: 'MCP tools that can approve a plan' },
+    ]}
+  />
+
+  <Section
+    eyebrow="The problem"
+    title="A schema is rarely in one place."
+    lead="It lives in the running database, in a pile of migration files, in an ER diagram that went stale last spring, and in the heads of the people who built it. Changing it means hoping nobody has touched production, and an AI assistant that can reach your database is a risk you have to trust. databee makes one model the source of truth: a folder of JSON files that git can diff and a reviewer can read. Everything else is derived from it."
+  />
+
+  <Section
+    id="studio"
+    width="wide"
+    eyebrow="databee Studio"
+    title="See your schema. Change it. Ship it with a plan."
+    lead="Studio is the visual editor on top of the same project folder the command line uses. Open a project and the whole schema is on one canvas, with its findings beside it: entities with columns and keys, foreign keys routed around the boxes with crow’s foot markers, a position that is saved when you drag. Every edit is a changeset that is checked with a dry run before it is written."
+    links={[{ label: 'More about Studio', href: url('docs/guides/studio/') }]}
+  >
+    <Shot scroll caption="databee Studio on a sample orders project. The two foreign keys without an index are findings with an Apply fix button.">
+      <ThemedImage light={canvasLight} dark={canvasDark} widths={[900, 1200, 1800]} sizes="(max-width: 1240px) 100vw, 1240px" alt="databee Studio showing a sample orders project: five entities on a canvas with columns, primary and foreign keys, and foreign key lines with crow's foot markers. A side panel lists three warnings and two infos, two of them with an Apply fix button." />
+    </Shot>
+  </Section>
+
+  <Split
+    eyebrow="Studio · Editing"
+    title="Edit in the diagram, not around it."
+    lead="Select an entity and edit it in the side panel: columns, primary and unique keys, indexes, checks, enum types and namespaces. Drag from a column handle onto a column of another entity and you have a foreign key, with its ON DELETE and ON UPDATE choices. Deleting names the foreign keys of other entities that go with it, and Undo takes the last step back, also after a restart."
+    points={[
+      'Findings at the entity, at the column and in a list, with Apply fix where one exists',
+      'A banner offers a reload when the project changed on disk; a conflicting edit is not retried',
+      'Keyboard: focus an entity or a foreign key, Enter opens it in the panel',
+    ]}
+    align="start"
+  >
+    <div class="narrow-shot">
+      <Shot>
+        <ThemedImage light={entityLight} dark={entityDark} widths={[368, 736]} sizes="368px" alt="The side panel of databee Studio with the entity order selected: name, comment, findings, columns with Edit and Drop, primary key, unique keys, indexes and foreign keys." />
+      </Shot>
+    </div>
+  </Split>
+
+  <Split
+    eyebrow="Studio · Preview"
+    reverse
+    title="Read the SQL, then the plan, then approve."
+    lead="A DDL view shows the PostgreSQL the model produces, with a copy button. An ALTER preview compares the model with a snapshot you named and lists every step with the lock it takes; destructive steps are flagged. Approving opens a dialog with the steps, the risks and the hash, and a destructive plan only goes through after you type its name."
+    points={[
+      'Snapshots with a name, as the starting point of a plan',
+      'The approval is recorded for that exact hash and does not run anything',
+    ]}
+    links={[{ label: 'Safety model', href: url('docs/concepts/safety/') }]}
+    align="start"
+  >
+    <div class="stack">
+      <Shot>
+        <ThemedImage light={alterLight} dark={alterDark} widths={[640, 1026]} sizes="(max-width: 900px) 100vw, 580px" alt="The ALTER preview dialog of databee Studio: a plan of two steps, one flagged destructive, with the lock each step takes and the plan hash, and a Review and approve button." />
+      </Shot>
+      <Shot caption="Screenshots of the real interface, taken against Studio’s mock backend: the plan hash is a placeholder.">
+        <ThemedImage light={approveLight} dark={approveDark} widths={[640, 1026]} sizes="(max-width: 900px) 100vw, 580px" alt="The Approve plan dialog of databee Studio: the risks (one destructive step, one ACCESS EXCLUSIVE lock), the two steps, the plan hash, and a field that asks for the plan name before a destructive plan can be approved." />
+      </Shot>
+    </div>
+  </Split>
+
+  <Split
+    eyebrow="Studio · DDL"
+    title="The SQL, before it exists anywhere."
+    lead="The DDL view renders the whole model as PostgreSQL, from the same generator as `databee generate ddl`, so what you copy is what the command line writes."
+  >
+    <Shot>
+      <ThemedImage light={ddlLight} dark={ddlDark} widths={[640, 1026]} sizes="(max-width: 900px) 100vw, 580px" alt="The PostgreSQL DDL dialog of databee Studio: nine statements, starting with CREATE TYPE for the enum order_status and CREATE TABLE for audit_log, customer and order, with a Copy button." />
+    </Shot>
+  </Split>
+
+  <Section
+    width="wide"
+    eyebrow="Diagrams"
+    title="An ER diagram that cannot go stale."
+    lead="databee draws the diagram from the model files, so it is always the schema you have. The output is deterministic SVG or HTML: the same model gives the same bytes, so a diagram can be committed and reviewed. Light, dark and print themes, a focus view around one table, an overview for large schemas, and a diff view that marks what changed since a snapshot. Mermaid, Graphviz DOT and DBML are one command away."
+    links={[{ label: 'Render a diagram', href: url('docs/getting-started/render-a-diagram/') }]}
+  >
+    <Shot caption="`databee visualize render --format svg`, run on the orders model of the test suite: entities grouped by namespace, keys and indexes marked, crow’s foot cardinalities.">
+      <ThemedImage light={erdLight} dark={erdDark} widths={[1280]} sizes="(max-width: 1240px) 100vw, 1240px" alt="Entity relationship diagram of the shop model, drawn by databee: a Catalog group with tags, product_tags and products, and a Sales group with customers, orders, order_items and customer_profiles, with primary keys, foreign keys, unique keys and crow's foot lines." />
+    </Shot>
+  </Section>
+
+  <Split
+    eyebrow="Lint and validation"
+    index="01"
+    reverse
+    title="Mistakes found before the database sees them."
+    lead="Validation checks the project files and the model; lint applies PostgreSQL best practices such as a missing index behind a foreign key, a table without a primary key, timestamps without time zone or identifiers PostgreSQL would silently truncate. Safe fixes are one flag away, and an applied fix is an undo step."
+    points={[
+      'Severities and suppressions (with a required reason) live in `project.toml`',
+      'Text, JSON and SARIF output for CI, and `--fail-on` for the exit code',
+      'Findings carry the file and JSON path of the value at fault',
+    ]}
+    links={[{ label: 'Validate and lint', href: url('docs/getting-started/validate-and-lint/') }]}
+  >
+    <div class="wrap-term"><Terminal title="databee lint, then lint --fix" dots ansi={`$ databee lint\n${lint}\n$ databee lint --fix\n${lintFix}`} /></div>
+  </Split>
+
+  <Split
+    eyebrow="Changesets and undo"
+    index="02"
+    title="Every change reviewable, whole or not at all."
+    lead="The model is one JSON file per table with stable IDs, so a pull request that touches one table touches one file, and a rename is a rename, not a drop and a create. A change is a changeset that is validated as a whole and written atomically, or it changes nothing. The last one can be taken back."
+    points={[
+      'A stale revision is rejected, so a human, Studio and an agent cannot overwrite each other',
+      '`--dry-run` shows what would change without writing',
+      'Native properties of the source database are kept in the model',
+    ]}
+    links={[{ label: 'Changesets and undo', href: url('docs/concepts/changesets-and-undo/') }, { label: 'Model files', href: url('docs/concepts/model-files/') }]}
+  >
+    <Tabs
+      label="Model file, changeset, diff"
+      tabs={[
+        { id: 'file', label: 'Model file' },
+        { id: 'cs', label: 'Changeset' },
+        { id: 'diff', label: 'The diff' },
+        { id: 'undo', label: 'Undo' },
+      ]}
+    >
+      <div slot="file"><CodeBlock code={modelFile} lang="json" title="schema/shop/customers.json" copy={false} /></div>
+      <div slot="cs"><CodeBlock code={changeset} lang="json" title="changeset.json" copy={false} /></div>
+      <div slot="diff"><CodeBlock code={modelDiff} lang="diff" title="schema/shop/orders.json" copy={false} /></div>
+      <div slot="undo"><Terminal title="databee changeset apply, databee undo" ansi={`$ databee changeset apply changeset.json\n${apply1}\n$ databee undo\n${undo}`} /></div>
+    </Tabs>
+  </Split>
+
+  <Split
+    eyebrow="Safe ALTER plans"
+    index="03"
+    reverse
+    title="Production changes with the risks written down."
+    lead="databee compares two states of the model and writes an ALTER plan for PostgreSQL: lock-friendly steps, every step marked with the lock it takes, and destructive steps flagged. The plan has a hash. It runs only after a human approved that exact hash in a terminal; edit the plan and the approval is void. An interrupted run continues after its last completed step."
+    points={[
+      'Approval has no `--yes` flag and is stored outside the project',
+      'Before it runs, the database is checked against the plan’s source model',
+      'Afterwards the database is compared with the target model',
+    ]}
+    links={[{ label: 'Safety model', href: url('docs/concepts/safety/') }, { label: 'CLI workflow', href: url('docs/guides/cli-workflow/') }]}
+  >
+    <div class="wrap-term"><Terminal title="databee plan show ship-orders" dots ansi={`$ databee plan show ship-orders\n${plan}`} /></div>
+  </Split>
+
+  <Split
+    eyebrow="AI agents over MCP"
+    index="04"
+    title="Let an agent design. Never let it decide."
+    lead="`databee mcp serve` gives an AI client the same operations as the CLI, in profiles. The default profile only reads. Changing the model, generating, planning, running and exporting are separate profiles you switch on one by one, and tools outside them do not exist for the agent. No tool can approve a plan, no tool takes a URL or a password, and every reply that carries database text is marked as data."
+    points={[
+      'Writes stay in known places: `diagrams/`, `generated/`, `out/`',
+      'An agent skill tells the assistant which tool answers which question',
+      'Works with any MCP client that starts a stdio server',
+    ]}
+    links={[{ label: 'MCP server guide', href: url('docs/guides/mcp-server/') }]}
+    align="start"
+  >
+    <div class="stack">
+      <ElementList
+        items={Object.entries(mcp.profiles).map(([name, tools]) => ({
+          term: name,
+          body: `${profileBlurbs[name]} **${tools.length} tools.**`,
+        }))}
+      />
+      <CodeBlock code={mcpCall} lang="text" title="a real tool call" copy={false} />
+      <CodeBlock code={mcpReply} lang="json" title="the reply: nothing was written" copy={false} wrap />
+    </div>
+  </Split>
+
+  <Section
+    eyebrow="Across databases"
+    title="Move between systems, and be told what does not survive."
+    lead="databee reads PostgreSQL, MySQL, MariaDB, SQLite, SQL Server and MongoDB into the same model and keeps their native properties. It converts a model to another dialect with every conversion marked, and migrates the data into PostgreSQL with a plan, an approval and a verification afterwards."
+    links={[{ label: 'Migrations and transformation', href: url('docs/guides/migrations-and-transformation/') }, { label: 'Capability matrix', href: url('docs/concepts/capability-matrix/') }]}
+  >
+    <div class="cross">
+      <div>
+        <p class="cross-head">{compatHead}</p>
+        <p class="cross-counts">{compatCounts.trim()}</p>
+        <CodeBlock code={compatLines} lang="text" title="four of its findings" copy={false} wrap />
+      </div>
+      <div>
+        <p class="cross-head">Where would this model fit best?</p>
+        <p class="cross-counts">The analyze fit command scores the model for five systems with the reason of every deduction.</p>
+        <SpecList items={fitRows} />
+      </div>
+    </div>
+  </Section>
+
+  <Split
+    eyebrow="Code generation"
+    index="05"
+    reverse
+    title="Models in your language, from the same source."
+    lead="Rust with sqlx, TypeScript with Drizzle, Python with SQLAlchemy 2.0 and C# with EF Core, generated from the model and identical on every run. What a library cannot express, such as a check constraint or a partial index, is reported on the object instead of being silently dropped."
+    links={[{ label: 'Code generation', href: url('docs/guides/codegen/') }]}
+  >
+    <Tabs
+      label="Generated code"
+      tabs={[
+        { id: 'rust', label: 'Rust' },
+        { id: 'ts', label: 'TypeScript' },
+        { id: 'py', label: 'Python' },
+        { id: 'cs', label: 'C#' },
+      ]}
+    >
+      <div slot="rust"><CodeBlock code={codeRust} lang="rust" title="shop.rs" label="sqlx" copy={false} /></div>
+      <div slot="ts"><CodeBlock code={codeTypescript} lang="typescript" title="schema.ts" label="Drizzle" copy={false} /></div>
+      <div slot="py"><CodeBlock code={codePython} lang="python" title="models.py" label="SQLAlchemy 2.0" copy={false} wrap /></div>
+      <div slot="cs"><CodeBlock code={codeCsharp} lang="csharp" title="Customers.cs" label="EF Core" copy={false} /></div>
+    </Tabs>
+  </Split>
+
+  <Split
+    eyebrow="Exports and test data"
+    index="06"
+    title="Realistic data without the real data."
+    lead="An export profile writes rows and schema artifacts reproducibly, from one consistent read-only transaction. Take a subset that keeps every reference intact, mask personal columns with fake values that keep type and length, or skip the database entirely and generate synthetic rows from the model: foreign keys, unique keys, enums and simple checks hold, and the same seed gives the same bytes."
+    points={[
+      'CSV, NDJSON and SQL inserts; the manifest lists a SHA-256 per file',
+      'Fields marked `sensitive` warn when exported without a mask, `--strict` stops',
+      'The masking secret is read from the environment and never written',
+    ]}
+    links={[{ label: 'Exports and test data', href: url('docs/guides/exports-and-test-data/') }]}
+    align="start"
+  >
+    <div class="stack">
+      <CodeBlock code={exportProfile} lang="toml" title="exports/masked.toml" copy={false} />
+      <Terminal title="databee export check masked" ansi={`$ databee export check masked\n${exportCheck}`} />
+      <CodeBlock code={data} lang="text" title="databee generate data --rows 3 --seed 1 --format csv" copy={false} />
+    </div>
+  </Split>
+
+  <Section
+    width="wide"
+    eyebrow="How it fits together"
+    title="One model in the middle."
+    lead="Databases, people and agents feed the model. Checks, diagrams, SQL, code and plans come out of it. The CLI, the MCP server and Studio are three doors to the same operations."
+    links={[{ label: 'Concepts in the docs', href: url('docs/concepts/model-files/') }]}
+  >
+    <Diagram name="how-it-works" format="svg" narrow={{ width: 560, height: 1000 }} />
+  </Section>
+
+  <AudienceList
+    heading="Who it is for"
+    items={[
+      { title: 'Backend teams', body: 'Keep the schema in the repository, review table changes like code, and get models in your language generated from it instead of written twice.' },
+      { title: 'Database owners reviewing changes', body: 'Read an ALTER plan with its locks and destructive steps listed, and approve one exact hash, instead of reading a migration script and hoping.' },
+      { title: 'Teams working with AI assistants', body: 'Let an agent propose schema changes through a read-only-by-default server, validate them, and show you the diff. It cannot approve or run anything you did not allow.' },
+      { title: 'Consultants and migration projects', body: 'Take over an unfamiliar database as files, see what a move to PostgreSQL loses before you start, and migrate with a plan and a verification.' },
+    ]}
+  />
+
+  <Compare
+    title="Before and with databee"
+    columns={[{ title: 'Without', label: 'schema in the database and in migrations' }, { title: 'With databee', label: 'schema as reviewable files' }]}
+    highlight={1}
+    rows={[
+      { topic: 'Source of truth', cells: ['The running database, plus migration files that may disagree', 'Model files in git, one per table, with stable IDs'] },
+      { topic: 'Diagram', cells: ['A drawing somebody has to update', 'Drawn from the model by databee, same bytes every run'] },
+      { topic: 'A schema change', cells: ['A hand-written migration, reviewed as SQL', 'A changeset, a diff of one file, an ALTER plan with risks'] },
+      { topic: 'Running it', cells: ['Whoever has the credentials', 'Only a plan a human approved, for that exact hash'] },
+      { topic: 'AI assistants', cells: ['Access to the database, or copy and paste', 'A profile-based MCP server that cannot approve'] },
+      { topic: 'Moving to PostgreSQL', cells: ['Discover the differences in production', 'A conversion report: exact, equivalent, lossy, manual, unsupported'] },
+    ]}
+  />
+
+  <Tradeoffs
+    eyebrow="Status"
+    title="Honest about where it stands."
+    lead="databee is pre-1.0 and minor versions may break. PostgreSQL is the reference system. The other adapters support what their capability matrix says and a real server test confirms, no more."
+    items={[
+      'ALTER plans and `sql-copy` exports exist for PostgreSQL only.',
+      'SQL Server is a source for transformation and migration, never a target.',
+      'MongoDB structure is inferred from a sample: an estimate, not a schema.',
+      'Studio is a macOS app bundle for now; other platforms are not verified.',
+      'Views, functions, triggers and partitioning are reported, not modelled.',
+    ]}
+  />
+
+  <Features
+    heading="Start where you are"
+    items={[
+      { title: 'You have a database', body: '`databee init`, then `databee pull --connection <profile>`. The model, a diagram and the lint findings are minutes away.' },
+      { title: 'You are starting fresh', body: 'Design in Studio or with changesets, validate offline, and generate the SQL without a server.' },
+      { title: 'You want an agent to help', body: 'Add the MCP server with the `designer` profile, read the skill, and review the diff it shows you.' },
+    ]}
+  />
+
+  <CallToAction
+    title="Put your schema in git, where it belongs."
+    href={url('docs/getting-started/first-project/')}
+    label="Start a project"
+  />
+</Base>
+
+<style>
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 24px;
+  }
+  .terminal-demo {
+    display: block;
+    width: 100%;
+    max-width: 720px;
+    height: auto;
+    margin: 0 auto;
+  }
+  .stage-pair {
+    display: grid;
+    gap: 16px;
+  }
+  @media (min-width: 900px) {
+    .stage-pair {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .wrap-term {
+    min-width: 0;
+  }
+  .wrap-term :global(pre) {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .narrow-shot {
+    max-width: 368px;
+    margin-inline: auto;
+  }
+  .stack {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+  }
+  .cross {
+    display: grid;
+    gap: 32px;
+  }
+  @media (min-width: 900px) {
+    .cross {
+      grid-template-columns: 1.4fr 1fr;
+    }
+  }
+  .cross-head {
+    margin: 0 0 4px;
+    font-weight: 600;
+  }
+  .cross-counts {
+    margin: 0 0 16px;
+  }
+</style>

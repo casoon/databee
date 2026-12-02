@@ -1,0 +1,12 @@
+export const customers = shopSchema.table(
+  "customers",
+  {
+    id: bigint("id", { mode: "number" }).generatedByDefaultAsIdentity().primaryKey(),
+    name: text("name").notNull(),
+    email: text("email").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique("customers_email_key").on(t.email),
+  ],
+);

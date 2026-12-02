@@ -1,0 +1,110 @@
+{
+  "$schema": "../../.databee/schemas/entity.schema.json",
+  "id": "0000000000000000000000000T",
+  "namespace": "00000000000000000000000001",
+  "name": "order",
+  "kind": "table",
+  "comment": "Customer orders",
+  "fields": [
+    {
+      "id": "0000000000000000000000000N",
+      "name": "id",
+      "type": {
+        "kind": "int",
+        "bits": 64
+      },
+      "nullable": false,
+      "extensions": {
+        "postgres": {
+          "version": 1,
+          "data": {
+            "identity": "by_default"
+          }
+        }
+      }
+    },
+    {
+      "id": "0000000000000000000000000P",
+      "name": "account_id",
+      "type": {
+        "kind": "uuid"
+      },
+      "nullable": false
+    },
+    {
+      "id": "0000000000000000000000000Q",
+      "name": "status",
+      "type": {
+        "kind": "enum",
+        "type_id": "00000000000000000000000002"
+      },
+      "nullable": false,
+      "default": {
+        "source": "'open'"
+      }
+    },
+    {
+      "id": "0000000000000000000000000R",
+      "name": "placed_at",
+      "type": {
+        "kind": "timestamp",
+        "tz": true
+      },
+      "nullable": false,
+      "default": {
+        "source": "now()"
+      }
+    },
+    {
+      "id": "0000000000000000000000000S",
+      "name": "note",
+      "type": {
+        "kind": "text"
+      },
+      "nullable": true
+    }
+  ],
+  "primary_key": {
+    "id": "0000000000000000000000000V",
+    "fields": [
+      "0000000000000000000000000N"
+    ]
+  },
+  "foreign_keys": [
+    {
+      "id": "0000000000000000000000000W",
+      "name": "order_account_fkey",
+      "fields": [
+        "0000000000000000000000000P"
+      ],
+      "target_entity": "00000000000000000000000009",
+      "target_fields": [
+        "00000000000000000000000003"
+      ],
+      "on_delete": "cascade"
+    }
+  ],
+  "indexes": [
+    {
+      "id": "0000000000000000000000000X",
+      "name": "order_open_idx",
+      "parts": [
+        {
+          "field": "0000000000000000000000000R"
+        }
+      ],
+      "predicate": {
+        "source": "status = 'open'"
+      }
+    },
+    {
+      "id": "0000000000000000000000000Y",
+      "name": "order_account_idx",
+      "parts": [
+        {
+          "field": "0000000000000000000000000P"
+        }
+      ]
+    }
+  ]
+}

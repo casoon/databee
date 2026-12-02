@@ -1,0 +1,70 @@
+---
+source: crates/databee-render/tests/golden.rs
+expression: out.svg_or_html
+---
+<svg xmlns="http://www.w3.org/2000/svg" width="936" height="232" viewBox="0 0 936 232" role="img" aria-labelledby="databee-title databee-desc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12">
+  <title id="databee-title">orders: overview</title>
+  <desc id="databee-desc">orders: overview. 4 entities and 3 relationships. Entities: customer, customer profile, order, order_note. Relationships: customer profile(customer_id) references customer(id); order(customer_id) references customer(id); order_note(order_id) references order(id).</desc>
+  <style>
+:root{--databee-text:#e6edf3;--databee-muted:#9198a1;--databee-line:#3d444d;--databee-background:#0d1117;--databee-node:#151b23;--databee-node-head:#212830;--databee-accent:#58a6ff;--databee-pk:#d2a8ff;--databee-fk:#2dd4bf;--databee-added:#3fb950;--databee-removed:#f85149;--databee-changed:#ffa657;--databee-warning:#d29922;--databee-error:#ff7b72}
+.f-text{fill:var(--databee-text)}
+.f-background{fill:var(--databee-background)}
+.f-node{fill:var(--databee-node)}
+.f-node-head{fill:var(--databee-node-head)}
+.s-muted{stroke:var(--databee-muted)}
+.s-line{stroke:var(--databee-line)}
+  </style>
+  <rect width="100%" height="100%" class="f-background"/>
+  <g class="relationship" data-id="0000000000000000000000000R" data-child="0000000000000000000000000P" data-parent="00000000000000000000000007" data-child-cardinality="0..1" data-parent-cardinality="1">
+    <title>profile_customer_fkey: customer profile(customer_id) references customer(id)</title>
+    <polyline points="368,76 268,76 268,68 256,68" class="s-muted" fill="none" shape-rendering="crispEdges"/>
+    <line x1="360" y1="71" x2="360" y2="81" class="s-muted" fill="none" shape-rendering="crispEdges"/>
+    <rect x="348" y="72" width="8" height="8" rx="4" class="f-background s-muted"/>
+    <line x1="264" y1="63" x2="264" y2="73" class="s-muted" fill="none" shape-rendering="crispEdges"/>
+    <line x1="268" y1="63" x2="268" y2="73" class="s-muted" fill="none" shape-rendering="crispEdges"/>
+  </g>
+  <g class="relationship" data-id="0000000000000000000000000H" data-child="0000000000000000000000000F" data-parent="00000000000000000000000007" data-child-cardinality="0..n" data-parent-cardinality="1">
+    <title>order_customer_id_fkey: order(customer_id) references customer(id)</title>
+    <polyline points="368,156 268,156 268,84 256,84" class="s-muted" fill="none" shape-rendering="crispEdges"/>
+    <line x1="356" y1="156" x2="368" y2="150" class="s-muted" fill="none" shape-rendering="crispEdges"/>
+    <line x1="356" y1="156" x2="368" y2="156" class="s-muted" fill="none" shape-rendering="crispEdges"/>
+    <line x1="356" y1="156" x2="368" y2="162" class="s-muted" fill="none" shape-rendering="crispEdges"/>
+    <rect x="344" y="152" width="8" height="8" rx="4" class="f-background s-muted"/>
+    <line x1="264" y1="79" x2="264" y2="89" class="s-muted" fill="none" shape-rendering="crispEdges"/>
+    <line x1="268" y1="79" x2="268" y2="89" class="s-muted" fill="none" shape-rendering="crispEdges"/>
+  </g>
+  <g class="relationship" data-id="0000000000000000000000000V" data-child="0000000000000000000000000T" data-parent="0000000000000000000000000F" data-child-cardinality="0..n" data-parent-cardinality="0..1">
+    <title>note_order_fkey: order_note(order_id) references order(id)</title>
+    <polyline points="680,76 580,76 580,156 568,156" class="s-muted" fill="none" shape-rendering="crispEdges"/>
+    <line x1="668" y1="76" x2="680" y2="70" class="s-muted" fill="none" shape-rendering="crispEdges"/>
+    <line x1="668" y1="76" x2="680" y2="76" class="s-muted" fill="none" shape-rendering="crispEdges"/>
+    <line x1="668" y1="76" x2="680" y2="82" class="s-muted" fill="none" shape-rendering="crispEdges"/>
+    <rect x="656" y="72" width="8" height="8" rx="4" class="f-background s-muted"/>
+    <line x1="576" y1="151" x2="576" y2="161" class="s-muted" fill="none" shape-rendering="crispEdges"/>
+    <rect x="580" y="152" width="8" height="8" rx="4" class="f-background s-muted"/>
+  </g>
+  <g class="entity" data-id="00000000000000000000000007" data-name="customer">
+    <title>table customer: 4 columns, primary key id</title>
+    <rect x="56" y="56" width="200" height="40" rx="4" class="f-node s-line"/>
+    <rect x="57" y="57" width="198" height="39" rx="3" class="f-node-head"/>
+    <text x="68" y="81" class="f-text" font-size="13" font-weight="600">customer</text>
+  </g>
+  <g class="entity" data-id="0000000000000000000000000P" data-name="customer profile">
+    <title>table customer profile: 2 columns</title>
+    <rect x="368" y="56" width="200" height="40" rx="4" class="f-node s-line"/>
+    <rect x="369" y="57" width="198" height="39" rx="3" class="f-node-head"/>
+    <text x="380" y="81" class="f-text" font-size="13" font-weight="600">customer profile</text>
+  </g>
+  <g class="entity" data-id="0000000000000000000000000F" data-name="order">
+    <title>table order: 5 columns, primary key id</title>
+    <rect x="368" y="136" width="200" height="40" rx="4" class="f-node s-line"/>
+    <rect x="369" y="137" width="198" height="39" rx="3" class="f-node-head"/>
+    <text x="380" y="161" class="f-text" font-size="13" font-weight="600">order</text>
+  </g>
+  <g class="entity" data-id="0000000000000000000000000T" data-name="order_note">
+    <title>table order_note: 1 column</title>
+    <rect x="680" y="56" width="200" height="40" rx="4" class="f-node s-line"/>
+    <rect x="681" y="57" width="198" height="39" rx="3" class="f-node-head"/>
+    <text x="692" y="81" class="f-text" font-size="13" font-weight="600">order_note</text>
+  </g>
+</svg>

@@ -1,0 +1,87 @@
+---
+source: crates/databee-core/tests/generate.rs
+expression: "serde_json::json!({\n    \"load_order\": manifest[\"load_order\"], \"sequences\": manifest[\"sequences\"],\n    \"generated\": manifest[\"generated\"],\n})"
+---
+{
+  "load_order": [
+    "shop.customers",
+    "shop.customer_profiles",
+    "shop.orders",
+    "shop.products",
+    "shop.order_items",
+    "shop.tags",
+    "shop.product_tags"
+  ],
+  "sequences": [
+    {
+      "sequence": "shop.customers.id",
+      "table": "shop.customers",
+      "last_value": 4,
+      "is_called": true
+    },
+    {
+      "sequence": "shop.orders.id",
+      "table": "shop.orders",
+      "last_value": 6,
+      "is_called": true
+    },
+    {
+      "sequence": "shop.products.id",
+      "table": "shop.products",
+      "last_value": 3,
+      "is_called": true
+    },
+    {
+      "sequence": "shop.tags.id",
+      "table": "shop.tags",
+      "last_value": 3,
+      "is_called": true
+    }
+  ],
+  "generated": {
+    "entities": {
+      "shop.customer_profiles": {
+        "rows": 3,
+        "seed": 11,
+        "null_share": 10.0
+      },
+      "shop.customers": {
+        "rows": 4,
+        "seed": 11,
+        "null_share": 10.0,
+        "columns": {
+          "name": "fake:last_name"
+        }
+      },
+      "shop.order_items": {
+        "rows": 3,
+        "seed": 11,
+        "null_share": 10.0
+      },
+      "shop.orders": {
+        "rows": 6,
+        "per_parent": "1..2",
+        "seed": 11,
+        "null_share": 10.0,
+        "columns": {
+          "status": "values"
+        }
+      },
+      "shop.product_tags": {
+        "rows": 3,
+        "seed": 11,
+        "null_share": 10.0
+      },
+      "shop.products": {
+        "rows": 3,
+        "seed": 11,
+        "null_share": 10.0
+      },
+      "shop.tags": {
+        "rows": 3,
+        "seed": 11,
+        "null_share": 10.0
+      }
+    }
+  }
+}

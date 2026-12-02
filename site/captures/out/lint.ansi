@@ -1,0 +1,9 @@
+[1;93m⚠[0m Project `shop`: 0 errors, 2 warnings, 0 info
+
+● [1;96mWarnings[0m [2m(2)[0m
+  - [1;92m[fix available][0m [1;93mForeign key `order_items_product_id_fkey` on `order_items` has no index starting with (product_id) ($.foreign_keys[1])[0m [2m[PG002][0m at [2mschema/shop/order_items.json[0m
+  - [1;92m[fix available][0m [1;93mForeign key `product_tags_tag_id_fkey` on `product_tags` has no index starting with (tag_id) ($.foreign_keys[1])[0m [2m[PG002][0m at [2mschema/shop/product_tags.json[0m
+
+[1;96mNext steps:[0m
+  • 2 findings can be fixed automatically
+    [36m$ databee lint --fix[0m

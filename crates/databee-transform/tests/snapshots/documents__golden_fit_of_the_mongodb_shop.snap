@@ -1,0 +1,73 @@
+---
+source: crates/databee-transform/tests/documents.rs
+expression: fit.render_text()
+---
+Target fit of the mongodb model: recommended mongodb
+
+mongodb: 99 (excellent)
+  array columns (shop.customers.tags, shop.customers.preferences.channels, shop.products.categories): fully supported by mongodb
+  arrays of objects (shop.customers.addresses, shop.orders.items): fully supported by mongodb
+  boolean columns (shop.customers.preferences.newsletter, shop.products.attrs.hdr): fully supported by mongodb
+  comments (shop.products.sku): partly supported by mongodb (the description of a field in the $jsonSchema validator is its comment; collections have none), -1
+  full-text indexes (shop.products.name_description_text): fully supported by mongodb
+  native types (shop.audit_log._id, shop.customers._id, shop.customers.referred_by, shop.orders._id, ... 9 in all): fully supported by mongodb (types only the source dialect has)
+  nested fields (shop.customers.address, shop.customers.preferences, shop.orders.shipping, shop.orders.shipping.address, ... 6 in all): fully supported by mongodb
+  optional fields (shop.customers.phone, shop.customers.loyalty_points, shop.customers.birthday, shop.customers.address, ... 23 in all): fully supported by mongodb
+  partial indexes (shop.orders.paid_total): fully supported by mongodb
+  time zone aware timestamps (shop.customers.created_at, shop.customers.birthday, shop.orders.placed_at, shop.sessions.created_at): fully supported by mongodb
+  union fields (shop.customers.loyalty_points, shop.customers.address.zip, shop.orders.total, shop.orders.items.unit_price, ... 5 in all): fully supported by mongodb
+
+postgres: 81 (good)
+  array columns (shop.customers.tags, shop.customers.preferences.channels, shop.products.categories): fully supported by postgres
+  arrays of objects (shop.customers.addresses, shop.orders.items): partly supported by postgres (native arrays of simple values; an array of objects needs jsonb or a child table), -3
+  boolean columns (shop.customers.preferences.newsletter, shop.products.attrs.hdr): fully supported by postgres
+  comments (shop.products.sku): fully supported by postgres
+  full-text indexes (shop.products.name_description_text): partly supported by postgres (tsvector with a GIN index; queries change), -3
+  native types (shop.audit_log._id, shop.customers._id, shop.customers.referred_by, shop.orders._id, ... 9 in all): not supported by postgres (types only the source dialect has), -5
+  nested fields (shop.customers.address, shop.customers.preferences, shop.orders.shipping, shop.orders.shipping.address, ... 6 in all): partly supported by postgres (a jsonb column; the nested fields lose their declared types), -3
+  optional fields (shop.customers.phone, shop.customers.loyalty_points, shop.customers.birthday, shop.customers.address, ... 23 in all): partly supported by postgres (a nullable column; absent and null become one NULL), -2
+  partial indexes (shop.orders.paid_total): fully supported by postgres
+  time zone aware timestamps (shop.customers.created_at, shop.customers.birthday, shop.orders.placed_at, shop.sessions.created_at): fully supported by postgres
+  union fields (shop.customers.loyalty_points, shop.customers.address.zip, shop.orders.total, shop.orders.items.unit_price, ... 5 in all): partly supported by postgres (a jsonb column, or text and a decision per field), -3
+  conversion without decisions: 10 exact, 14 equivalent, 5 lossy, 24 open decisions, 0 unsupported
+
+mysql: 73 (workable)
+  array columns (shop.customers.tags, shop.customers.preferences.channels, shop.products.categories): partly supported by mysql (stored as JSON), -4
+  arrays of objects (shop.customers.addresses, shop.orders.items): partly supported by mysql (a JSON column or a child table), -3
+  boolean columns (shop.customers.preferences.newsletter, shop.products.attrs.hdr): partly supported by mysql (stored as 0 and 1), -1
+  comments (shop.products.sku): fully supported by mysql
+  full-text indexes (shop.products.name_description_text): fully supported by mysql
+  native types (shop.audit_log._id, shop.customers._id, shop.customers.referred_by, shop.orders._id, ... 9 in all): not supported by mysql (types only the source dialect has), -5
+  nested fields (shop.customers.address, shop.customers.preferences, shop.orders.shipping, shop.orders.shipping.address, ... 6 in all): partly supported by mysql (a JSON column; the nested fields lose their declared types), -3
+  optional fields (shop.customers.phone, shop.customers.loyalty_points, shop.customers.birthday, shop.customers.address, ... 23 in all): partly supported by mysql (a nullable column; absent and null become one NULL), -2
+  partial indexes (shop.orders.paid_total): partly supported by mysql (an index on a generated column), -4
+  time zone aware timestamps (shop.customers.created_at, shop.customers.birthday, shop.orders.placed_at, shop.sessions.created_at): partly supported by mysql (UTC only, no stored zone), -2
+  union fields (shop.customers.loyalty_points, shop.customers.address.zip, shop.orders.total, shop.orders.items.unit_price, ... 5 in all): partly supported by mysql (a JSON column, or text and a decision per field), -3
+  conversion without decisions: 0 exact, 0 equivalent, 0 lossy, 0 open decisions, 1 unsupported
+
+sqlite: 72 (workable)
+  array columns (shop.customers.tags, shop.customers.preferences.channels, shop.products.categories): partly supported by sqlite (stored as JSON), -4
+  arrays of objects (shop.customers.addresses, shop.orders.items): partly supported by sqlite (a JSON text column or a child table), -3
+  boolean columns (shop.customers.preferences.newsletter, shop.products.attrs.hdr): partly supported by sqlite (stored as 0 and 1), -1
+  comments (shop.products.sku): not supported by sqlite, -2
+  full-text indexes (shop.products.name_description_text): partly supported by sqlite (an FTS5 virtual table; queries change), -3
+  native types (shop.audit_log._id, shop.customers._id, shop.customers.referred_by, shop.orders._id, ... 9 in all): not supported by sqlite (types only the source dialect has), -5
+  nested fields (shop.customers.address, shop.customers.preferences, shop.orders.shipping, shop.orders.shipping.address, ... 6 in all): partly supported by sqlite (a JSON text column; the nested fields lose their declared types), -3
+  optional fields (shop.customers.phone, shop.customers.loyalty_points, shop.customers.birthday, shop.customers.address, ... 23 in all): partly supported by sqlite (a nullable column; absent and null become one NULL), -2
+  partial indexes (shop.orders.paid_total): fully supported by sqlite
+  time zone aware timestamps (shop.customers.created_at, shop.customers.birthday, shop.orders.placed_at, shop.sessions.created_at): partly supported by sqlite (stored as text), -2
+  union fields (shop.customers.loyalty_points, shop.customers.address.zip, shop.orders.total, shop.orders.items.unit_price, ... 5 in all): partly supported by sqlite (a column without STRICT admits values of any type), -3
+  conversion without decisions: 0 exact, 0 equivalent, 0 lossy, 0 open decisions, 1 unsupported
+
+mssql: 70 (workable)
+  array columns (shop.customers.tags, shop.customers.preferences.channels, shop.products.categories): not supported by mssql, -8
+  arrays of objects (shop.customers.addresses, shop.orders.items): partly supported by mssql (an nvarchar(max) column with JSON or a child table), -3
+  boolean columns (shop.customers.preferences.newsletter, shop.products.attrs.hdr): partly supported by mssql (bit, no true and false literals), -1
+  comments (shop.products.sku): fully supported by mssql
+  full-text indexes (shop.products.name_description_text): partly supported by mssql (SQL Server full-text search (a catalog and a full-text index, not modeled by databee); queries change), -3
+  native types (shop.audit_log._id, shop.customers._id, shop.customers.referred_by, shop.orders._id, ... 9 in all): not supported by mssql (types only the source dialect has), -5
+  nested fields (shop.customers.address, shop.customers.preferences, shop.orders.shipping, shop.orders.shipping.address, ... 6 in all): partly supported by mssql (an nvarchar(max) column with JSON; the nested fields lose their declared types), -3
+  optional fields (shop.customers.phone, shop.customers.loyalty_points, shop.customers.birthday, shop.customers.address, ... 23 in all): partly supported by mssql (a nullable column; absent and null become one NULL), -2
+  partial indexes (shop.orders.paid_total): fully supported by mssql
+  time zone aware timestamps (shop.customers.created_at, shop.customers.birthday, shop.orders.placed_at, shop.sessions.created_at): partly supported by mssql (datetimeoffset keeps an offset, not a zone), -2
+  union fields (shop.customers.loyalty_points, shop.customers.address.zip, shop.orders.total, shop.orders.items.unit_price, ... 5 in all): partly supported by mssql (an nvarchar(max) column with JSON, or text and a decision per field), -3

@@ -1,0 +1,23 @@
+[package]
+name = "databee-route-wasm"
+description = "WebAssembly binding of the edge router of databee-render for the studio"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+databee-render.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+wasm-bindgen = "0.2"
+
+# The router never draws random numbers, but ulid (via databee-model) links getrandom.
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+getrandom = { version = "0.3", features = ["wasm_js"] }

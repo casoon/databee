@@ -1,0 +1,8 @@
+---
+source: crates/databee-core/tests/subset.rs
+expression: "std::fs::read_to_string(out.join(format!(\"data/{ns}.customers.ndjson\"))).unwrap()"
+---
+{"id":864391815962080204,"email":"helga.graf87.4099780f3a36@example.com","full_name":"Paul Maier","phone":"+39 199 4831205","birth_date":"1972-03-11","country":"DE","referred_by":null,"note":null}
+{"id":5767508650283263460,"email":"david.voss10.f55fbd721321@example.net","full_name":"Wanda Ott","phone":"+65 249 9602400","birth_date":"1974-04-23","country":"DE","referred_by":null,"note":null}
+{"id":5766215383216725305,"email":"lukas.arndt52.dccecdd1462e@example.org","full_name":"Theo Thiel","phone":"+28 638 1626044","birth_date":"1976-06-23","country":"DE","referred_by":5767508650283263460,"note":null}
+{"id":4404075238899536698,"email":"clara.uhlig54.ae65568f8b11@example.org","full_name":"Alma Conrad","phone":"+73 275 5654398","birth_date":"1978-09-17","country":"DE","referred_by":null,"note":null}

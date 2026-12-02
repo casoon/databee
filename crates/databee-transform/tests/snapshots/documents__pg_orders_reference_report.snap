@@ -1,0 +1,50 @@
+---
+source: crates/databee-transform/tests/documents.rs
+expression: t.report.render_text(false)
+---
+postgres -> mongodb: complete, 15 exact, 14 equivalent, 16 lossy, 0 manual, 0 unsupported
+DB-TRF-022 equivalent  shop - schema shop becomes a database of the same name
+DB-TRF-032 lossy       shop.customer_profiles.customer_id -> shop.customers - 1:1: customer_profiles stays a collection and keeps customer_id as a reference to customers; MongoDB enforces no foreign keys (no check on insert, no cascade on delete or update, `$lookup` for joins) (schema/shop/customer_profiles.json /foreign_keys/0) {recommended: embed (read-heavy: one read returns the parent with its children; embedded: the children are read together with the parent; 1:1: customer_profiles exists only with its customers; identifying: the key of customer_profiles contains the key of customers)}
+DB-TRF-032 lossy       shop.order_items.order_id -> shop.orders - 1:n: order_items stays a collection and keeps order_id as a reference to orders; MongoDB enforces no foreign keys (no check on insert, no cascade on delete or update, `$lookup` for joins) (schema/shop/order_items.json /foreign_keys/0) {recommended: embed (read-heavy: one read returns the parent with its children; embedded: the children are read together with the parent; identifying: the key of order_items contains the key of orders; order_items has 2 parents and can be embedded in only one: this is the one its key belongs to)}
+DB-TRF-032 lossy       shop.order_items.product_id -> shop.products - 1:n: order_items stays a collection and keeps product_id as a reference to products; MongoDB enforces no foreign keys (no check on insert, no cascade on delete or update, `$lookup` for joins) (schema/shop/order_items.json /foreign_keys/1) {recommended: reference (read-heavy: one read returns the parent with its children; embedded: the children are read together with the parent; order_items has 2 parents and can be embedded in only one: its key does not contain the key of products)}
+DB-TRF-032 lossy       shop.orders.customer_id -> shop.customers - 1:n: orders stays a collection and keeps customer_id as a reference to customers; MongoDB enforces no foreign keys (no check on insert, no cascade on delete or update, `$lookup` for joins) (schema/shop/orders.json /foreign_keys/0) {recommended: reference (read-heavy: one read returns the parent with its children; embedded: the children are read together with the parent; 1 other table(s) refer to orders: embedded rows cannot be referenced on their own)}
+DB-TRF-032 lossy       shop.product_tags.product_id -> shop.products - n:m (junction table): product_tags stays a collection and keeps product_id as a reference to products; MongoDB enforces no foreign keys (no check on insert, no cascade on delete or update, `$lookup` for joins) (schema/shop/product_tags.json /foreign_keys/0) {recommended: embed (product_tags only joins products and its other side; read-heavy: one read returns the parent with its children; identifying: the key of product_tags contains the key of products)}
+DB-TRF-032 lossy       shop.product_tags.tag_id -> shop.tags - n:m (junction table): product_tags stays a collection and keeps tag_id as a reference to tags; MongoDB enforces no foreign keys (no check on insert, no cascade on delete or update, `$lookup` for joins) (schema/shop/product_tags.json /foreign_keys/1) {recommended: embed (product_tags only joins tags and its other side; read-heavy: one read returns the parent with its children; identifying: the key of product_tags contains the key of tags)}
+DB-TRF-001 exact       shop.customer_profiles.customer_id - bigint becomes long (schema/shop/customer_profiles.json /fields/0)
+DB-TRF-001 exact       shop.customer_profiles.bio - text becomes string (schema/shop/customer_profiles.json /fields/1)
+DB-TRF-001 exact       shop.customer_profiles.website - text becomes string (schema/shop/customer_profiles.json /fields/2)
+DB-TRF-033 equivalent  shop.customer_profiles - primary key column customer_id becomes the document key _id (MongoDB indexes _id and requires it to be unique)
+DB-TRF-001 lossy       shop.customers.id - bigint becomes long; auto-numbering is not carried: MongoDB has no identity or sequence, new documents need their own key (schema/shop/customers.json /fields/0)
+DB-TRF-001 exact       shop.customers.name - text becomes string (schema/shop/customers.json /fields/1)
+DB-TRF-001 exact       shop.customers.email - text becomes string (schema/shop/customers.json /fields/2)
+DB-TRF-001 lossy       shop.customers.created_at - timestamptz becomes date (UTC milliseconds); default now() is not carried: documents have no defaults, the application supplies the value (schema/shop/customers.json /fields/3)
+DB-TRF-033 equivalent  shop.customers - primary key column id becomes the document key _id (MongoDB indexes _id and requires it to be unique)
+DB-TRF-016 equivalent  shop.customers.customers_email_key - unique key becomes a unique index (schema/shop/customers.json /unique_keys/0)
+DB-TRF-001 exact       shop.order_items.order_id - bigint becomes long (schema/shop/order_items.json /fields/0)
+DB-TRF-001 exact       shop.order_items.line_no - integer becomes int (schema/shop/order_items.json /fields/1)
+DB-TRF-001 exact       shop.order_items.product_id - bigint becomes long (schema/shop/order_items.json /fields/2)
+DB-TRF-001 exact       shop.order_items.qty - integer becomes int (schema/shop/order_items.json /fields/3)
+DB-TRF-001 equivalent  shop.order_items.unit_price - numeric becomes Decimal128 (34 significant digits; the declared precision and scale are not enforced) (schema/shop/order_items.json /fields/4)
+DB-TRF-033 lossy       shop.order_items - the primary key (order_id, line_no) has several columns: documents get a generated ObjectId as _id and the key becomes a unique index
+DB-TRF-004 lossy       shop.order_items.order_items_qty_check - check constraint is not carried: a MongoDB validator could express it with $expr, the transformation does not translate SQL (schema/shop/order_items.json /checks/0)
+DB-TRF-016 equivalent  shop.order_items - the primary key becomes the unique index order_items_pk
+DB-TRF-001 lossy       shop.orders.id - bigint becomes long; auto-numbering is not carried: MongoDB has no identity or sequence, new documents need their own key (schema/shop/orders.json /fields/0)
+DB-TRF-001 exact       shop.orders.customer_id - bigint becomes long (schema/shop/orders.json /fields/1)
+DB-TRF-001 lossy       shop.orders.placed_at - timestamptz becomes date (UTC milliseconds); default now() is not carried: documents have no defaults, the application supplies the value (schema/shop/orders.json /fields/2)
+DB-TRF-001 lossy       shop.orders.status - text becomes string; default 'new'::text is not carried: documents have no defaults, the application supplies the value (schema/shop/orders.json /fields/3)
+DB-TRF-001 equivalent  shop.orders.total - numeric becomes Decimal128 (34 significant digits; the declared precision and scale are not enforced) (schema/shop/orders.json /fields/4)
+DB-TRF-033 equivalent  shop.orders - primary key column id becomes the document key _id (MongoDB indexes _id and requires it to be unique)
+DB-TRF-016 equivalent  shop.orders.orders_paid_idx - the predicate becomes the partialFilterExpression the mapping gives (schema/shop/orders.json /indexes/1)
+DB-TRF-001 exact       shop.product_tags.product_id - bigint becomes long (schema/shop/product_tags.json /fields/0)
+DB-TRF-001 exact       shop.product_tags.tag_id - bigint becomes long (schema/shop/product_tags.json /fields/1)
+DB-TRF-033 lossy       shop.product_tags - the primary key (product_id, tag_id) has several columns: documents get a generated ObjectId as _id and the key becomes a unique index
+DB-TRF-016 equivalent  shop.product_tags - the primary key becomes the unique index product_tags_pk
+DB-TRF-001 lossy       shop.products.id - bigint becomes long; auto-numbering is not carried: MongoDB has no identity or sequence, new documents need their own key (schema/shop/products.json /fields/0)
+DB-TRF-001 exact       shop.products.sku - text becomes string (schema/shop/products.json /fields/1)
+DB-TRF-001 exact       shop.products.name - text becomes string (schema/shop/products.json /fields/2)
+DB-TRF-001 equivalent  shop.products.price - numeric becomes Decimal128 (34 significant digits; the declared precision and scale are not enforced) (schema/shop/products.json /fields/3)
+DB-TRF-033 equivalent  shop.products - primary key column id becomes the document key _id (MongoDB indexes _id and requires it to be unique)
+DB-TRF-016 equivalent  shop.products.products_sku_key - unique key becomes a unique index (schema/shop/products.json /unique_keys/0)
+DB-TRF-001 lossy       shop.tags.id - bigint becomes long; auto-numbering is not carried: MongoDB has no identity or sequence, new documents need their own key (schema/shop/tags.json /fields/0)
+DB-TRF-001 exact       shop.tags.label - text becomes string (schema/shop/tags.json /fields/1)
+DB-TRF-033 equivalent  shop.tags - primary key column id becomes the document key _id (MongoDB indexes _id and requires it to be unique)

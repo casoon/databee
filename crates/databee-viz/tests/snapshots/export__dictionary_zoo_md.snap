@@ -1,0 +1,181 @@
+---
+source: crates/databee-viz/tests/export.rs
+expression: "to_dictionary(&zoo::zoo(), None).markdown"
+---
+# Data dictionary: type zoo
+
+## Namespace public
+
+### public.class
+
+**Columns**
+
+| Column | Type | Null | Default | Keys | Comment |
+| --- | --- | --- | --- | --- | --- |
+| select | text | no |  |  |  |
+
+### public.detail
+
+**Columns**
+
+| Column | Type | Null | Default | Keys | Comment |
+| --- | --- | --- | --- | --- | --- |
+| a | integer | no |  | PK, FK |  |
+| b | integer | no |  | PK, FK |  |
+| line_no | integer | no |  | PK |  |
+
+**Keys**
+
+| Kind | Name | Columns |
+| --- | --- | --- |
+| primary key | detail_pkey | a, b, line_no |
+
+**Relationships**
+
+| Name | Columns | References | On delete | On update |
+| --- | --- | --- | --- | --- |
+| detail_header_fk | a, b | public.header (a, b) | set default | cascade |
+
+### public.events
+
+**Columns**
+
+| Column | Type | Null | Default | Keys | Comment |
+| --- | --- | --- | --- | --- | --- |
+
+### public.header
+
+**Columns**
+
+| Column | Type | Null | Default | Keys | Comment |
+| --- | --- | --- | --- | --- | --- |
+| id | bigint | no |  | PK |  |
+| a | integer | no |  | UK |  |
+| b | integer | no |  | UK |  |
+
+**Keys**
+
+| Kind | Name | Columns |
+| --- | --- | --- |
+| primary key | header_pk | id |
+| unique | header_a_b_key | a, b |
+
+### public.node
+
+**Columns**
+
+| Column | Type | Null | Default | Keys | Comment |
+| --- | --- | --- | --- | --- | --- |
+| id | bigint | no |  | PK |  |
+| parent_id | bigint | yes |  | FK |  |
+| other_id | bigint | yes |  | FK |  |
+
+**Keys**
+
+| Kind | Name | Columns |
+| --- | --- | --- |
+| primary key | node_pkey | id |
+
+**Relationships**
+
+| Name | Columns | References | On delete | On update |
+| --- | --- | --- | --- | --- |
+| node_other_fk | other_id | public.node (id) | no action | no action |
+| node_parent_fk | parent_id | public.node (id) | set null | no action |
+
+### public.type_zoo
+
+Every logical type once.
+
+**Columns**
+
+| Column | Type | Null | Default | Keys | Comment |
+| --- | --- | --- | --- | --- | --- |
+| id | bigint | no | generated always as identity | PK |  |
+| flag | boolean | no |  |  |  |
+| small | smallint | no |  |  |  |
+| medium | integer | no |  |  |  |
+| big | bigint | no |  |  |  |
+| price | numeric(12,2) | no |  |  |  |
+| huge | numeric(40,10) | no |  |  |  |
+| any_num | numeric | no |  |  |  |
+| f32 | real | no |  |  |  |
+| f64 | double precision | no |  |  |  |
+| note | text | yes |  |  | Free text. Second line. |
+| code | character varying(20) | no |  | UK |  |
+| fixed_code | character(3) | no |  |  |  |
+| ci | citext | no |  |  |  |
+| raw | bytea | no |  |  |  |
+| uid | uuid | no |  |  |  |
+| day | date | no |  |  |  |
+| at_time | time without time zone | no |  |  |  |
+| at_time_tz | time with time zone | yes |  |  |  |
+| ts | timestamp without time zone | no |  |  |  |
+| ts_tz | timestamp with time zone | no | now() |  |  |
+| ts_prec | timestamp(3) with time zone | no |  |  |  |
+| span | interval | no |  |  |  |
+| doc | jsonb | no |  |  |  |
+| doc_text | json | no |  |  |  |
+| nested | object | no |  |  |  |
+| tags | text[] | no | '{}'::text[] |  |  |
+| scores | integer[] | no |  |  |  |
+| states | status[] | no |  |  |  |
+| matrix | integer[][] | no |  |  |  |
+| state | status | no | 'active'::status |  |  |
+| prio | sales.priority | yes |  |  |  |
+| kind | empty_kind | no |  |  |  |
+| addr | inet | no |  |  |  |
+| either | union | no |  |  |  |
+| total | bigint | no | generated: big * 2 |  |  |
+| type | text | no |  |  |  |
+| Type | text | no |  |  |  |
+| class | text | no |  |  |  |
+| metadata | text | no |  |  |  |
+| my col-1 | text | no |  |  |  |
+| span_ym | interval year to month | no |  |  |  |
+
+**Keys**
+
+| Kind | Name | Columns |
+| --- | --- | --- |
+| primary key | type_zoo_pkey | id |
+| unique | type_zoo_code_key | code |
+
+**Indexes**
+
+| Name | Unique | Method | Parts | Condition |
+| --- | --- | --- | --- | --- |
+| type_zoo_big_idx | no | btree | big |  |
+| type_zoo_flag_idx | no |  | flag | flag |
+| type_zoo_lower_code_idx | no |  | (lower(code)) |  |
+| type_zoo_small_medium_idx | no |  | small, medium |  |
+| type_zoo_tags_idx | no | gin | tags |  |
+| type_zoo_uid_idx | yes |  | uid |  |
+
+**Checks**
+
+| Name | Expression |
+| --- | --- |
+| type_zoo_price_check | price >= 0 |
+
+## Namespace sales
+
+### sales.type_zoo
+
+**Columns**
+
+| Column | Type | Null | Default | Keys | Comment |
+| --- | --- | --- | --- | --- | --- |
+| prio | sales.priority | no |  |  |  |
+| msg | text | no |  |  |  |
+
+## Types
+
+**Enum and domain types**
+
+| Type | Kind | Values |
+| --- | --- | --- |
+| public.empty_kind | enum |  |
+| public.positive_int | domain | integer check VALUE > 0 |
+| public.status | enum | active, in-progress, type, Active |
+| sales.priority | enum | low, high |

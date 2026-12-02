@@ -1,0 +1,8 @@
+[1;93m⚠[0m Project `shop`: 0 errors, 1 warning, 0 info
+
+● [1;96mWarnings[0m [2m(1)[0m
+  - [1;92m[fix available][0m [1;93mForeign key `order_user_fk` on `order` has no index starting with (user_id) ($.foreign_keys[0])[0m [2m[PG002][0m at [2mschema/app/order.json[0m
+
+[1;96mNext steps:[0m
+  • 1 finding can be fixed automatically
+    [36m$ databee lint --fix[0m

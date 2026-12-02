@@ -1,0 +1,5 @@
+[1;92m✔[0m Project `shop`: no findings
+
+● [1;96mApplied fixes[0m [2m(2)[0m
+  - [1;92m[fixed][0m [1;92mForeign key `order_items_product_id_fkey` on `order_items` has no index starting with (product_id) ($.foreign_keys[1])[0m [2m[PG002][0m at [2mschema/shop/order_items.json[0m
+  - [1;92m[fixed][0m [1;92mForeign key `product_tags_tag_id_fkey` on `product_tags` has no index starting with (tag_id) ($.foreign_keys[1])[0m [2m[PG002][0m at [2mschema/shop/product_tags.json[0m

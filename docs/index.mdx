@@ -1,0 +1,36 @@
+---
+title: Documentation
+sidebarLabel: Overview
+description: What databee does, where it stops, and how this documentation is organised.
+order: 0
+---
+
+databee is a toolkit for database design. The schema lives in a project folder as plain JSON files, one per table, so git can diff it and a reviewer can read it. From that model databee validates and lints, draws diagrams, writes DDL, code and ALTER plans, and plans migrations between database systems. PostgreSQL is the reference system; the other adapters are described, with their limits, in the [capability matrix](concepts/capability-matrix/).
+
+databee is pre-1.0. The command line, the MCP server and Studio call the same operations, so what you learn in one carries over to the others.
+
+## Start here
+
+<StepPath
+  steps={[
+    { title: 'Install', body: 'Build the `databee` binary from the repository with cargo.', href: 'getting-started/installation/' },
+    { title: 'Create a first project', body: 'Init, apply a changeset, lint, generate SQL. No database needed.', href: 'getting-started/first-project/' },
+    { title: 'Read a PostgreSQL database', body: 'A connection profile and `databee pull`.', href: 'getting-started/introspect-postgresql/' },
+  ]}
+/>
+
+## Getting started
+
+<LinkList group="getting-started" />
+
+## Guides
+
+<LinkList group="guides" />
+
+## Concepts
+
+<LinkList group="concepts" />
+
+## Reference
+
+<LinkList group="reference" />

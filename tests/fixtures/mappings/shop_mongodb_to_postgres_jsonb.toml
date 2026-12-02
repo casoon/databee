@@ -1,0 +1,11 @@
+# The same collections with everything nested kept as jsonb, ObjectId as text and no
+# foreign keys.
+[defaults]
+object_id = "text"
+reference_fk = false
+embedded = "jsonb"
+union = "jsonb"
+fulltext = "drop"
+
+[expressions."shop.orders.paid_total#predicate"]
+drop = true

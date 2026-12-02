@@ -1,0 +1,195 @@
+{
+  "$schema": "../../.databee/schemas/entity.schema.json",
+  "id": "01M8SWKRXJCF0YYPKQ2318QFPM",
+  "namespace": "01M8SWKRXJ25N3ENQEKFA5VP12",
+  "name": "sessions",
+  "kind": "collection",
+  "fields": [
+    {
+      "id": "01M8SWKRXJDVH5MVMR7VAMG91Z",
+      "name": "_id",
+      "type": {
+        "kind": "native"
+      },
+      "nullable": false,
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "bson_type": "objectId",
+            "rationale": "every document has an _id",
+            "requirement": "primary key",
+            "types": {
+              "objectId": 4
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SWKRXJ078S826DD792KXZB",
+      "name": "customer_id",
+      "type": {
+        "kind": "native"
+      },
+      "nullable": false,
+      "meta": {
+        "origin": "inferred",
+        "confidence": 1.0
+      },
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "bson_type": "objectId",
+            "presence": {
+              "of": 4,
+              "present": 4
+            },
+            "rationale": "present in 4/4 sampled documents (whole collection)",
+            "requirement": "inferred",
+            "types": {
+              "objectId": 4
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SWKRXJA1P7SWW53JW06NS7",
+      "name": "created_at",
+      "type": {
+        "kind": "timestamp",
+        "tz": true
+      },
+      "nullable": false,
+      "meta": {
+        "origin": "inferred",
+        "confidence": 1.0
+      },
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "bson_type": "date",
+            "presence": {
+              "of": 4,
+              "present": 4
+            },
+            "rationale": "present in 4/4 sampled documents (whole collection)",
+            "requirement": "inferred",
+            "types": {
+              "date": 4
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SWKRXJ839Y29ND59M9T24B",
+      "name": "token",
+      "type": {
+        "kind": "text"
+      },
+      "nullable": false,
+      "meta": {
+        "origin": "inferred",
+        "confidence": 1.0
+      },
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "bson_type": "string",
+            "presence": {
+              "of": 4,
+              "present": 4
+            },
+            "rationale": "present in 4/4 sampled documents (whole collection)",
+            "requirement": "inferred",
+            "types": {
+              "string": 4
+            }
+          }
+        }
+      }
+    }
+  ],
+  "primary_key": {
+    "id": "01M8SWKRXJEC36CF9XY7TVED6R",
+    "fields": [
+      "01M8SWKRXJDVH5MVMR7VAMG91Z"
+    ]
+  },
+  "foreign_keys": [
+    {
+      "id": "01M8SWKRXJ1VJABJVYGMN31649",
+      "name": "ref_sessions_customer_id",
+      "name_generated": true,
+      "fields": [
+        "01M8SWKRXJ078S826DD792KXZB"
+      ],
+      "target_entity": "01M8SWKRXJ9YRYJ27JJNZC7FZX",
+      "target_fields": [
+        "01M8SWKRXJFH5JA8WB9AH1PCH6"
+      ],
+      "meta": {
+        "origin": "inferred",
+        "confidence": 1.0
+      },
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "distinct": 4,
+            "hits": 4,
+            "kind": "reference",
+            "rationale": "4 of 4 distinct ObjectId values (100.0 %) are the _id of a document in shop.customers",
+            "target": "shop.customers"
+          }
+        }
+      }
+    }
+  ],
+  "indexes": [
+    {
+      "id": "01M8SWKRXJ1J711SDTJA80W785",
+      "name": "created_ttl",
+      "parts": [
+        {
+          "field": "01M8SWKRXJA1P7SWW53JW06NS7"
+        }
+      ],
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "keys": [
+              [
+                "created_at",
+                1
+              ]
+            ],
+            "kind": "standard",
+            "ttl_seconds": 3600,
+            "version": 2
+          }
+        }
+      }
+    }
+  ],
+  "extensions": {
+    "mongodb": {
+      "version": 1,
+      "data": {
+        "collection_type": "collection",
+        "sample": {
+          "mode": "first",
+          "requested": 1000,
+          "sampled": 4,
+          "whole_collection": true
+        }
+      }
+    }
+  }
+}

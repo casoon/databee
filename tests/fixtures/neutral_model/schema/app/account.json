@@ -1,0 +1,85 @@
+{
+  "$schema": "../../.databee/schemas/entity.schema.json",
+  "id": "00000000000000000000000009",
+  "namespace": "00000000000000000000000001",
+  "name": "account",
+  "kind": "table",
+  "comment": "People who can order",
+  "fields": [
+    {
+      "id": "00000000000000000000000003",
+      "name": "id",
+      "type": {
+        "kind": "uuid"
+      },
+      "nullable": false,
+      "default": {
+        "source": "gen_random_uuid()"
+      }
+    },
+    {
+      "id": "00000000000000000000000004",
+      "name": "email",
+      "type": {
+        "kind": "text",
+        "max_len": 190
+      },
+      "nullable": false
+    },
+    {
+      "id": "00000000000000000000000005",
+      "name": "display_name",
+      "type": {
+        "kind": "text",
+        "max_len": 100
+      },
+      "nullable": true
+    },
+    {
+      "id": "00000000000000000000000006",
+      "name": "created_at",
+      "type": {
+        "kind": "timestamp",
+        "tz": true
+      },
+      "nullable": false,
+      "default": {
+        "source": "now()"
+      }
+    },
+    {
+      "id": "00000000000000000000000007",
+      "name": "settings",
+      "type": {
+        "kind": "json"
+      },
+      "nullable": true
+    },
+    {
+      "id": "00000000000000000000000008",
+      "name": "is_active",
+      "type": {
+        "kind": "bool"
+      },
+      "nullable": false,
+      "default": {
+        "source": "true"
+      }
+    }
+  ],
+  "primary_key": {
+    "id": "0000000000000000000000000A",
+    "fields": [
+      "00000000000000000000000003"
+    ]
+  },
+  "unique_keys": [
+    {
+      "id": "0000000000000000000000000B",
+      "name": "account_email_key",
+      "fields": [
+        "00000000000000000000000004"
+      ]
+    }
+  ]
+}

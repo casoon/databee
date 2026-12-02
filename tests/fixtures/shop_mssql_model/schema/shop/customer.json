@@ -1,0 +1,253 @@
+{
+  "$schema": "../../.databee/schemas/entity.schema.json",
+  "id": "01M8V10MKG3CH3E06J42XVAVRF",
+  "namespace": "01M8V10MD5GA9Q8NN6RTC8XSGK",
+  "name": "customer",
+  "kind": "table",
+  "fields": [
+    {
+      "id": "01M8V10MTA9CBF0Z8GY6P6GVRR",
+      "name": "id",
+      "type": {
+        "kind": "int",
+        "bits": 64
+      },
+      "nullable": false,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "identity": {
+              "increment": 5,
+              "seed": 1000
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8V10MTA8D7YE2TTAV06H8HA",
+      "name": "email",
+      "type": {
+        "kind": "text",
+        "max_len": 200
+      },
+      "nullable": false,
+      "comment": "Login, unique with case",
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "collation": "SQL_Latin1_General_CP1_CS_AS"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8V10MTAY3GVB772S04S6JBP",
+      "name": "display_name",
+      "type": {
+        "kind": "text",
+        "max_len": 80
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "varchar(80)"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8V10MTAJP7VHE28761QBXN9",
+      "name": "country",
+      "type": {
+        "kind": "text",
+        "max_len": 2
+      },
+      "nullable": false,
+      "default": {
+        "source": "('DE')",
+        "canonical": "('DE')"
+      },
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "collation": "Latin1_General_100_BIN2",
+            "default_name": "df_customer_country",
+            "type": "char(2)"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8V10MTASW9FTV6V3XBSX8W7",
+      "name": "is_active",
+      "type": {
+        "kind": "bool"
+      },
+      "nullable": false,
+      "default": {
+        "source": "((1))",
+        "canonical": "((1))"
+      }
+    },
+    {
+      "id": "01M8V10MTARPKE0Y5YANK2G2GS",
+      "name": "balance",
+      "type": {
+        "kind": "decimal",
+        "precision": 19,
+        "scale": 4
+      },
+      "nullable": false,
+      "default": {
+        "source": "((0))",
+        "canonical": "((0))"
+      },
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "money"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8V10MTAMJ4W881595BB95W0",
+      "name": "rating",
+      "type": {
+        "kind": "float",
+        "bits": 32
+      },
+      "nullable": true
+    },
+    {
+      "id": "01M8V10MTAD9FP2X21QX5J21KX",
+      "name": "ratio",
+      "type": {
+        "kind": "float",
+        "bits": 64
+      },
+      "nullable": true
+    },
+    {
+      "id": "01M8V10MTAZBSHPHGJN0P1BFAH",
+      "name": "bio",
+      "type": {
+        "kind": "text"
+      },
+      "nullable": true
+    },
+    {
+      "id": "01M8V10MTAB8AWGPVWMKV9E9V4",
+      "name": "birthday",
+      "type": {
+        "kind": "date"
+      },
+      "nullable": true
+    },
+    {
+      "id": "01M8V10MTASV6V095T45MGABS5",
+      "name": "created_at",
+      "type": {
+        "kind": "timestamp",
+        "tz": false
+      },
+      "nullable": false,
+      "default": {
+        "source": "(sysutcdatetime())",
+        "canonical": "(sysutcdatetime())"
+      },
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "default_name": "df_customer_created",
+            "type": "datetime2(3)"
+          }
+        }
+      }
+    }
+  ],
+  "primary_key": {
+    "id": "01M8V10MXFTA6YXQYGW61HZXXW",
+    "name": "pk_customer",
+    "fields": [
+      "01M8V10MTA9CBF0Z8GY6P6GVRR"
+    ],
+    "extensions": {
+      "mssql": {
+        "version": 1,
+        "data": {
+          "clustered": false
+        }
+      }
+    }
+  },
+  "unique_keys": [
+    {
+      "id": "01M8V10MXFKY09P48GTCZR7032",
+      "name": "uq_customer_email",
+      "fields": [
+        "01M8V10MTA8D7YE2TTAV06H8HA"
+      ]
+    }
+  ],
+  "foreign_keys": [
+    {
+      "id": "01M8V10N0WPXDQ085J6MKBSE96",
+      "name": "fk_customer_country",
+      "fields": [
+        "01M8V10MTAJP7VHE28761QBXN9"
+      ],
+      "target_entity": "01M8V10MKFCH62BZ008JQ6DCJF",
+      "target_fields": [
+        "01M8V10MTAHDKQ1XMCNM4E8H1S"
+      ],
+      "on_update": "cascade"
+    }
+  ],
+  "indexes": [
+    {
+      "id": "01M8V10MXF8FF3TERW6W7PXARV",
+      "name": "ix_customer_created",
+      "parts": [
+        {
+          "field": "01M8V10MTASV6V095T45MGABS5"
+        }
+      ],
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "clustered": true,
+            "parts": [
+              {
+                "desc": true
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8V10MXF33R62GPNGQMGPGDJ",
+      "name": "ux_customer_display",
+      "unique": true,
+      "parts": [
+        {
+          "field": "01M8V10MTAY3GVB772S04S6JBP"
+        }
+      ],
+      "predicate": {
+        "source": "[display_name] IS NOT NULL",
+        "canonical": "[display_name] IS NOT NULL"
+      }
+    }
+  ]
+}

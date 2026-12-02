@@ -1,0 +1,18 @@
+{
+  "$schema": "../.databee/schemas/namespaces.schema.json",
+  "namespaces": [
+    {
+      "id": "01M8SN1ZB5Q9ET174NWR6S0ZEM",
+      "name": "shop",
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_0900_ai_ci"
+          }
+        }
+      }
+    }
+  ]
+}

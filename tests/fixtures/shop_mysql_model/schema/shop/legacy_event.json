@@ -1,0 +1,85 @@
+{
+  "$schema": "../../.databee/schemas/entity.schema.json",
+  "id": "01M8SN1ZB8EAGZEY0HM9WH0AZ6",
+  "namespace": "01M8SN1ZB5Q9ET174NWR6S0ZEM",
+  "name": "legacy_event",
+  "kind": "table",
+  "fields": [
+    {
+      "id": "01M8SN1ZBA6J8K0JX88VX5FWMY",
+      "name": "id",
+      "type": {
+        "kind": "int",
+        "bits": 32
+      },
+      "nullable": false,
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "auto_increment": true
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN1ZBAD0ZRFCQ0YQHZ99RK",
+      "name": "happened",
+      "type": {
+        "kind": "timestamp",
+        "tz": false
+      },
+      "nullable": false,
+      "default": {
+        "source": "'0000-00-00 00:00:00'",
+        "canonical": "'0000-00-00 00:00:00'"
+      }
+    },
+    {
+      "id": "01M8SN1ZBAZAK2V3YBCX897W62",
+      "name": "due",
+      "type": {
+        "kind": "date"
+      },
+      "nullable": true
+    },
+    {
+      "id": "01M8SN1ZBAE0P0QQMFKKV8KYED",
+      "name": "label",
+      "type": {
+        "kind": "text",
+        "max_len": 40
+      },
+      "nullable": false,
+      "default": {
+        "source": "'none'",
+        "canonical": "'none'"
+      },
+      "extensions": {
+        "mysql": {
+          "version": 1,
+          "data": {
+            "charset": "latin1",
+            "collation": "latin1_swedish_ci"
+          }
+        }
+      }
+    }
+  ],
+  "primary_key": {
+    "id": "01M8SN1ZBDKT87V3J132485DH4",
+    "fields": [
+      "01M8SN1ZBA6J8K0JX88VX5FWMY"
+    ]
+  },
+  "extensions": {
+    "mysql": {
+      "version": 1,
+      "data": {
+        "charset": "latin1",
+        "collation": "latin1_swedish_ci",
+        "engine": "MyISAM"
+      }
+    }
+  }
+}

@@ -1,0 +1,2316 @@
+---
+source: crates/databee-mongodb/tests/introspect.rs
+expression: snapshot(p)
+---
+{
+  "dialect": "mongodb",
+  "topology": "standalone",
+  "namespaces": [
+    {
+      "id": "#1",
+      "name": "shop"
+    }
+  ],
+  "entities": [
+    {
+      "id": "#2",
+      "namespace": "#1",
+      "name": "audit_log",
+      "kind": "collection",
+      "fields": [
+        {
+          "id": "#3",
+          "name": "_id",
+          "type": {
+            "kind": "native"
+          },
+          "nullable": false,
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "objectId",
+                "rationale": "every document has an _id",
+                "requirement": "primary key"
+              }
+            }
+          }
+        }
+      ],
+      "primary_key": {
+        "id": "#4",
+        "fields": [
+          "#3"
+        ]
+      },
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "collection_type": "collection",
+            "options": {
+              "capped": true,
+              "max": 100,
+              "size": 1048576
+            },
+            "sample": {
+              "mode": "first",
+              "requested": 1000,
+              "sampled": 0,
+              "whole_collection": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "#5",
+      "namespace": "#1",
+      "name": "customers",
+      "kind": "collection",
+      "fields": [
+        {
+          "id": "#6",
+          "name": "_id",
+          "type": {
+            "kind": "native"
+          },
+          "nullable": false,
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "objectId",
+                "rationale": "every document has an _id",
+                "requirement": "primary key",
+                "types": {
+                  "objectId": 12
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "#7",
+          "name": "name",
+          "type": {
+            "kind": "text"
+          },
+          "nullable": false,
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "string",
+                "presence": {
+                  "of": 12,
+                  "present": 12
+                },
+                "rationale": "present in 12/12 sampled documents (whole collection)",
+                "requirement": "inferred",
+                "types": {
+                  "string": 12
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "#8",
+          "name": "email",
+          "type": {
+            "kind": "text"
+          },
+          "nullable": false,
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "string",
+                "presence": {
+                  "of": 12,
+                  "present": 12
+                },
+                "rationale": "present in 12/12 sampled documents (whole collection)",
+                "requirement": "inferred",
+                "types": {
+                  "string": 12
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "#9",
+          "name": "status",
+          "type": {
+            "kind": "text"
+          },
+          "nullable": false,
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "string",
+                "presence": {
+                  "of": 12,
+                  "present": 12
+                },
+                "rationale": "present in 12/12 sampled documents (whole collection)",
+                "requirement": "inferred",
+                "types": {
+                  "string": 12
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "#10",
+          "name": "created_at",
+          "type": {
+            "kind": "timestamp",
+            "tz": true
+          },
+          "nullable": false,
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "date",
+                "presence": {
+                  "of": 12,
+                  "present": 12
+                },
+                "rationale": "present in 12/12 sampled documents (whole collection)",
+                "requirement": "inferred",
+                "types": {
+                  "date": 12
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "#11",
+          "name": "phone",
+          "type": {
+            "kind": "text"
+          },
+          "nullable": true,
+          "optional": true,
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "string",
+                "presence": {
+                  "of": 12,
+                  "present": 3
+                },
+                "rationale": "present in 3/12 sampled documents",
+                "requirement": "optional",
+                "types": {
+                  "null": 1,
+                  "string": 2
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "#12",
+          "name": "loyalty_points",
+          "type": {
+            "kind": "union",
+            "variants": [
+              {
+                "kind": "int",
+                "bits": 32
+              },
+              {
+                "kind": "text"
+              }
+            ]
+          },
+          "nullable": false,
+          "optional": true,
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "int|string",
+                "presence": {
+                  "of": 12,
+                  "present": 11
+                },
+                "rationale": "present in 11/12 sampled documents",
+                "requirement": "optional",
+                "types": {
+                  "int": 9,
+                  "string": 2
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "#13",
+          "name": "birthday",
+          "type": {
+            "kind": "timestamp",
+            "tz": true
+          },
+          "nullable": true,
+          "optional": true,
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "date",
+                "presence": {
+                  "of": 12,
+                  "present": 6
+                },
+                "rationale": "present in 6/12 sampled documents",
+                "requirement": "optional",
+                "types": {
+                  "date": 4,
+                  "null": 2
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "#14",
+          "name": "address",
+          "type": {
+            "kind": "object"
+          },
+          "nullable": false,
+          "optional": true,
+          "children": [
+            {
+              "id": "#15",
+              "name": "street",
+              "type": {
+                "kind": "text"
+              },
+              "nullable": false,
+              "meta": {
+                "origin": "inferred",
+                "confidence": 1.0
+              },
+              "extensions": {
+                "mongodb": {
+                  "version": 1,
+                  "data": {
+                    "bson_type": "string",
+                    "presence": {
+                      "of": 11,
+                      "present": 11
+                    },
+                    "rationale": "present in 11/11 sampled `address` objects (whole collection)",
+                    "requirement": "inferred",
+                    "types": {
+                      "string": 11
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": "#16",
+              "name": "city",
+              "type": {
+                "kind": "text"
+              },
+              "nullable": false,
+              "meta": {
+                "origin": "inferred",
+                "confidence": 1.0
+              },
+              "extensions": {
+                "mongodb": {
+                  "version": 1,
+                  "data": {
+                    "bson_type": "string",
+                    "presence": {
+                      "of": 11,
+                      "present": 11
+                    },
+                    "rationale": "present in 11/11 sampled `address` objects (whole collection)",
+                    "requirement": "inferred",
+                    "types": {
+                      "string": 11
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": "#17",
+              "name": "zip",
+              "type": {
+                "kind": "union",
+                "variants": [
+                  {
+                    "kind": "int",
+                    "bits": 32
+                  },
+                  {
+                    "kind": "text"
+                  }
+                ]
+              },
+              "nullable": false,
+              "meta": {
+                "origin": "inferred",
+                "confidence": 1.0
+              },
+              "extensions": {
+                "mongodb": {
+                  "version": 1,
+                  "data": {
+                    "bson_type": "int|string",
+                    "presence": {
+                      "of": 11,
+                      "present": 11
+                    },
+                    "rationale": "present in 11/11 sampled `address` objects (whole collection)",
+                    "requirement": "inferred",
+                    "types": {
+                      "int": 1,
+                      "string": 10
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": "#18",
+              "name": "country",
+              "type": {
+                "kind": "text"
+              },
+              "nullable": false,
+              "optional": true,
+              "meta": {
+                "origin": "inferred",
+                "confidence": 1.0
+              },
+              "extensions": {
+                "mongodb": {
+                  "version": 1,
+                  "data": {
+                    "bson_type": "string",
+                    "presence": {
+                      "of": 11,
+                      "present": 10
+                    },
+                    "rationale": "present in 10/11 sampled `address` objects",
+                    "requirement": "optional",
+                    "types": {
+                      "string": 10
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "object",
+                "presence": {
+                  "of": 12,
+                  "present": 11
+                },
+                "rationale": "present in 11/12 sampled documents",
+                "requirement": "optional",
+                "types": {
+                  "object": 11
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "#19",
+          "name": "tags",
+          "type": {
+            "kind": "array",
+            "item": {
+              "kind": "text"
+            }
+          },
+          "nullable": false,
+          "optional": true,
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "array": {
+                  "arrays": 5,
+                  "items": 5
+                },
+                "bson_type": "array<string>",
+                "presence": {
+                  "of": 12,
+                  "present": 5
+                },
+                "rationale": "present in 5/12 sampled documents",
+                "requirement": "optional",
+                "types": {
+                  "array": 5
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "#20",
+          "name": "preferences",
+          "type": {
+            "kind": "object"
+          },
+          "nullable": false,
+          "optional": true,
+          "children": [
+            {
+              "id": "#21",
+              "name": "newsletter",
+              "type": {
+                "kind": "bool"
+              },
+              "nullable": false,
+              "meta": {
+                "origin": "inferred",
+                "confidence": 1.0
+              },
+              "extensions": {
+                "mongodb": {
+                  "version": 1,
+                  "data": {
+                    "bson_type": "bool",
+                    "presence": {
+                      "of": 4,
+                      "present": 4
+                    },
+                    "rationale": "present in 4/4 sampled `preferences` objects (whole collection)",
+                    "requirement": "inferred",
+                    "types": {
+                      "bool": 4
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": "#22",
+              "name": "channels",
+              "type": {
+                "kind": "array",
+                "item": {
+                  "kind": "text"
+                }
+              },
+              "nullable": false,
+              "optional": true,
+              "meta": {
+                "origin": "inferred",
+                "confidence": 1.0
+              },
+              "extensions": {
+                "mongodb": {
+                  "version": 1,
+                  "data": {
+                    "array": {
+                      "arrays": 3,
+                      "items": 3
+                    },
+                    "bson_type": "array<string>",
+                    "presence": {
+                      "of": 4,
+                      "present": 3
+                    },
+                    "rationale": "present in 3/4 sampled `preferences` objects",
+                    "requirement": "optional",
+                    "types": {
+                      "array": 3
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "object",
+                "presence": {
+                  "of": 12,
+                  "present": 4
+                },
+                "rationale": "present in 4/12 sampled documents",
+                "requirement": "optional",
+                "types": {
+                  "object": 4
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "#23",
+          "name": "addresses",
+          "type": {
+            "kind": "array",
+            "item": {
+              "kind": "object"
+            }
+          },
+          "nullable": false,
+          "optional": true,
+          "children": [
+            {
+              "id": "#24",
+              "name": "kind",
+              "type": {
+                "kind": "text"
+              },
+              "nullable": false,
+              "meta": {
+                "origin": "inferred",
+                "confidence": 1.0
+              },
+              "extensions": {
+                "mongodb": {
+                  "version": 1,
+                  "data": {
+                    "bson_type": "string",
+                    "presence": {
+                      "of": 3,
+                      "present": 3
+                    },
+                    "rationale": "present in 3/3 sampled `addresses` objects (whole collection)",
+                    "requirement": "inferred",
+                    "types": {
+                      "string": 3
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": "#25",
+              "name": "street",
+              "type": {
+                "kind": "text"
+              },
+              "nullable": false,
+              "meta": {
+                "origin": "inferred",
+                "confidence": 1.0
+              },
+              "extensions": {
+                "mongodb": {
+                  "version": 1,
+                  "data": {
+                    "bson_type": "string",
+                    "presence": {
+                      "of": 3,
+                      "present": 3
+                    },
+                    "rationale": "present in 3/3 sampled `addresses` objects (whole collection)",
+                    "requirement": "inferred",
+                    "types": {
+                      "string": 3
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": "#26",
+              "name": "city",
+              "type": {
+                "kind": "text"
+              },
+              "nullable": false,
+              "meta": {
+                "origin": "inferred",
+                "confidence": 1.0
+              },
+              "extensions": {
+                "mongodb": {
+                  "version": 1,
+                  "data": {
+                    "bson_type": "string",
+                    "presence": {
+                      "of": 3,
+                      "present": 3
+                    },
+                    "rationale": "present in 3/3 sampled `addresses` objects (whole collection)",
+                    "requirement": "inferred",
+                    "types": {
+                      "string": 3
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": "#27",
+              "name": "zip",
+              "type": {
+                "kind": "text"
+              },
+              "nullable": false,
+              "meta": {
+                "origin": "inferred",
+                "confidence": 1.0
+              },
+              "extensions": {
+                "mongodb": {
+                  "version": 1,
+                  "data": {
+                    "bson_type": "string",
+                    "presence": {
+                      "of": 3,
+                      "present": 3
+                    },
+                    "rationale": "present in 3/3 sampled `addresses` objects (whole collection)",
+                    "requirement": "inferred",
+                    "types": {
+                      "string": 3
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "array": {
+                  "arrays": 2,
+                  "items": 3
+                },
+                "bson_type": "array<object>",
+                "presence": {
+                  "of": 12,
+                  "present": 2
+                },
+                "rationale": "present in 2/12 sampled documents",
+                "requirement": "optional",
+                "types": {
+                  "array": 2
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "#28",
+          "name": "referred_by",
+          "type": {
+            "kind": "native"
+          },
+          "nullable": false,
+          "optional": true,
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "objectId",
+                "presence": {
+                  "of": 12,
+                  "present": 4
+                },
+                "rationale": "present in 4/12 sampled documents",
+                "requirement": "optional",
+                "types": {
+                  "objectId": 4
+                }
+              }
+            }
+          }
+        }
+      ],
+      "primary_key": {
+        "id": "#29",
+        "fields": [
+          "#6"
+        ]
+      },
+      "foreign_keys": [
+        {
+          "id": "#30",
+          "name": "ref_customers_referred_by",
+          "name_generated": true,
+          "fields": [
+            "#28"
+          ],
+          "target_entity": "#5",
+          "target_fields": [
+            "#6"
+          ],
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "distinct": 3,
+                "hits": 3,
+                "kind": "reference",
+                "rationale": "3 of 3 distinct ObjectId values (100.0 %) are the _id of a document in shop.customers",
+                "target": "shop.customers"
+              }
+            }
+          }
+        }
+      ],
+      "indexes": [
+        {
+          "id": "#31",
+          "name": "email_unique",
+          "unique": true,
+          "parts": [
+            {
+              "field": "#8"
+            }
+          ],
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "keys": [
+                  [
+                    "email",
+                    1
+                  ]
+                ],
+                "kind": "standard",
+                "version": 2
+              }
+            }
+          }
+        },
+        {
+          "id": "#32",
+          "name": "phone_sparse",
+          "parts": [
+            {
+              "field": "#11"
+            }
+          ],
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "keys": [
+                  [
+                    "phone",
+                    1
+                  ]
+                ],
+                "kind": "standard",
+                "sparse": true,
+                "version": 2
+              }
+            }
+          }
+        },
+        {
+          "id": "#33",
+          "name": "status_created",
+          "parts": [
+            {
+              "field": "#9"
+            },
+            {
+              "field": "#10"
+            }
+          ],
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "keys": [
+                  [
+                    "status",
+                    1
+                  ],
+                  [
+                    "created_at",
+                    -1
+                  ]
+                ],
+                "kind": "standard",
+                "version": 2
+              }
+            }
+          }
+        }
+      ],
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "collection_type": "collection",
+            "sample": {
+              "mode": "first",
+              "requested": 1000,
+              "sampled": 12,
+              "whole_collection": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "#34",
+      "namespace": "#1",
+      "name": "orders",
+      "kind": "collection",
+      "fields": [
+        {
+          "id": "#35",
+          "name": "_id",
+          "type": {
+            "kind": "native"
+          },
+          "nullable": false,
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "objectId",
+                "rationale": "every document has an _id",
+                "requirement": "primary key",
+                "types": {
+                  "objectId": 6
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "#36",
+          "name": "customer_id",
+          "type": {
+            "kind": "native"
+          },
+          "nullable": false,
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "objectId",
+                "presence": {
+                  "of": 6,
+                  "present": 6
+                },
+                "rationale": "present in 6/6 sampled documents (whole collection)",
+                "requirement": "inferred",
+                "types": {
+                  "objectId": 6
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "#37",
+          "name": "placed_at",
+          "type": {
+            "kind": "timestamp",
+            "tz": true
+          },
+          "nullable": false,
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "date",
+                "presence": {
+                  "of": 6,
+                  "present": 6
+                },
+                "rationale": "present in 6/6 sampled documents (whole collection)",
+                "requirement": "inferred",
+                "types": {
+                  "date": 6
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "#38",
+          "name": "status",
+          "type": {
+            "kind": "text"
+          },
+          "nullable": false,
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "string",
+                "presence": {
+                  "of": 6,
+                  "present": 6
+                },
+                "rationale": "present in 6/6 sampled documents (whole collection)",
+                "requirement": "inferred",
+                "types": {
+                  "string": 6
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "#39",
+          "name": "total",
+          "type": {
+            "kind": "union",
+            "variants": [
+              {
+                "kind": "native"
+              },
+              {
+                "kind": "float",
+                "bits": 64
+              },
+              {
+                "kind": "int",
+                "bits": 32
+              }
+            ]
+          },
+          "nullable": false,
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "decimal|double|int",
+                "presence": {
+                  "of": 6,
+                  "present": 6
+                },
+                "rationale": "present in 6/6 sampled documents (whole collection)",
+                "requirement": "inferred",
+                "types": {
+                  "decimal": 2,
+                  "double": 3,
+                  "int": 1
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "#40",
+          "name": "items",
+          "type": {
+            "kind": "array",
+            "item": {
+              "kind": "object"
+            }
+          },
+          "nullable": false,
+          "children": [
+            {
+              "id": "#41",
+              "name": "product_id",
+              "type": {
+                "kind": "native"
+              },
+              "nullable": false,
+              "meta": {
+                "origin": "inferred",
+                "confidence": 1.0
+              },
+              "extensions": {
+                "mongodb": {
+                  "version": 1,
+                  "data": {
+                    "bson_type": "objectId",
+                    "presence": {
+                      "of": 9,
+                      "present": 9
+                    },
+                    "rationale": "present in 9/9 sampled `items` objects (whole collection)",
+                    "requirement": "inferred",
+                    "types": {
+                      "objectId": 9
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": "#42",
+              "name": "qty",
+              "type": {
+                "kind": "int",
+                "bits": 32
+              },
+              "nullable": false,
+              "meta": {
+                "origin": "inferred",
+                "confidence": 1.0
+              },
+              "extensions": {
+                "mongodb": {
+                  "version": 1,
+                  "data": {
+                    "bson_type": "int",
+                    "presence": {
+                      "of": 9,
+                      "present": 9
+                    },
+                    "rationale": "present in 9/9 sampled `items` objects (whole collection)",
+                    "requirement": "inferred",
+                    "types": {
+                      "int": 9
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": "#43",
+              "name": "unit_price",
+              "type": {
+                "kind": "union",
+                "variants": [
+                  {
+                    "kind": "float",
+                    "bits": 64
+                  },
+                  {
+                    "kind": "int",
+                    "bits": 32
+                  }
+                ]
+              },
+              "nullable": false,
+              "meta": {
+                "origin": "inferred",
+                "confidence": 1.0
+              },
+              "extensions": {
+                "mongodb": {
+                  "version": 1,
+                  "data": {
+                    "bson_type": "double|int",
+                    "presence": {
+                      "of": 9,
+                      "present": 9
+                    },
+                    "rationale": "present in 9/9 sampled `items` objects (whole collection)",
+                    "requirement": "inferred",
+                    "types": {
+                      "double": 7,
+                      "int": 2
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "array": {
+                  "arrays": 6,
+                  "items": 9
+                },
+                "bson_type": "array<object>",
+                "presence": {
+                  "of": 6,
+                  "present": 6
+                },
+                "rationale": "present in 6/6 sampled documents (whole collection)",
+                "requirement": "inferred",
+                "types": {
+                  "array": 6
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "#44",
+          "name": "shipping",
+          "type": {
+            "kind": "object"
+          },
+          "nullable": false,
+          "optional": true,
+          "children": [
+            {
+              "id": "#45",
+              "name": "method",
+              "type": {
+                "kind": "text"
+              },
+              "nullable": false,
+              "meta": {
+                "origin": "inferred",
+                "confidence": 1.0
+              },
+              "extensions": {
+                "mongodb": {
+                  "version": 1,
+                  "data": {
+                    "bson_type": "string",
+                    "presence": {
+                      "of": 3,
+                      "present": 3
+                    },
+                    "rationale": "present in 3/3 sampled `shipping` objects (whole collection)",
+                    "requirement": "inferred",
+                    "types": {
+                      "string": 3
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": "#46",
+              "name": "address",
+              "type": {
+                "kind": "object"
+              },
+              "nullable": false,
+              "optional": true,
+              "children": [
+                {
+                  "id": "#47",
+                  "name": "city",
+                  "type": {
+                    "kind": "text"
+                  },
+                  "nullable": false,
+                  "meta": {
+                    "origin": "inferred",
+                    "confidence": 1.0
+                  },
+                  "extensions": {
+                    "mongodb": {
+                      "version": 1,
+                      "data": {
+                        "bson_type": "string",
+                        "presence": {
+                          "of": 2,
+                          "present": 2
+                        },
+                        "rationale": "present in 2/2 sampled `shipping.address` objects (whole collection)",
+                        "requirement": "inferred",
+                        "types": {
+                          "string": 2
+                        }
+                      }
+                    }
+                  }
+                }
+              ],
+              "meta": {
+                "origin": "inferred",
+                "confidence": 1.0
+              },
+              "extensions": {
+                "mongodb": {
+                  "version": 1,
+                  "data": {
+                    "bson_type": "object",
+                    "presence": {
+                      "of": 3,
+                      "present": 2
+                    },
+                    "rationale": "present in 2/3 sampled `shipping` objects",
+                    "requirement": "optional",
+                    "types": {
+                      "object": 2
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "object",
+                "presence": {
+                  "of": 6,
+                  "present": 3
+                },
+                "rationale": "present in 3/6 sampled documents",
+                "requirement": "optional",
+                "types": {
+                  "object": 3
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "#48",
+          "name": "coupon",
+          "type": {
+            "kind": "text"
+          },
+          "nullable": true,
+          "optional": true,
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "string",
+                "presence": {
+                  "of": 6,
+                  "present": 3
+                },
+                "rationale": "present in 3/6 sampled documents",
+                "requirement": "optional",
+                "types": {
+                  "null": 2,
+                  "string": 1
+                }
+              }
+            }
+          }
+        }
+      ],
+      "primary_key": {
+        "id": "#49",
+        "fields": [
+          "#35"
+        ]
+      },
+      "foreign_keys": [
+        {
+          "id": "#50",
+          "name": "ref_orders_customer_id",
+          "name_generated": true,
+          "fields": [
+            "#36"
+          ],
+          "target_entity": "#5",
+          "target_fields": [
+            "#6"
+          ],
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "distinct": 5,
+                "hits": 5,
+                "kind": "reference",
+                "rationale": "5 of 5 distinct ObjectId values (100.0 %) are the _id of a document in shop.customers",
+                "target": "shop.customers"
+              }
+            }
+          }
+        },
+        {
+          "id": "#51",
+          "name": "ref_orders_items_product_id",
+          "name_generated": true,
+          "fields": [
+            "#41"
+          ],
+          "target_entity": "#52",
+          "target_fields": [
+            "#53"
+          ],
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "distinct": 5,
+                "hits": 5,
+                "kind": "reference",
+                "rationale": "5 of 5 distinct ObjectId values (100.0 %) are the _id of a document in shop.products",
+                "target": "shop.products"
+              }
+            }
+          }
+        }
+      ],
+      "indexes": [
+        {
+          "id": "#54",
+          "name": "customer_id_1",
+          "name_generated": true,
+          "parts": [
+            {
+              "field": "#36"
+            }
+          ],
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "keys": [
+                  [
+                    "customer_id",
+                    1
+                  ]
+                ],
+                "kind": "standard",
+                "version": 2
+              }
+            }
+          }
+        },
+        {
+          "id": "#55",
+          "name": "paid_total",
+          "parts": [
+            {
+              "field": "#39"
+            }
+          ],
+          "predicate": {
+            "source": "{\"status\":\"paid\"}"
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "keys": [
+                  [
+                    "total",
+                    1
+                  ]
+                ],
+                "kind": "standard",
+                "version": 2
+              }
+            }
+          }
+        }
+      ],
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "collection_type": "collection",
+            "sample": {
+              "mode": "first",
+              "requested": 1000,
+              "sampled": 6,
+              "whole_collection": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "#52",
+      "namespace": "#1",
+      "name": "products",
+      "kind": "collection",
+      "fields": [
+        {
+          "id": "#53",
+          "name": "_id",
+          "type": {
+            "kind": "native"
+          },
+          "nullable": false,
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "objectId",
+                "rationale": "every document has an _id",
+                "requirement": "primary key",
+                "types": {
+                  "objectId": 5
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "#56",
+          "name": "sku",
+          "type": {
+            "kind": "text"
+          },
+          "nullable": false,
+          "comment": "stock keeping unit",
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "string",
+                "presence": {
+                  "of": 5,
+                  "present": 5
+                },
+                "rationale": "required by the validator; present in 5/5 sampled documents",
+                "requirement": "declared",
+                "types": {
+                  "string": 5
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "#57",
+          "name": "name",
+          "type": {
+            "kind": "text"
+          },
+          "nullable": false,
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "string",
+                "presence": {
+                  "of": 5,
+                  "present": 5
+                },
+                "rationale": "required by the validator; present in 5/5 sampled documents",
+                "requirement": "declared",
+                "types": {
+                  "string": 5
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "#58",
+          "name": "price",
+          "type": {
+            "kind": "union",
+            "variants": [
+              {
+                "kind": "native"
+              },
+              {
+                "kind": "float",
+                "bits": 64
+              },
+              {
+                "kind": "int",
+                "bits": 32
+              }
+            ]
+          },
+          "nullable": false,
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "decimal|double|int",
+                "presence": {
+                  "of": 5,
+                  "present": 5
+                },
+                "rationale": "required by the validator; present in 5/5 sampled documents",
+                "requirement": "declared",
+                "types": {
+                  "decimal": 3,
+                  "double": 1,
+                  "int": 1
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "#59",
+          "name": "description",
+          "type": {
+            "kind": "text"
+          },
+          "nullable": false,
+          "optional": true,
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "string",
+                "presence": {
+                  "of": 5,
+                  "present": 3
+                },
+                "rationale": "present in 3/5 sampled documents",
+                "requirement": "optional",
+                "types": {
+                  "string": 3
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "#60",
+          "name": "categories",
+          "type": {
+            "kind": "array",
+            "item": {
+              "kind": "text"
+            }
+          },
+          "nullable": false,
+          "optional": true,
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "array": {
+                  "arrays": 5,
+                  "items": 5
+                },
+                "bson_type": "array<string>",
+                "presence": {
+                  "of": 5,
+                  "present": 5
+                },
+                "rationale": "not required by the validator; present in 5/5 sampled documents",
+                "requirement": "optional",
+                "types": {
+                  "array": 5
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "#61",
+          "name": "attrs",
+          "type": {
+            "kind": "object"
+          },
+          "nullable": false,
+          "optional": true,
+          "children": [
+            {
+              "id": "#62",
+              "name": "layout",
+              "type": {
+                "kind": "text"
+              },
+              "nullable": false,
+              "optional": true,
+              "meta": {
+                "origin": "inferred",
+                "confidence": 1.0
+              },
+              "extensions": {
+                "mongodb": {
+                  "version": 1,
+                  "data": {
+                    "bson_type": "string",
+                    "presence": {
+                      "of": 4,
+                      "present": 1
+                    },
+                    "rationale": "present in 1/4 sampled `attrs` objects",
+                    "requirement": "optional",
+                    "types": {
+                      "string": 1
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": "#63",
+              "name": "switch",
+              "type": {
+                "kind": "text"
+              },
+              "nullable": false,
+              "optional": true,
+              "meta": {
+                "origin": "inferred",
+                "confidence": 1.0
+              },
+              "extensions": {
+                "mongodb": {
+                  "version": 1,
+                  "data": {
+                    "bson_type": "string",
+                    "presence": {
+                      "of": 4,
+                      "present": 1
+                    },
+                    "rationale": "present in 1/4 sampled `attrs` objects",
+                    "requirement": "optional",
+                    "types": {
+                      "string": 1
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": "#64",
+              "name": "length_m",
+              "type": {
+                "kind": "int",
+                "bits": 32
+              },
+              "nullable": false,
+              "optional": true,
+              "meta": {
+                "origin": "inferred",
+                "confidence": 1.0
+              },
+              "extensions": {
+                "mongodb": {
+                  "version": 1,
+                  "data": {
+                    "bson_type": "int",
+                    "presence": {
+                      "of": 4,
+                      "present": 1
+                    },
+                    "rationale": "present in 1/4 sampled `attrs` objects",
+                    "requirement": "optional",
+                    "types": {
+                      "int": 1
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": "#65",
+              "name": "diagonal_in",
+              "type": {
+                "kind": "int",
+                "bits": 32
+              },
+              "nullable": false,
+              "optional": true,
+              "meta": {
+                "origin": "inferred",
+                "confidence": 1.0
+              },
+              "extensions": {
+                "mongodb": {
+                  "version": 1,
+                  "data": {
+                    "bson_type": "int",
+                    "presence": {
+                      "of": 4,
+                      "present": 1
+                    },
+                    "rationale": "present in 1/4 sampled `attrs` objects",
+                    "requirement": "optional",
+                    "types": {
+                      "int": 1
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": "#66",
+              "name": "hdr",
+              "type": {
+                "kind": "bool"
+              },
+              "nullable": false,
+              "optional": true,
+              "meta": {
+                "origin": "inferred",
+                "confidence": 1.0
+              },
+              "extensions": {
+                "mongodb": {
+                  "version": 1,
+                  "data": {
+                    "bson_type": "bool",
+                    "presence": {
+                      "of": 4,
+                      "present": 1
+                    },
+                    "rationale": "present in 1/4 sampled `attrs` objects",
+                    "requirement": "optional",
+                    "types": {
+                      "bool": 1
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": "#67",
+              "name": "fov",
+              "type": {
+                "kind": "int",
+                "bits": 32
+              },
+              "nullable": false,
+              "optional": true,
+              "meta": {
+                "origin": "inferred",
+                "confidence": 1.0
+              },
+              "extensions": {
+                "mongodb": {
+                  "version": 1,
+                  "data": {
+                    "bson_type": "int",
+                    "presence": {
+                      "of": 4,
+                      "present": 1
+                    },
+                    "rationale": "present in 1/4 sampled `attrs` objects",
+                    "requirement": "optional",
+                    "types": {
+                      "int": 1
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "object",
+                "presence": {
+                  "of": 5,
+                  "present": 4
+                },
+                "rationale": "present in 4/5 sampled documents",
+                "requirement": "optional",
+                "types": {
+                  "object": 4
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "#68",
+          "name": "dims",
+          "type": {
+            "kind": "object"
+          },
+          "nullable": false,
+          "optional": true,
+          "children": [
+            {
+              "id": "#69",
+              "name": "w",
+              "type": {
+                "kind": "int",
+                "bits": 32
+              },
+              "nullable": false,
+              "meta": {
+                "origin": "inferred",
+                "confidence": 1.0
+              },
+              "extensions": {
+                "mongodb": {
+                  "version": 1,
+                  "data": {
+                    "bson_type": "int",
+                    "presence": {
+                      "of": 1,
+                      "present": 1
+                    },
+                    "rationale": "present in 1/1 sampled `dims` objects (whole collection)",
+                    "requirement": "inferred",
+                    "types": {
+                      "int": 1
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": "#70",
+              "name": "h",
+              "type": {
+                "kind": "int",
+                "bits": 32
+              },
+              "nullable": false,
+              "meta": {
+                "origin": "inferred",
+                "confidence": 1.0
+              },
+              "extensions": {
+                "mongodb": {
+                  "version": 1,
+                  "data": {
+                    "bson_type": "int",
+                    "presence": {
+                      "of": 1,
+                      "present": 1
+                    },
+                    "rationale": "present in 1/1 sampled `dims` objects (whole collection)",
+                    "requirement": "inferred",
+                    "types": {
+                      "int": 1
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "object",
+                "presence": {
+                  "of": 5,
+                  "present": 1
+                },
+                "rationale": "present in 1/5 sampled documents",
+                "requirement": "optional",
+                "types": {
+                  "object": 1
+                }
+              }
+            }
+          }
+        }
+      ],
+      "primary_key": {
+        "id": "#71",
+        "fields": [
+          "#53"
+        ]
+      },
+      "indexes": [
+        {
+          "id": "#72",
+          "name": "name_description_text",
+          "parts": [
+            {
+              "field": "#59"
+            },
+            {
+              "field": "#57"
+            }
+          ],
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "keys": [
+                  [
+                    "description",
+                    "text"
+                  ],
+                  [
+                    "name",
+                    "text"
+                  ]
+                ],
+                "kind": "text",
+                "text": {
+                  "default_language": "english",
+                  "language_override": "language",
+                  "version": 3,
+                  "weights": {
+                    "description": 1,
+                    "name": 5
+                  }
+                },
+                "version": 2
+              }
+            }
+          }
+        },
+        {
+          "id": "#73",
+          "name": "sku_unique",
+          "unique": true,
+          "parts": [
+            {
+              "field": "#56"
+            }
+          ],
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "keys": [
+                  [
+                    "sku",
+                    1
+                  ]
+                ],
+                "kind": "standard",
+                "version": 2
+              }
+            }
+          }
+        }
+      ],
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "collection_type": "collection",
+            "sample": {
+              "mode": "first",
+              "requested": 1000,
+              "sampled": 5,
+              "whole_collection": true
+            },
+            "validation_action": "error",
+            "validation_level": "moderate",
+            "validator": {
+              "$jsonSchema": {
+                "bsonType": "object",
+                "properties": {
+                  "categories": {
+                    "bsonType": "array",
+                    "items": {
+                      "bsonType": "string"
+                    }
+                  },
+                  "name": {
+                    "bsonType": "string"
+                  },
+                  "price": {
+                    "bsonType": [
+                      "decimal",
+                      "double",
+                      "int"
+                    ]
+                  },
+                  "sku": {
+                    "bsonType": "string",
+                    "description": "stock keeping unit"
+                  }
+                },
+                "required": [
+                  "sku",
+                  "name",
+                  "price"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "#74",
+      "namespace": "#1",
+      "name": "sessions",
+      "kind": "collection",
+      "fields": [
+        {
+          "id": "#75",
+          "name": "_id",
+          "type": {
+            "kind": "native"
+          },
+          "nullable": false,
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "objectId",
+                "rationale": "every document has an _id",
+                "requirement": "primary key",
+                "types": {
+                  "objectId": 4
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "#76",
+          "name": "customer_id",
+          "type": {
+            "kind": "native"
+          },
+          "nullable": false,
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "objectId",
+                "presence": {
+                  "of": 4,
+                  "present": 4
+                },
+                "rationale": "present in 4/4 sampled documents (whole collection)",
+                "requirement": "inferred",
+                "types": {
+                  "objectId": 4
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "#77",
+          "name": "created_at",
+          "type": {
+            "kind": "timestamp",
+            "tz": true
+          },
+          "nullable": false,
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "date",
+                "presence": {
+                  "of": 4,
+                  "present": 4
+                },
+                "rationale": "present in 4/4 sampled documents (whole collection)",
+                "requirement": "inferred",
+                "types": {
+                  "date": 4
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "#78",
+          "name": "token",
+          "type": {
+            "kind": "text"
+          },
+          "nullable": false,
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "string",
+                "presence": {
+                  "of": 4,
+                  "present": 4
+                },
+                "rationale": "present in 4/4 sampled documents (whole collection)",
+                "requirement": "inferred",
+                "types": {
+                  "string": 4
+                }
+              }
+            }
+          }
+        }
+      ],
+      "primary_key": {
+        "id": "#79",
+        "fields": [
+          "#75"
+        ]
+      },
+      "foreign_keys": [
+        {
+          "id": "#80",
+          "name": "ref_sessions_customer_id",
+          "name_generated": true,
+          "fields": [
+            "#76"
+          ],
+          "target_entity": "#5",
+          "target_fields": [
+            "#6"
+          ],
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "distinct": 4,
+                "hits": 4,
+                "kind": "reference",
+                "rationale": "4 of 4 distinct ObjectId values (100.0 %) are the _id of a document in shop.customers",
+                "target": "shop.customers"
+              }
+            }
+          }
+        }
+      ],
+      "indexes": [
+        {
+          "id": "#81",
+          "name": "created_ttl",
+          "parts": [
+            {
+              "field": "#77"
+            }
+          ],
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "keys": [
+                  [
+                    "created_at",
+                    1
+                  ]
+                ],
+                "kind": "standard",
+                "ttl_seconds": 3600,
+                "version": 2
+              }
+            }
+          }
+        }
+      ],
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "collection_type": "collection",
+            "sample": {
+              "mode": "first",
+              "requested": 1000,
+              "sampled": 4,
+              "whole_collection": true
+            }
+          }
+        }
+      }
+    }
+  ]
+}

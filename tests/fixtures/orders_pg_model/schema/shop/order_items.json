@@ -1,0 +1,97 @@
+{
+  "$schema": "../../.databee/schemas/entity.schema.json",
+  "id": "01M8SX996ACBBHC1CVRY2PTKGJ",
+  "namespace": "01M8SX9969G1FBQZP3THK3XSTZ",
+  "name": "order_items",
+  "kind": "table",
+  "fields": [
+    {
+      "id": "01M8SX996F5H2M41E6GAD3Y9F5",
+      "name": "order_id",
+      "type": {
+        "kind": "int",
+        "bits": 64
+      },
+      "nullable": false
+    },
+    {
+      "id": "01M8SX996FCS4QG3DJ8NYR9GJS",
+      "name": "line_no",
+      "type": {
+        "kind": "int",
+        "bits": 32
+      },
+      "nullable": false
+    },
+    {
+      "id": "01M8SX996FGVFQKQ257VHAQN2N",
+      "name": "product_id",
+      "type": {
+        "kind": "int",
+        "bits": 64
+      },
+      "nullable": false
+    },
+    {
+      "id": "01M8SX996FW7ZJ04MTVK7GYFWV",
+      "name": "qty",
+      "type": {
+        "kind": "int",
+        "bits": 32
+      },
+      "nullable": false
+    },
+    {
+      "id": "01M8SX996F4Z7GK6AH2Y4JM91H",
+      "name": "unit_price",
+      "type": {
+        "kind": "decimal",
+        "precision": 10,
+        "scale": 2
+      },
+      "nullable": false
+    }
+  ],
+  "primary_key": {
+    "id": "01M8SX996GTBNZCJEQHNKHF8D9",
+    "name": "order_items_pkey",
+    "fields": [
+      "01M8SX996F5H2M41E6GAD3Y9F5",
+      "01M8SX996FCS4QG3DJ8NYR9GJS"
+    ]
+  },
+  "foreign_keys": [
+    {
+      "id": "01M8SX996GWQ2B15734VMVYQHW",
+      "name": "order_items_order_id_fkey",
+      "fields": [
+        "01M8SX996F5H2M41E6GAD3Y9F5"
+      ],
+      "target_entity": "01M8SX996AGD7P1HJFPSRRFPGT",
+      "target_fields": [
+        "01M8SX996FWQP229FRAD152RYR"
+      ]
+    },
+    {
+      "id": "01M8SX996G039TNZTM2F603Y90",
+      "name": "order_items_product_id_fkey",
+      "fields": [
+        "01M8SX996FGVFQKQ257VHAQN2N"
+      ],
+      "target_entity": "01M8SX996AA0HSF3H9MZCA2K47",
+      "target_fields": [
+        "01M8SX996FGEBAD593179QZKFG"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "01M8SX996GCDFTA0G67GJAEFAD",
+      "name": "order_items_qty_check",
+      "expr": {
+        "source": "(qty > 0)",
+        "canonical": "(qty > 0)"
+      }
+    }
+  ]
+}

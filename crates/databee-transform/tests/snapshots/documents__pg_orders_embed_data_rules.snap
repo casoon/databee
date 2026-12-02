@@ -1,0 +1,183 @@
+---
+source: crates/databee-transform/tests/documents.rs
+expression: "serde_json::to_string_pretty(&t.data.documents).unwrap()"
+---
+{
+  "to_documents": [
+    {
+      "collection": "shop.customers",
+      "table": "shop.customers",
+      "fields": [
+        {
+          "field": "_id",
+          "column": "id",
+          "wrap": "long"
+        },
+        {
+          "field": "name",
+          "column": "name"
+        },
+        {
+          "field": "email",
+          "column": "email"
+        },
+        {
+          "field": "created_at",
+          "column": "created_at",
+          "wrap": "date"
+        }
+      ],
+      "embeds": [
+        {
+          "table": "shop.customer_profiles",
+          "field": "customer_profiles",
+          "shape": "object",
+          "group_by": [
+            {
+              "column": "customer_id",
+              "parent_column": "id"
+            }
+          ],
+          "fields": [
+            {
+              "field": "bio",
+              "column": "bio"
+            },
+            {
+              "field": "website",
+              "column": "website"
+            }
+          ]
+        },
+        {
+          "table": "shop.orders",
+          "field": "orders",
+          "shape": "array",
+          "group_by": [
+            {
+              "column": "customer_id",
+              "parent_column": "id"
+            }
+          ],
+          "order_by": [
+            "id"
+          ],
+          "fields": [
+            {
+              "field": "id",
+              "column": "id",
+              "wrap": "long"
+            },
+            {
+              "field": "placed_at",
+              "column": "placed_at",
+              "wrap": "date"
+            },
+            {
+              "field": "status",
+              "column": "status"
+            },
+            {
+              "field": "total",
+              "column": "total",
+              "wrap": "decimal"
+            }
+          ],
+          "embeds": [
+            {
+              "table": "shop.order_items",
+              "field": "order_items",
+              "shape": "array",
+              "group_by": [
+                {
+                  "column": "order_id",
+                  "parent_column": "id"
+                }
+              ],
+              "order_by": [
+                "line_no"
+              ],
+              "fields": [
+                {
+                  "field": "line_no",
+                  "column": "line_no"
+                },
+                {
+                  "field": "product_id",
+                  "column": "product_id",
+                  "wrap": "long"
+                },
+                {
+                  "field": "qty",
+                  "column": "qty"
+                },
+                {
+                  "field": "unit_price",
+                  "column": "unit_price",
+                  "wrap": "decimal"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "collection": "shop.products",
+      "table": "shop.products",
+      "fields": [
+        {
+          "field": "_id",
+          "column": "id",
+          "wrap": "long"
+        },
+        {
+          "field": "sku",
+          "column": "sku"
+        },
+        {
+          "field": "name",
+          "column": "name"
+        },
+        {
+          "field": "price",
+          "column": "price",
+          "wrap": "decimal"
+        }
+      ],
+      "embeds": [
+        {
+          "table": "shop.product_tags",
+          "field": "tags_ids",
+          "shape": "array",
+          "group_by": [
+            {
+              "column": "product_id",
+              "parent_column": "id"
+            }
+          ],
+          "order_by": [
+            "tag_id"
+          ],
+          "values_of": "tag_id",
+          "values_wrap": "long"
+        }
+      ]
+    },
+    {
+      "collection": "shop.tags",
+      "table": "shop.tags",
+      "fields": [
+        {
+          "field": "_id",
+          "column": "id",
+          "wrap": "long"
+        },
+        {
+          "field": "label",
+          "column": "label"
+        }
+      ]
+    }
+  ]
+}

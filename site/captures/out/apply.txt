@@ -1,0 +1,3 @@
+Applied 3 operations: 9 files changed, revision 401eddc8a15180b0bac73d961f5f9a1ea9d63a6bf8f4439ed025e5573154f011
+warning PG002: Foreign key `order_items_product_id_fkey` on `order_items` has no index starting with (product_id) (schema/shop/order_items.json $.foreign_keys[1])
+warning PG002: Foreign key `product_tags_tag_id_fkey` on `product_tags` has no index starting with (tag_id) (schema/shop/product_tags.json $.foreign_keys[1])

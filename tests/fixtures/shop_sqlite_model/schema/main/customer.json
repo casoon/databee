@@ -1,0 +1,274 @@
+{
+  "$schema": "../../.databee/schemas/entity.schema.json",
+  "id": "01M8SN6W82YC7X95H6F53KYHK7",
+  "namespace": "01M8SN6W7ZX2T5A32ZP1XQFEQB",
+  "name": "customer",
+  "kind": "table",
+  "fields": [
+    {
+      "id": "01M8SN6W83AFVBWZ97MQK5W0MS",
+      "name": "id",
+      "type": {
+        "kind": "int",
+        "bits": 64
+      },
+      "nullable": false,
+      "extensions": {
+        "sqlite": {
+          "version": 1,
+          "data": {
+            "affinity": "integer",
+            "autoincrement": true
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN6W841QA1M7CCDRXKQ6XY",
+      "name": "email",
+      "type": {
+        "kind": "text"
+      },
+      "nullable": false,
+      "extensions": {
+        "sqlite": {
+          "version": 1,
+          "data": {
+            "affinity": "text",
+            "collation": "NOCASE"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN6W848Z42C9NFNNQAMXYC",
+      "name": "name",
+      "type": {
+        "kind": "text",
+        "max_len": 100
+      },
+      "nullable": false,
+      "extensions": {
+        "sqlite": {
+          "version": 1,
+          "data": {
+            "affinity": "text"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN6W84GSW5WGTKJAHHWYQE",
+      "name": "is_active",
+      "type": {
+        "kind": "bool"
+      },
+      "nullable": false,
+      "default": {
+        "source": "1",
+        "canonical": "1"
+      },
+      "extensions": {
+        "sqlite": {
+          "version": 1,
+          "data": {
+            "affinity": "numeric"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN6W847Y80K832XKP23JMX",
+      "name": "balance",
+      "type": {
+        "kind": "decimal",
+        "precision": 12,
+        "scale": 2
+      },
+      "nullable": false,
+      "default": {
+        "source": "0",
+        "canonical": "0"
+      },
+      "extensions": {
+        "sqlite": {
+          "version": 1,
+          "data": {
+            "affinity": "numeric"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN6W844TQWGF2Y9TNQWFC2",
+      "name": "rating",
+      "type": {
+        "kind": "float",
+        "bits": 64
+      },
+      "nullable": true,
+      "extensions": {
+        "sqlite": {
+          "version": 1,
+          "data": {
+            "affinity": "real"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN6W8493XPXAQKG6XVR851",
+      "name": "bio",
+      "type": {
+        "kind": "text"
+      },
+      "nullable": true,
+      "extensions": {
+        "sqlite": {
+          "version": 1,
+          "data": {
+            "affinity": "text"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN6W84A7D30M9C63K6SNH7",
+      "name": "avatar",
+      "type": {
+        "kind": "bytes"
+      },
+      "nullable": true,
+      "extensions": {
+        "sqlite": {
+          "version": 1,
+          "data": {
+            "affinity": "blob"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN6W8402VDKWGES7HADXYW",
+      "name": "born",
+      "type": {
+        "kind": "date"
+      },
+      "nullable": true,
+      "extensions": {
+        "sqlite": {
+          "version": 1,
+          "data": {
+            "affinity": "numeric"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN6W8428WVV0P5QNA7DQ8N",
+      "name": "last_login",
+      "type": {
+        "kind": "timestamp",
+        "tz": false
+      },
+      "nullable": true,
+      "extensions": {
+        "sqlite": {
+          "version": 1,
+          "data": {
+            "affinity": "numeric"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN6W848ERHJ0QQJ5SS7GSQ",
+      "name": "created_at",
+      "type": {
+        "kind": "timestamp",
+        "tz": true
+      },
+      "nullable": false,
+      "default": {
+        "source": "CURRENT_TIMESTAMP",
+        "canonical": "CURRENT_TIMESTAMP"
+      },
+      "extensions": {
+        "sqlite": {
+          "version": 1,
+          "data": {
+            "affinity": "numeric"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN6W84DMGYG9J5NXXEY9K9",
+      "name": "prefs",
+      "type": {
+        "kind": "json"
+      },
+      "nullable": true,
+      "extensions": {
+        "sqlite": {
+          "version": 1,
+          "data": {
+            "affinity": "numeric"
+          }
+        }
+      }
+    }
+  ],
+  "primary_key": {
+    "id": "01M8SN6W8491B36CGY3S5ZDQTJ",
+    "fields": [
+      "01M8SN6W83AFVBWZ97MQK5W0MS"
+    ]
+  },
+  "unique_keys": [
+    {
+      "id": "01M8SN6W86YB3VRFB3H1X9C86V",
+      "name": "sqlite_autoindex_customer_1",
+      "name_generated": true,
+      "fields": [
+        "01M8SN6W841QA1M7CCDRXKQ6XY"
+      ]
+    }
+  ],
+  "indexes": [
+    {
+      "id": "01M8SN6W859MZCR215PW9A7D8T",
+      "name": "idx_customer_lower",
+      "parts": [
+        {
+          "expr": {
+            "source": "lower(email)",
+            "canonical": "lower(email)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "01M8SN6W8515FEDMF989N96EVP",
+      "name": "idx_customer_name",
+      "parts": [
+        {
+          "field": "01M8SN6W848Z42C9NFNNQAMXYC"
+        }
+      ],
+      "extensions": {
+        "sqlite": {
+          "version": 1,
+          "data": {
+            "parts": [
+              {
+                "collation": "NOCASE",
+                "desc": true
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

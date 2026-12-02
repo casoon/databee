@@ -1,0 +1,133 @@
+{
+  "$schema": "../../.databee/schemas/entity.schema.json",
+  "id": "01M8SN6W83H8WCDQRXTD9F6075",
+  "namespace": "01M8SN6W7ZX2T5A32ZP1XQFEQB",
+  "name": "order_item",
+  "kind": "table",
+  "fields": [
+    {
+      "id": "01M8SN6W846AFYS910YAJ6K58N",
+      "name": "order_id",
+      "type": {
+        "kind": "int",
+        "bits": 64
+      },
+      "nullable": false,
+      "extensions": {
+        "sqlite": {
+          "version": 1,
+          "data": {
+            "affinity": "integer"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN6W849PYEP7534MXQ8E5A",
+      "name": "line_no",
+      "type": {
+        "kind": "int",
+        "bits": 64
+      },
+      "nullable": false,
+      "extensions": {
+        "sqlite": {
+          "version": 1,
+          "data": {
+            "affinity": "integer"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN6W84Q06BZFSEZRFJNNQM",
+      "name": "product_id",
+      "type": {
+        "kind": "int",
+        "bits": 64
+      },
+      "nullable": false,
+      "extensions": {
+        "sqlite": {
+          "version": 1,
+          "data": {
+            "affinity": "integer"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SN6W84KJJ7Q7WMV2FDTR3V",
+      "name": "qty",
+      "type": {
+        "kind": "int",
+        "bits": 32
+      },
+      "nullable": false,
+      "default": {
+        "source": "1",
+        "canonical": "1"
+      },
+      "extensions": {
+        "sqlite": {
+          "version": 1,
+          "data": {
+            "affinity": "integer"
+          }
+        }
+      }
+    }
+  ],
+  "primary_key": {
+    "id": "01M8SN6W84XWVFY9VYFC9PKNPK",
+    "fields": [
+      "01M8SN6W846AFYS910YAJ6K58N",
+      "01M8SN6W849PYEP7534MXQ8E5A"
+    ]
+  },
+  "unique_keys": [
+    {
+      "id": "01M8SN6W8770XVJG9RM9X6Q4MW",
+      "name": "sqlite_autoindex_order_item_2",
+      "name_generated": true,
+      "fields": [
+        "01M8SN6W846AFYS910YAJ6K58N",
+        "01M8SN6W84Q06BZFSEZRFJNNQM"
+      ]
+    }
+  ],
+  "foreign_keys": [
+    {
+      "id": "01M8SN6W87S0R1NBP8B2B8DKDD",
+      "name": "fk_item_order",
+      "fields": [
+        "01M8SN6W846AFYS910YAJ6K58N"
+      ],
+      "target_entity": "01M8SN6W83J7MN6YSQAN25DPVN",
+      "target_fields": [
+        "01M8SN6W84RHZND7ZXBHH63V2A"
+      ],
+      "on_delete": "cascade"
+    },
+    {
+      "id": "01M8SN6W87VD5MSWXSN39E9M73",
+      "name": "fk_order_item_product_id",
+      "name_generated": true,
+      "fields": [
+        "01M8SN6W84Q06BZFSEZRFJNNQM"
+      ],
+      "target_entity": "01M8SN6W830AD8Z5DDDB1EJ3HK",
+      "target_fields": [
+        "01M8SN6W84FEE7MRSHB8MGPNKE"
+      ]
+    }
+  ],
+  "extensions": {
+    "sqlite": {
+      "version": 1,
+      "data": {
+        "without_rowid": true
+      }
+    }
+  }
+}

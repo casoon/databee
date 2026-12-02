@@ -1,0 +1,52 @@
+[package]
+name = "databee-postgres"
+description = "PostgreSQL adapter"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+
+[features]
+live = ["dep:sqlx", "dep:futures-util", "databee-model/std-idgen"]
+
+[dependencies]
+databee-adapter.workspace = true
+databee-diff.workspace = true
+databee-model.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+sqlx = { workspace = true, optional = true }
+futures-util = { version = "0.3", optional = true, default-features = false }
+
+[dev-dependencies]
+sqlx.workspace = true
+tokio.workspace = true
+futures-util = "0.3"
+insta.workspace = true
+
+[[test]]
+name = "prototype"
+required-features = ["live"]
+
+[[test]]
+name = "introspect"
+required-features = ["live"]
+
+[[test]]
+name = "read"
+required-features = ["live"]
+
+[[test]]
+name = "roundtrip"
+required-features = ["live"]
+
+[[test]]
+name = "write"
+required-features = ["live"]
+
+[[test]]
+name = "implicit_names"
+required-features = ["live"]

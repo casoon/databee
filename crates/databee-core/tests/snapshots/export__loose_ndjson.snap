@@ -1,0 +1,11 @@
+---
+source: crates/databee-core/tests/export.rs
+expression: "String::from_utf8(files[\"data/public.c_loose.ndjson\"].clone()).unwrap()"
+---
+{"x":1,"y":"a"}
+{"x":1,"y":"a"}
+{"x":1,"y":"z"}
+{"x":10,"y":null}
+{"x":2,"y":"b"}
+{"x":null,"y":"n"}
+{"x":null,"y":null}

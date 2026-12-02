@@ -1,0 +1,5 @@
+mysql: 95 (excellent)
+postgres: 83 (good)
+mssql: 73 (workable)
+sqlite: 67 (workable)
+mongodb: 39 (poor)

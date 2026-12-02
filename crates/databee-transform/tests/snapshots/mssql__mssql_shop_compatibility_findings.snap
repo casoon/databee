@@ -1,0 +1,31 @@
+---
+source: crates/databee-transform/tests/mssql.rs
+expression: "t.report.conversions.iter().filter(|c|\nmatches!(c.class, Class::Manual |\nClass::Unsupported)).map(|c|\nformat!(\"{} {} {}: {}\", c.code, c.class.as_str(), c.object,\nc.message)).collect::<Vec<_>>().join(\"\\n\")"
+---
+DB-TRF-021 unsupported shop.fact.ncci_fact: columnstore index shop.fact.ncci_fact is not transferable: PostgreSQL has no columnstore index; the table is transferred without it
+DB-TRF-021 unsupported shop_reader: database role shop_reader is not transferable: roles, users and grants are not part of the model; create roles and GRANT statements in PostgreSQL by hand
+DB-TRF-021 unsupported shop_app: database user shop_app is not transferable: roles, users and grants are not part of the model; create roles and GRANT statements in PostgreSQL by hand
+DB-TRF-021 unsupported shop.fn_line_total: function shop.fn_line_total is not transferable: a function is T-SQL code; rewrite it as a PostgreSQL function (SQL or PL/pgSQL) by hand
+DB-TRF-021 unsupported shop_app: grants of principal shop_app is not transferable: roles, users and grants are not part of the model; create roles and GRANT statements in PostgreSQL by hand
+DB-TRF-021 unsupported shop_reader: grants of principal shop_reader is not transferable: roles, users and grants are not part of the model; create roles and GRANT statements in PostgreSQL by hand
+DB-TRF-021 unsupported shop.price_history: history table shop.price_history is not transferable: temporal tables are not part of the model and are not transferred; PostgreSQL needs an extension or triggers for history
+DB-TRF-021 unsupported ps_year: partition scheme ps_year is not transferable: partition functions and schemes have no counterpart; PostgreSQL partitions tables declaratively
+DB-TRF-021 unsupported shop.event_log: partitioned table shop.event_log is not transferable: a partitioned table is not part of the model and is not transferred; declare it with PostgreSQL partitioning by hand
+DB-TRF-021 unsupported shop.usp_recent_orders: procedure shop.usp_recent_orders is not transferable: a stored procedure is T-SQL code; rewrite it as a PostgreSQL function or procedure (PL/pgSQL) by hand
+DB-TRF-021 unsupported shop.seq_invoice: sequence shop.seq_invoice is not transferable: sequences are not part of the model; create an equivalent with CREATE SEQUENCE (start, increment, cycle) by hand
+DB-TRF-021 unsupported shop.syn_customer: synonym shop.syn_customer is not transferable: PostgreSQL has no synonyms; use a view or the search_path
+DB-TRF-021 unsupported shop.price: system-versioned table shop.price is not transferable: temporal tables are not part of the model and are not transferred; PostgreSQL needs an extension or triggers for history
+DB-TRF-021 unsupported shop.order.tr_order_touch: trigger shop.order.tr_order_touch is not transferable: a trigger body is T-SQL code; rewrite it as a PostgreSQL trigger function by hand
+DB-TRF-021 unsupported shop.email_address: user-defined type shop.email_address is not transferable: an alias type is not part of the model; its columns use the base type, CREATE DOMAIN restores the name
+DB-TRF-021 unsupported shop.v_open_orders: view shop.v_open_orders is not transferable: views are not part of the model; the SELECT must be translated and created in PostgreSQL by hand
+DB-TRF-039 manual shop.all_types.c_variant: sql_variant holds values of different base types in one column; a PostgreSQL column has one type; text is the placeholder
+DB-TRF-039 manual shop.all_types.c_hierarchyid: hierarchyid is a tree path (such as /1/2/) with its own functions; PostgreSQL has no counterpart in the core (ltree is an extension with another notation); text is the placeholder
+DB-TRF-015 manual shop.all_types.c_geometry: geometry needs the PostGIS extension in the target (not assumed); text (WKT) is the placeholder
+DB-TRF-015 manual shop.all_types.c_geography: geography needs the PostGIS extension in the target (not assumed); text (WKT) is the placeholder
+DB-TRF-039 manual shop.category.node: hierarchyid is a tree path (such as /1/2/) with its own functions; PostgreSQL has no counterpart in the core (ltree is an extension with another notation); text is the placeholder
+DB-TRF-012 manual shop.customer.ux_customer_display: unique index ux_customer_display is unique over the case-insensitive collation SQL_Latin1_General_CP1_CI_AS: values that differ only in case are duplicates in the source and distinct in PostgreSQL (conflict); the key is kept case-sensitive until the mapping decides
+DB-TRF-005 manual shop.product.price_cents#generated: computed column is not PERSISTED: SQL Server computes it on read, PostgreSQL has stored generated columns only; the column is an ordinary column until the mapping decides
+DB-TRF-012 manual shop.product.uq_product_sku: unique key uq_product_sku is unique over the case-insensitive collation SQL_Latin1_General_CP1_CI_AS: values that differ only in case are duplicates in the source and distinct in PostgreSQL (conflict); the key is kept case-sensitive until the mapping decides
+DB-TRF-039 manual shop.setting.value: sql_variant holds values of different base types in one column; a PostgreSQL column has one type; text is the placeholder
+DB-TRF-012 manual shop.setting#primary_key: primary key pk_setting is unique over the case-insensitive collation SQL_Latin1_General_CP1_CI_AS: values that differ only in case are duplicates in the source and distinct in PostgreSQL (conflict); the key is kept case-sensitive until the mapping decides
+DB-TRF-036 manual shop.sync_state.token: rowversion is a counter that SQL Server changes on every write; PostgreSQL does not maintain one; bytea is the placeholder

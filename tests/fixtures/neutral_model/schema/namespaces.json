@@ -1,0 +1,9 @@
+{
+  "$schema": "../.databee/schemas/namespaces.schema.json",
+  "namespaces": [
+    {
+      "id": "00000000000000000000000001",
+      "name": "app"
+    }
+  ]
+}

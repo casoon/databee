@@ -1,0 +1,9 @@
+connection = "shop"
+
+[[data]]
+entities = ["shop.customers"]
+format = "ndjson"
+
+[data.mask]
+email = { fake = "email" }
+name = { fake = "name" }

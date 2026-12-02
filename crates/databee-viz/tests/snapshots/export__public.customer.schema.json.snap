@@ -1,0 +1,36 @@
+---
+source: crates/databee-viz/tests/export.rs
+expression: f.content
+---
+{
+  "$id": "public.customer.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "created_at": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "email": {
+      "type": "string"
+    },
+    "id": {
+      "description": "Surrogate key",
+      "maximum": 9223372036854775807,
+      "minimum": -9223372036854775808,
+      "type": "integer"
+    },
+    "name": {
+      "maxLength": 200,
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "email",
+    "name",
+    "created_at"
+  ],
+  "title": "public.customer",
+  "type": "object"
+}

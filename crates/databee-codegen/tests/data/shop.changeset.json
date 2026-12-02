@@ -1,0 +1,423 @@
+{
+ "base_revision": "-",
+ "ops": [
+  {
+   "op": "add_namespace",
+   "name": "public",
+   "ref": "ns"
+  },
+  {
+   "op": "add_namespace",
+   "name": "billing",
+   "ref": "billing"
+  },
+  {
+   "op": "add_enum",
+   "namespace": "@ns",
+   "name": "order_status",
+   "ref": "status",
+   "values": [
+    "pending",
+    "paid",
+    "shipped",
+    "cancelled"
+   ]
+  },
+  {
+   "op": "add_enum",
+   "namespace": "@billing",
+   "name": "invoice_state",
+   "ref": "invoice_state",
+   "values": [
+    "open",
+    "settled",
+    "void"
+   ]
+  },
+  {
+   "op": "add_entity",
+   "namespace": "@ns",
+   "name": "customer",
+   "ref": "customer",
+   "primary_key": [
+    "id"
+   ],
+   "comment": "People who order",
+   "fields": [
+    {
+     "name": "id",
+     "type": {
+      "kind": "int",
+      "bits": 64
+     }
+    },
+    {
+     "name": "email",
+     "type": {
+      "kind": "text"
+     }
+    },
+    {
+     "name": "name",
+     "type": {
+      "kind": "text"
+     }
+    },
+    {
+     "name": "created_at",
+     "type": {
+      "kind": "timestamp",
+      "tz": true
+     },
+     "default": "now()"
+    }
+   ]
+  },
+  {
+   "op": "add_unique",
+   "entity": "@customer",
+   "fields": [
+    "email"
+   ]
+  },
+  {
+   "op": "add_entity",
+   "namespace": "@ns",
+   "name": "product",
+   "ref": "product",
+   "primary_key": [
+    "id"
+   ],
+   "fields": [
+    {
+     "name": "id",
+     "type": {
+      "kind": "int",
+      "bits": 64
+     }
+    },
+    {
+     "name": "sku",
+     "type": {
+      "kind": "text"
+     }
+    },
+    {
+     "name": "name",
+     "type": {
+      "kind": "text"
+     }
+    },
+    {
+     "name": "price",
+     "type": {
+      "kind": "decimal",
+      "precision": 12,
+      "scale": 2
+     }
+    }
+   ]
+  },
+  {
+   "op": "add_unique",
+   "entity": "@product",
+   "fields": [
+    "sku"
+   ]
+  },
+  {
+   "op": "add_check",
+   "entity": "@product",
+   "name": "product_price_check",
+   "expr": "price >= 0"
+  },
+  {
+   "op": "add_entity",
+   "namespace": "public",
+   "name": "address",
+   "ref": "address",
+   "primary_key": [
+    "id"
+   ],
+   "fields": [
+    {
+     "name": "id",
+     "type": {
+      "kind": "int",
+      "bits": 64
+     }
+    },
+    {
+     "name": "customer_id",
+     "type": {
+      "kind": "int",
+      "bits": 64
+     }
+    },
+    {
+     "name": "street",
+     "type": {
+      "kind": "text"
+     }
+    },
+    {
+     "name": "city",
+     "type": {
+      "kind": "text"
+     }
+    },
+    {
+     "name": "postal_code",
+     "type": {
+      "kind": "text",
+      "max_len": 16
+     }
+    },
+    {
+     "name": "country",
+     "type": {
+      "kind": "text",
+      "max_len": 2
+     }
+    }
+   ]
+  },
+  {
+   "op": "add_foreign_key",
+   "entity": "@address",
+   "fields": [
+    "customer_id"
+   ],
+   "target_entity": "public.customer",
+   "on_delete": "cascade"
+  },
+  {
+   "op": "add_index",
+   "entity": "@address",
+   "parts": [
+    "customer_id"
+   ]
+  },
+  {
+   "op": "add_entity",
+   "namespace": "public",
+   "name": "order",
+   "ref": "order",
+   "primary_key": [
+    "id"
+   ],
+   "fields": [
+    {
+     "name": "id",
+     "type": {
+      "kind": "int",
+      "bits": 64
+     }
+    },
+    {
+     "name": "customer_id",
+     "type": {
+      "kind": "int",
+      "bits": 64
+     }
+    },
+    {
+     "name": "shipping_address_id",
+     "type": {
+      "kind": "int",
+      "bits": 64
+     }
+    },
+    {
+     "name": "status",
+     "type": {
+      "kind": "enum",
+      "type_id": "public.order_status"
+     },
+     "default": "'pending'"
+    },
+    {
+     "name": "placed_at",
+     "type": {
+      "kind": "timestamp",
+      "tz": true
+     },
+     "default": "now()"
+    }
+   ]
+  },
+  {
+   "op": "add_foreign_key",
+   "entity": "@order",
+   "fields": [
+    "customer_id"
+   ],
+   "target_entity": "public.customer"
+  },
+  {
+   "op": "add_foreign_key",
+   "entity": "@order",
+   "fields": [
+    "shipping_address_id"
+   ],
+   "target_entity": "@address"
+  },
+  {
+   "op": "add_index",
+   "entity": "@order",
+   "parts": [
+    "customer_id"
+   ]
+  },
+  {
+   "op": "add_index",
+   "entity": "@order",
+   "parts": [
+    "shipping_address_id"
+   ]
+  },
+  {
+   "op": "add_entity",
+   "namespace": "public",
+   "name": "order_item",
+   "ref": "item",
+   "primary_key": [
+    "order_id",
+    "line_no"
+   ],
+   "fields": [
+    {
+     "name": "order_id",
+     "type": {
+      "kind": "int",
+      "bits": 64
+     }
+    },
+    {
+     "name": "line_no",
+     "type": {
+      "kind": "int",
+      "bits": 32
+     }
+    },
+    {
+     "name": "product_id",
+     "type": {
+      "kind": "int",
+      "bits": 64
+     }
+    },
+    {
+     "name": "quantity",
+     "type": {
+      "kind": "int",
+      "bits": 32
+     }
+    },
+    {
+     "name": "unit_price",
+     "type": {
+      "kind": "decimal",
+      "precision": 12,
+      "scale": 2
+     }
+    }
+   ]
+  },
+  {
+   "op": "add_foreign_key",
+   "entity": "@item",
+   "fields": [
+    "order_id"
+   ],
+   "target_entity": "public.order",
+   "on_delete": "cascade"
+  },
+  {
+   "op": "add_foreign_key",
+   "entity": "@item",
+   "fields": [
+    "product_id"
+   ],
+   "target_entity": "public.product"
+  },
+  {
+   "op": "add_index",
+   "entity": "@item",
+   "parts": [
+    "product_id"
+   ]
+  },
+  {
+   "op": "add_check",
+   "entity": "@item",
+   "name": "order_item_quantity_check",
+   "expr": "quantity > 0"
+  },
+  {
+   "op": "add_entity",
+   "namespace": "@billing",
+   "name": "invoice",
+   "ref": "invoice",
+   "primary_key": [
+    "id"
+   ],
+   "comment": "Invoice of an order.",
+   "fields": [
+    {
+     "name": "id",
+     "type": {
+      "kind": "uuid"
+     }
+    },
+    {
+     "name": "order_id",
+     "type": {
+      "kind": "int",
+      "bits": 64
+     }
+    },
+    {
+     "name": "state",
+     "type": {
+      "kind": "enum",
+      "type_id": "@invoice_state"
+     },
+     "default": "'open'"
+    },
+    {
+     "name": "issued_on",
+     "type": {
+      "kind": "date"
+     }
+    },
+    {
+     "name": "notes",
+     "type": {
+      "kind": "text"
+     },
+     "nullable": true
+    },
+    {
+     "name": "tags",
+     "type": {
+      "kind": "array",
+      "item": {
+       "kind": "text"
+      }
+     },
+     "nullable": true
+    }
+   ]
+  },
+  {
+   "op": "add_foreign_key",
+   "entity": "@invoice",
+   "fields": [
+    "order_id"
+   ],
+   "target_entity": "public.order",
+   "on_delete": "restrict"
+  }
+ ]
+}

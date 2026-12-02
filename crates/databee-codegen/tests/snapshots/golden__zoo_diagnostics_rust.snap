@@ -1,0 +1,19 @@
+---
+source: crates/databee-codegen/tests/golden.rs
+expression: diagnostics(& g)
+---
+Warning DB-GEN-005: enum empty_kind has no values and is not generated; its columns are generated as text (schema/types.json $.types[0])
+Warning DB-GEN-005: domain positive_int is not generated (schema/types.json $.types[1])
+Warning DB-GEN-005: collection events is not generated (only tables are) (schema/public/events.json $)
+Warning DB-GEN-007: column type_zoo.nested: nested fields are not generated (schema/public/type_zoo.json $.fields[25])
+Info DB-GEN-006: enum value `Active` of status is generated as `Active2` (the name is already taken) (schema/types.json $.types[2])
+Warning DB-GEN-001: column type_zoo.huge: precision above 28 digits does not fit rust_decimal::Decimal (schema/public/type_zoo.json $.fields[6])
+Warning DB-GEN-001: column type_zoo.at_time_tz: `sqlx::postgres::types::PgTimeTz` has no serde support, so TypeZoo is generated without Serialize and Deserialize (schema/public/type_zoo.json $.fields[18])
+Warning DB-GEN-001: column type_zoo.span: `sqlx::postgres::types::PgInterval` has no serde support, so TypeZoo is generated without Serialize and Deserialize (schema/public/type_zoo.json $.fields[22])
+Warning DB-GEN-001: column type_zoo.matrix: type `multi-dimensional array` has no Rust mapping; generated as `String`, which sqlx cannot decode for this type (cast to text in queries) (schema/public/type_zoo.json $.fields[29])
+Warning DB-GEN-001: column type_zoo.kind: type `empty_kind` has no Rust mapping; generated as `String`, which sqlx cannot decode for this type (cast to text in queries) (schema/public/type_zoo.json $.fields[32])
+Warning DB-GEN-001: column type_zoo.addr: type `inet` has no Rust mapping; generated as `String`, which sqlx cannot decode for this type (cast to text in queries) (schema/public/type_zoo.json $.fields[33])
+Warning DB-GEN-001: column type_zoo.either: type `union` has no Rust mapping; generated as `String`, which sqlx cannot decode for this type (cast to text in queries) (schema/public/type_zoo.json $.fields[34])
+Info DB-GEN-006: `type` is generated as `type_` (the name is reserved) (schema/public/type_zoo.json $.fields[36])
+Info DB-GEN-006: `Type` is generated as `type_2` (the name is already taken) (schema/public/type_zoo.json $.fields[37])
+Warning DB-GEN-001: column type_zoo.span_ym: type `interval year to month` has no Rust mapping; generated as `String`, which sqlx cannot decode for this type (cast to text in queries) (schema/public/type_zoo.json $.fields[41])

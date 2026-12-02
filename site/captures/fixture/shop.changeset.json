@@ -1,0 +1,20 @@
+{
+  "base_revision": "REVISION",
+  "ops": [
+    { "op": "add_namespace", "name": "app" },
+    {
+      "op": "add_entity", "ref": "user", "namespace": "app", "name": "user",
+      "fields": [{ "name": "id", "type": { "kind": "int", "bits": 64 } }],
+      "primary_key": ["id"]
+    },
+    {
+      "op": "add_entity", "ref": "order", "namespace": "app", "name": "order",
+      "fields": [
+        { "name": "id", "type": { "kind": "int", "bits": 64 } },
+        { "name": "user_id", "type": { "kind": "int", "bits": 64 } }
+      ],
+      "primary_key": ["id"]
+    },
+    { "op": "add_foreign_key", "entity": "@order", "name": "order_user_fk", "fields": ["user_id"], "target_entity": "@user" }
+  ]
+}

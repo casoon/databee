@@ -1,0 +1,71 @@
+---
+source: crates/databee-viz/tests/export.rs
+expression: d.markdown
+---
+# Data dictionary: orders
+
+## Namespace public
+
+Default namespace
+
+### public.customer
+
+**Columns**
+
+| Column | Type | Null | Default | Keys | Comment |
+| --- | --- | --- | --- | --- | --- |
+| id | bigint | no |  | PK | Surrogate key |
+| email | citext | no |  | UK |  |
+| name | character varying(200) | no |  |  |  |
+| created_at | timestamp with time zone | no | now() |  |  |
+
+**Keys**
+
+| Kind | Name | Columns |
+| --- | --- | --- |
+| primary key | customer_pkey | id |
+| unique | customer_email_key | email |
+
+### public.order
+
+**Columns**
+
+| Column | Type | Null | Default | Keys | Comment |
+| --- | --- | --- | --- | --- | --- |
+| id | bigint | no |  | PK |  |
+| customer_id | bigint | no |  | FK |  |
+| status | order_status | no |  |  |  |
+| total | numeric(12,2) | no |  |  |  |
+| created_at | timestamp with time zone | no | now() |  |  |
+
+**Keys**
+
+| Kind | Name | Columns |
+| --- | --- | --- |
+| primary key | order_pkey | id |
+
+**Relationships**
+
+| Name | Columns | References | On delete | On update |
+| --- | --- | --- | --- | --- |
+| order_customer_id_fkey | customer_id | public.customer (id) | restrict | no action |
+
+**Indexes**
+
+| Name | Unique | Method | Parts | Condition |
+| --- | --- | --- | --- | --- |
+| order_customer_id_idx | no |  | customer_id |  |
+
+**Checks**
+
+| Name | Expression |
+| --- | --- |
+| order_total_check | total >= 0 |
+
+## Types
+
+**Enum and domain types**
+
+| Type | Kind | Values |
+| --- | --- | --- |
+| public.order_status | enum | pending, paid, shipped, cancelled |

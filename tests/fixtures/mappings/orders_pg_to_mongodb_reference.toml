@@ -1,0 +1,6 @@
+# Every table stays a collection; relationships are references.
+[defaults]
+relationship = "reference"
+
+[expressions."shop.orders.orders_paid_idx#predicate"]
+translate = '{"status": "paid"}'

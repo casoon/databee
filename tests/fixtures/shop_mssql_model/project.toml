@@ -1,0 +1,75 @@
+format_version = 1
+name = "shop"
+dialect = "mssql"
+
+[extensions.mssql]
+version = 1
+
+[extensions.mssql.data]
+collation = "SQL_Latin1_General_CP1_CI_AS"
+compatibility_level = 160
+version = "16.0.4325.4"
+
+[[extensions.mssql.data.gaps]]
+kind = "columnstore index"
+name = "shop.fact.ncci_fact"
+
+[[extensions.mssql.data.gaps]]
+kind = "database role"
+name = "shop_reader"
+
+[[extensions.mssql.data.gaps]]
+kind = "database user"
+name = "shop_app"
+
+[[extensions.mssql.data.gaps]]
+kind = "function"
+name = "shop.fn_line_total"
+
+[[extensions.mssql.data.gaps]]
+kind = "grants of principal"
+name = "shop_app"
+
+[[extensions.mssql.data.gaps]]
+kind = "grants of principal"
+name = "shop_reader"
+
+[[extensions.mssql.data.gaps]]
+kind = "history table"
+name = "shop.price_history"
+
+[[extensions.mssql.data.gaps]]
+kind = "partition scheme"
+name = "ps_year"
+
+[[extensions.mssql.data.gaps]]
+kind = "partitioned table"
+name = "shop.event_log"
+
+[[extensions.mssql.data.gaps]]
+kind = "procedure"
+name = "shop.usp_recent_orders"
+
+[[extensions.mssql.data.gaps]]
+kind = "sequence"
+name = "shop.seq_invoice"
+
+[[extensions.mssql.data.gaps]]
+kind = "synonym"
+name = "shop.syn_customer"
+
+[[extensions.mssql.data.gaps]]
+kind = "system-versioned table"
+name = "shop.price"
+
+[[extensions.mssql.data.gaps]]
+kind = "trigger"
+name = "shop.order.tr_order_touch"
+
+[[extensions.mssql.data.gaps]]
+kind = "user-defined type"
+name = "shop.email_address"
+
+[[extensions.mssql.data.gaps]]
+kind = "view"
+name = "shop.v_open_orders"

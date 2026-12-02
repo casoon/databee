@@ -1,0 +1,245 @@
+{
+  "$schema": "../../.databee/schemas/entity.schema.json",
+  "id": "01M8V10MKGAQBYPHRS076ZE0Q1",
+  "namespace": "01M8V10MD5GA9Q8NN6RTC8XSGK",
+  "name": "product",
+  "kind": "table",
+  "fields": [
+    {
+      "id": "01M8V10MTAFDXJF9JXP91HPMCV",
+      "name": "id",
+      "type": {
+        "kind": "int",
+        "bits": 32
+      },
+      "nullable": false,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "identity": {
+              "increment": 1,
+              "seed": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8V10MTAV6AF82C4AYG7G7Z4",
+      "name": "category_id",
+      "type": {
+        "kind": "int",
+        "bits": 32
+      },
+      "nullable": true
+    },
+    {
+      "id": "01M8V10MTAGC6DAHYD04DYQ9WX",
+      "name": "sku",
+      "type": {
+        "kind": "text",
+        "max_len": 40
+      },
+      "nullable": false,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "varchar(40)"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8V10MTA4HDTHEF7Q7DB8NFJ",
+      "name": "title",
+      "type": {
+        "kind": "text",
+        "max_len": 200
+      },
+      "nullable": false
+    },
+    {
+      "id": "01M8V10MTAK5VNZE05E3FEPPPF",
+      "name": "price",
+      "type": {
+        "kind": "decimal",
+        "precision": 10,
+        "scale": 2
+      },
+      "nullable": false
+    },
+    {
+      "id": "01M8V10MTAX2P4MMWFV8VZZZ4T",
+      "name": "gross",
+      "type": {
+        "kind": "decimal",
+        "precision": 10,
+        "scale": 2
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "generated": "CONVERT([decimal](10,2),[price]*(1.19))",
+            "storage": "stored"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8V10MTANNQXSDRDCVSHPWFS",
+      "name": "price_cents",
+      "type": {
+        "kind": "int",
+        "bits": 32
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "generated": "CONVERT([int],[price]*(100))",
+            "storage": "virtual"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8V10MTA90AWQS2H932DD5B7",
+      "name": "weight_g",
+      "type": {
+        "kind": "int",
+        "bits": 16
+      },
+      "nullable": true
+    },
+    {
+      "id": "01M8V10MTAZQK1QBQH047KQ3E1",
+      "name": "stock",
+      "type": {
+        "kind": "int",
+        "bits": 16
+      },
+      "nullable": false,
+      "default": {
+        "source": "((0))",
+        "canonical": "((0))"
+      },
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "default_name": "df_product_stock"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8V10MTAX8MBVDTBHZSAKKXB",
+      "name": "rank_no",
+      "type": {
+        "kind": "int",
+        "bits": 16
+      },
+      "nullable": true,
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "type": "tinyint"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8V10MTA4419VHEAGFY1M760",
+      "name": "attrs",
+      "type": {
+        "kind": "text"
+      },
+      "nullable": true
+    }
+  ],
+  "primary_key": {
+    "id": "01M8V10MXFVF3Y5XV27E727P58",
+    "name": "pk_product",
+    "fields": [
+      "01M8V10MTAFDXJF9JXP91HPMCV"
+    ]
+  },
+  "unique_keys": [
+    {
+      "id": "01M8V10MXFZ2W48B9R5MX4HYBG",
+      "name": "uq_product_sku",
+      "fields": [
+        "01M8V10MTAGC6DAHYD04DYQ9WX"
+      ]
+    }
+  ],
+  "foreign_keys": [
+    {
+      "id": "01M8V10N0W5PNH4058JBY81941",
+      "name": "fk_product_category",
+      "fields": [
+        "01M8V10MTAV6AF82C4AYG7G7Z4"
+      ],
+      "target_entity": "01M8V10MKGNEXX203GQBARSAJB",
+      "target_fields": [
+        "01M8V10MTA9SZ645JDF5Q4PDY6"
+      ],
+      "on_delete": "set_null"
+    }
+  ],
+  "checks": [
+    {
+      "id": "01M8V10N1YF6FPWWB62TMQ6WAY",
+      "name": "chk_product_price",
+      "expr": {
+        "source": "[price]>=(0)",
+        "canonical": "[price]>=(0)"
+      }
+    },
+    {
+      "id": "01M8V10N1YMAXHG22F5YKT188J",
+      "name": "chk_product_sku",
+      "expr": {
+        "source": "len([sku])>(2)",
+        "canonical": "len([sku])>(2)"
+      }
+    }
+  ],
+  "indexes": [
+    {
+      "id": "01M8V10MXFC9MHKR8F8F44A2HX",
+      "name": "ix_product_category",
+      "parts": [
+        {
+          "field": "01M8V10MTAV6AF82C4AYG7G7Z4"
+        },
+        {
+          "field": "01M8V10MTAK5VNZE05E3FEPPPF"
+        }
+      ],
+      "extensions": {
+        "mssql": {
+          "version": 1,
+          "data": {
+            "include": [
+              "title",
+              "stock"
+            ],
+            "parts": [
+              {},
+              {
+                "desc": true
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

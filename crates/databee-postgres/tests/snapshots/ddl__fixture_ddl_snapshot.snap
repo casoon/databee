@@ -1,0 +1,34 @@
+---
+source: crates/databee-postgres/tests/ddl.rs
+expression: "format!(\"{}\\n-- diagnostics: {diagnostics:?}\\n\", artifact.to_sql())"
+---
+CREATE TYPE "public"."order_status" AS ENUM ('pending', 'paid', 'shipped', 'cancelled');
+
+CREATE TABLE "public"."customer" (
+    "id" bigint NOT NULL,
+    "email" citext NOT NULL,
+    "name" character varying(200) NOT NULL,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT "customer_pkey" PRIMARY KEY ("id"),
+    CONSTRAINT "customer_email_key" UNIQUE ("email")
+);
+
+CREATE TABLE "public"."order" (
+    "id" bigint NOT NULL,
+    "customer_id" bigint NOT NULL,
+    "status" "public"."order_status" NOT NULL,
+    "total" numeric(12,2) NOT NULL,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT "order_pkey" PRIMARY KEY ("id"),
+    CONSTRAINT "order_total_check" CHECK (total >= 0)
+);
+
+ALTER TABLE "public"."order" ADD CONSTRAINT "order_customer_id_fkey" FOREIGN KEY ("customer_id") REFERENCES "public"."customer" ("id") ON DELETE RESTRICT;
+
+CREATE INDEX "order_customer_id_idx" ON "public"."order" ("customer_id");
+
+COMMENT ON SCHEMA "public" IS 'Default namespace';
+
+COMMENT ON COLUMN "public"."customer"."id" IS 'Surrogate key';
+
+-- diagnostics: ["DB-DDL-003: column email: type citext may require an extension"]

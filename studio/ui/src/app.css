@@ -1,0 +1,187 @@
+/* Design tokens of databee-render (theme.rs): `--databee-*`, light by default, dark by system. */
+:root {
+  --databee-text: #1f2328;
+  --databee-muted: #59636e;
+  --databee-line: #d0d7de;
+  --databee-background: #f6f8fa;
+  --databee-node: #ffffff;
+  --databee-node-head: #eaeef2;
+  --databee-accent: #0b6bcb;
+  --databee-pk: #8250df;
+  --databee-fk: #0f766e;
+  --databee-added: #1a7f37;
+  --databee-removed: #cf222e;
+  --databee-changed: #bc4c00;
+  --databee-warning: #9a6700;
+  --databee-error: #a40e26;
+  --databee-row-muted: var(--databee-muted);
+  --databee-row-pk: #6639ba;
+  --databee-row-fk: #0b5d56;
+  --databee-row-uk: #0a5cae;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --databee-text: #e6edf3;
+    --databee-muted: #9198a1;
+    --databee-line: #3d444d;
+    --databee-background: #0d1117;
+    --databee-node: #151b23;
+    --databee-node-head: #212830;
+    --databee-accent: #58a6ff;
+    --databee-pk: #d2a8ff;
+    --databee-fk: #2dd4bf;
+    --databee-added: #3fb950;
+    --databee-removed: #f85149;
+    --databee-changed: #ffa657;
+    --databee-warning: #d29922;
+    --databee-error: #ff7b72;
+    --databee-row-muted: #b1bac4;
+    --databee-row-pk: var(--databee-pk);
+    --databee-row-fk: var(--databee-fk);
+    --databee-row-uk: var(--databee-accent);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--databee-background);
+  color: var(--databee-text);
+  font: 13px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+button:not(.svelte-flow__controls-button) {
+  font: inherit;
+  color: inherit;
+  background: var(--databee-node);
+  border: 1px solid var(--databee-line);
+  border-radius: 6px;
+  padding: 4px 12px;
+  cursor: pointer;
+}
+
+button:not(.svelte-flow__controls-button):hover {
+  border-color: var(--databee-accent);
+}
+
+button:focus-visible {
+  outline: 2px solid var(--databee-accent);
+  outline-offset: 1px;
+}
+
+.svelte-flow__node:focus-visible {
+  outline: 2px solid var(--databee-accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.svelte-flow__edge:focus-visible {
+  outline: none;
+}
+
+.svelte-flow__edge:focus-visible .svelte-flow__edge-path {
+  stroke: var(--databee-accent);
+  stroke-width: 3;
+}
+
+code,
+.mono {
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+
+button.plain {
+  padding: 0 4px;
+  background: none;
+  border: none;
+  border-radius: 4px;
+  color: inherit;
+}
+
+button.plain:hover {
+  text-decoration: underline;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+button.primary {
+  color: var(--databee-node);
+  background: var(--databee-accent);
+  border-color: var(--databee-accent);
+}
+
+button.danger-button {
+  color: var(--databee-node);
+  background: var(--databee-error);
+  border-color: var(--databee-error);
+}
+
+input:not([type='checkbox']),
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  min-width: 0;
+  padding: 3px 6px;
+  background: var(--databee-node);
+  border: 1px solid var(--databee-line);
+  border-radius: 4px;
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--databee-accent);
+  outline-offset: 0;
+}
+
+label {
+  color: var(--databee-muted);
+}
+
+.tags {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.tag-flag {
+  padding: 0 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  border: 1px solid var(--databee-line);
+}
+
+.tag-flag.bad {
+  color: var(--databee-error);
+  border-color: var(--databee-error);
+}
+
+.tag-flag.warn {
+  color: var(--databee-warning);
+  border-color: var(--databee-warning);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

@@ -1,0 +1,132 @@
+{
+  "$schema": "../../.databee/schemas/entity.schema.json",
+  "id": "01M8SX996AGD7P1HJFPSRRFPGT",
+  "namespace": "01M8SX9969G1FBQZP3THK3XSTZ",
+  "name": "orders",
+  "kind": "table",
+  "fields": [
+    {
+      "id": "01M8SX996FWQP229FRAD152RYR",
+      "name": "id",
+      "type": {
+        "kind": "int",
+        "bits": 64
+      },
+      "nullable": false,
+      "extensions": {
+        "postgres": {
+          "version": 1,
+          "data": {
+            "identity": "by_default"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SX996F7Q97B38QWYY7AYPE",
+      "name": "customer_id",
+      "type": {
+        "kind": "int",
+        "bits": 64
+      },
+      "nullable": false
+    },
+    {
+      "id": "01M8SX996FQ2NWN7KNKWY263FG",
+      "name": "placed_at",
+      "type": {
+        "kind": "timestamp",
+        "tz": true
+      },
+      "nullable": false,
+      "default": {
+        "source": "now()",
+        "canonical": "now()"
+      }
+    },
+    {
+      "id": "01M8SX996FBP8YREWHYNZGRP12",
+      "name": "status",
+      "type": {
+        "kind": "text"
+      },
+      "nullable": false,
+      "default": {
+        "source": "'new'::text",
+        "canonical": "'new'::text"
+      }
+    },
+    {
+      "id": "01M8SX996F7P8P5CJ4SASQFKMB",
+      "name": "total",
+      "type": {
+        "kind": "decimal",
+        "precision": 12,
+        "scale": 2
+      },
+      "nullable": false
+    }
+  ],
+  "primary_key": {
+    "id": "01M8SX996GWFGC9K8TTTZ2R006",
+    "name": "orders_pkey",
+    "fields": [
+      "01M8SX996FWQP229FRAD152RYR"
+    ]
+  },
+  "foreign_keys": [
+    {
+      "id": "01M8SX996G27RB79HNHJC1PA4C",
+      "name": "orders_customer_id_fkey",
+      "fields": [
+        "01M8SX996F7Q97B38QWYY7AYPE"
+      ],
+      "target_entity": "01M8SX996ARXDJTXX3E6BGG8CR",
+      "target_fields": [
+        "01M8SX996FXGGWZPTX9KEJWXRJ"
+      ]
+    }
+  ],
+  "indexes": [
+    {
+      "id": "01M8SX996JV797AJ3BFCQ35HKY",
+      "name": "orders_customer_id_idx",
+      "parts": [
+        {
+          "field": "01M8SX996F7Q97B38QWYY7AYPE"
+        }
+      ],
+      "extensions": {
+        "postgres": {
+          "version": 1,
+          "data": {
+            "definition": "CREATE INDEX orders_customer_id_idx ON shop.orders USING btree (customer_id)",
+            "method": "btree"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SX996J9CYTBCM0KSA1WDHE",
+      "name": "orders_paid_idx",
+      "parts": [
+        {
+          "field": "01M8SX996FQ2NWN7KNKWY263FG"
+        }
+      ],
+      "predicate": {
+        "source": "(status = 'paid'::text)",
+        "canonical": "(status = 'paid'::text)"
+      },
+      "extensions": {
+        "postgres": {
+          "version": 1,
+          "data": {
+            "definition": "CREATE INDEX orders_paid_idx ON shop.orders USING btree (placed_at DESC) WHERE (status = 'paid'::text)",
+            "method": "btree"
+          }
+        }
+      }
+    }
+  ]
+}

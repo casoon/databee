@@ -1,0 +1,20 @@
+[package]
+name = "databee-migrate"
+description = "Migration with data: plan, value normalization and checksums (pure)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+databee-adapter.workspace = true
+databee-model.workspace = true
+databee-postgres.workspace = true
+databee-transform.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+
+[dev-dependencies]

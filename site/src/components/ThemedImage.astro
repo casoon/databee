@@ -1,0 +1,33 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+interface Props {
+  light: ImageMetadata;
+  dark: ImageMetadata;
+  alt: string;
+  widths?: number[];
+  sizes?: string;
+  eager?: boolean;
+}
+
+const { light, dark, alt, widths, sizes = '(max-width: 900px) 100vw, 1100px', eager = false } = Astro.props;
+const loading = eager ? 'eager' : 'lazy';
+---
+
+<span class="themed">
+  <Image class="t-light" src={light} alt={alt} widths={widths} sizes={sizes} loading={loading} />
+  <Image class="t-dark" src={dark} alt="" aria-hidden="true" widths={widths} sizes={sizes} loading={loading} />
+</span>
+
+<style is:global>
+  .themed { display: block; }
+  .themed img { display: block; width: 100%; height: auto; }
+  .themed .t-dark { display: none; }
+  :root[data-theme='dark'] .themed .t-light { display: none; }
+  :root[data-theme='dark'] .themed .t-dark { display: block; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) .themed .t-light { display: none; }
+    :root:not([data-theme='light']) .themed .t-dark { display: block; }
+  }
+</style>

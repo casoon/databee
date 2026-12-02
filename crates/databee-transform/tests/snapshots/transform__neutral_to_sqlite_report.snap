@@ -1,0 +1,14 @@
+---
+source: crates/databee-transform/tests/transform.rs
+expression: t.report.render_text(true)
+---
+postgres -> sqlite: incomplete, 12 exact, 9 equivalent, 8 lossy, 1 manual, 0 unsupported
+DB-TRF-001 lossy       order_status - enum type order_status becomes TEXT columns without a check
+DB-TRF-024 manual      app.account.id#default - expression cannot be translated (function `gen_random_uuid` has no known equivalent in sqlite); it is left out until the mapping gives its translation (schema/app/account.json /fields/0)
+DB-TRF-001 lossy       app.account.created_at - timestamptz becomes TIMESTAMP text; the zone offset is not a type of its own (schema/app/account.json /fields/3)
+DB-TRF-019 lossy       app.account - SQLite has no comments: 1 comment(s) are left out
+DB-TRF-001 lossy       app.order.status - enum becomes TEXT without a check (schema/app/order.json /fields/2)
+DB-TRF-001 lossy       app.order.placed_at - timestamptz becomes TIMESTAMP text; the zone offset is not a type of its own (schema/app/order.json /fields/3)
+DB-TRF-019 lossy       app.order - SQLite has no comments: 1 comment(s) are left out
+DB-TRF-001 lossy       app.product.tags - array has no counterpart; the column becomes JSON (the values need a conversion the data rules do not cover yet) (schema/app/product.json /fields/4)
+DB-TRF-019 lossy       app.product - SQLite has no comments: 1 comment(s) are left out

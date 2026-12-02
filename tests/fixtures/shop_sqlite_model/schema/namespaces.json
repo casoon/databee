@@ -1,0 +1,9 @@
+{
+  "$schema": "../.databee/schemas/namespaces.schema.json",
+  "namespaces": [
+    {
+      "id": "01M8SN6W7ZX2T5A32ZP1XQFEQB",
+      "name": "main"
+    }
+  ]
+}

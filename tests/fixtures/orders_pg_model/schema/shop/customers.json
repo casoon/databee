@@ -1,0 +1,71 @@
+{
+  "$schema": "../../.databee/schemas/entity.schema.json",
+  "id": "01M8SX996ARXDJTXX3E6BGG8CR",
+  "namespace": "01M8SX9969G1FBQZP3THK3XSTZ",
+  "name": "customers",
+  "kind": "table",
+  "fields": [
+    {
+      "id": "01M8SX996FXGGWZPTX9KEJWXRJ",
+      "name": "id",
+      "type": {
+        "kind": "int",
+        "bits": 64
+      },
+      "nullable": false,
+      "extensions": {
+        "postgres": {
+          "version": 1,
+          "data": {
+            "identity": "by_default"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SX996FSRG3KJSAB0V87NYS",
+      "name": "name",
+      "type": {
+        "kind": "text"
+      },
+      "nullable": false
+    },
+    {
+      "id": "01M8SX996FCAX1781GHJP18DNE",
+      "name": "email",
+      "type": {
+        "kind": "text"
+      },
+      "nullable": false
+    },
+    {
+      "id": "01M8SX996FCFAKDBS26G5GVVA1",
+      "name": "created_at",
+      "type": {
+        "kind": "timestamp",
+        "tz": true
+      },
+      "nullable": false,
+      "default": {
+        "source": "now()",
+        "canonical": "now()"
+      }
+    }
+  ],
+  "primary_key": {
+    "id": "01M8SX996GH72J9KZ5D783HWZ9",
+    "name": "customers_pkey",
+    "fields": [
+      "01M8SX996FXGGWZPTX9KEJWXRJ"
+    ]
+  },
+  "unique_keys": [
+    {
+      "id": "01M8SX996GHGEQ26XSZN26JP98",
+      "name": "customers_email_key",
+      "fields": [
+        "01M8SX996FCAX1781GHJP18DNE"
+      ]
+    }
+  ]
+}

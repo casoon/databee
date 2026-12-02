@@ -1,0 +1,580 @@
+{
+  "$schema": "../../.databee/schemas/entity.schema.json",
+  "id": "01M8SWKRXJ4E3CEKNM41J08MS2",
+  "namespace": "01M8SWKRXJ25N3ENQEKFA5VP12",
+  "name": "orders",
+  "kind": "collection",
+  "fields": [
+    {
+      "id": "01M8SWKRXJ8VDR8A9AQ2AB3PRR",
+      "name": "_id",
+      "type": {
+        "kind": "native"
+      },
+      "nullable": false,
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "bson_type": "objectId",
+            "rationale": "every document has an _id",
+            "requirement": "primary key",
+            "types": {
+              "objectId": 6
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SWKRXJSXSYPP285C5S0GPP",
+      "name": "customer_id",
+      "type": {
+        "kind": "native"
+      },
+      "nullable": false,
+      "meta": {
+        "origin": "inferred",
+        "confidence": 1.0
+      },
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "bson_type": "objectId",
+            "presence": {
+              "of": 6,
+              "present": 6
+            },
+            "rationale": "present in 6/6 sampled documents (whole collection)",
+            "requirement": "inferred",
+            "types": {
+              "objectId": 6
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SWKRXJY5F92EBP0G468CRJ",
+      "name": "placed_at",
+      "type": {
+        "kind": "timestamp",
+        "tz": true
+      },
+      "nullable": false,
+      "meta": {
+        "origin": "inferred",
+        "confidence": 1.0
+      },
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "bson_type": "date",
+            "presence": {
+              "of": 6,
+              "present": 6
+            },
+            "rationale": "present in 6/6 sampled documents (whole collection)",
+            "requirement": "inferred",
+            "types": {
+              "date": 6
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SWKRXJ40M35KG30B5WQBBG",
+      "name": "status",
+      "type": {
+        "kind": "text"
+      },
+      "nullable": false,
+      "meta": {
+        "origin": "inferred",
+        "confidence": 1.0
+      },
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "bson_type": "string",
+            "presence": {
+              "of": 6,
+              "present": 6
+            },
+            "rationale": "present in 6/6 sampled documents (whole collection)",
+            "requirement": "inferred",
+            "types": {
+              "string": 6
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SWKRXJ0W4DD6FCBZFS49AS",
+      "name": "total",
+      "type": {
+        "kind": "union",
+        "variants": [
+          {
+            "kind": "native"
+          },
+          {
+            "kind": "float",
+            "bits": 64
+          },
+          {
+            "kind": "int",
+            "bits": 32
+          }
+        ]
+      },
+      "nullable": false,
+      "meta": {
+        "origin": "inferred",
+        "confidence": 1.0
+      },
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "bson_type": "decimal|double|int",
+            "presence": {
+              "of": 6,
+              "present": 6
+            },
+            "rationale": "present in 6/6 sampled documents (whole collection)",
+            "requirement": "inferred",
+            "types": {
+              "decimal": 2,
+              "double": 3,
+              "int": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SWKRXJW3RD2KP648E8R16X",
+      "name": "items",
+      "type": {
+        "kind": "array",
+        "item": {
+          "kind": "object"
+        }
+      },
+      "nullable": false,
+      "children": [
+        {
+          "id": "01M8SWKRXJ3BA29DKFA40QADJ4",
+          "name": "product_id",
+          "type": {
+            "kind": "native"
+          },
+          "nullable": false,
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "objectId",
+                "presence": {
+                  "of": 9,
+                  "present": 9
+                },
+                "rationale": "present in 9/9 sampled `items` objects (whole collection)",
+                "requirement": "inferred",
+                "types": {
+                  "objectId": 9
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "01M8SWKRXJ8BJ1QQX90YKTZWTV",
+          "name": "qty",
+          "type": {
+            "kind": "int",
+            "bits": 32
+          },
+          "nullable": false,
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "int",
+                "presence": {
+                  "of": 9,
+                  "present": 9
+                },
+                "rationale": "present in 9/9 sampled `items` objects (whole collection)",
+                "requirement": "inferred",
+                "types": {
+                  "int": 9
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "01M8SWKRXJDWHPH7YFHH6PMAW3",
+          "name": "unit_price",
+          "type": {
+            "kind": "union",
+            "variants": [
+              {
+                "kind": "float",
+                "bits": 64
+              },
+              {
+                "kind": "int",
+                "bits": 32
+              }
+            ]
+          },
+          "nullable": false,
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "double|int",
+                "presence": {
+                  "of": 9,
+                  "present": 9
+                },
+                "rationale": "present in 9/9 sampled `items` objects (whole collection)",
+                "requirement": "inferred",
+                "types": {
+                  "double": 7,
+                  "int": 2
+                }
+              }
+            }
+          }
+        }
+      ],
+      "meta": {
+        "origin": "inferred",
+        "confidence": 1.0
+      },
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "bson_type": "array<object>",
+            "presence": {
+              "of": 6,
+              "present": 6
+            },
+            "rationale": "present in 6/6 sampled documents (whole collection)",
+            "requirement": "inferred",
+            "types": {
+              "array": 6
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SWKRXJTQ2XR925P5A68QPP",
+      "name": "shipping",
+      "type": {
+        "kind": "object"
+      },
+      "nullable": false,
+      "optional": true,
+      "children": [
+        {
+          "id": "01M8SWKRXJB12STQEZKFF2RBDV",
+          "name": "method",
+          "type": {
+            "kind": "text"
+          },
+          "nullable": false,
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "string",
+                "presence": {
+                  "of": 3,
+                  "present": 3
+                },
+                "rationale": "present in 3/3 sampled `shipping` objects (whole collection)",
+                "requirement": "inferred",
+                "types": {
+                  "string": 3
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "01M8SWKRXJHH9WNPETY5706WRN",
+          "name": "address",
+          "type": {
+            "kind": "object"
+          },
+          "nullable": false,
+          "optional": true,
+          "children": [
+            {
+              "id": "01M8SWKRXJ1TB02J73A27RHNPY",
+              "name": "city",
+              "type": {
+                "kind": "text"
+              },
+              "nullable": false,
+              "meta": {
+                "origin": "inferred",
+                "confidence": 1.0
+              },
+              "extensions": {
+                "mongodb": {
+                  "version": 1,
+                  "data": {
+                    "bson_type": "string",
+                    "presence": {
+                      "of": 2,
+                      "present": 2
+                    },
+                    "rationale": "present in 2/2 sampled `shipping.address` objects (whole collection)",
+                    "requirement": "inferred",
+                    "types": {
+                      "string": 2
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "meta": {
+            "origin": "inferred",
+            "confidence": 1.0
+          },
+          "extensions": {
+            "mongodb": {
+              "version": 1,
+              "data": {
+                "bson_type": "object",
+                "presence": {
+                  "of": 3,
+                  "present": 2
+                },
+                "rationale": "present in 2/3 sampled `shipping` objects",
+                "requirement": "optional",
+                "types": {
+                  "object": 2
+                }
+              }
+            }
+          }
+        }
+      ],
+      "meta": {
+        "origin": "inferred",
+        "confidence": 1.0
+      },
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "bson_type": "object",
+            "presence": {
+              "of": 6,
+              "present": 3
+            },
+            "rationale": "present in 3/6 sampled documents",
+            "requirement": "optional",
+            "types": {
+              "object": 3
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SWKRXJYTHV81FRGZ12RRBC",
+      "name": "coupon",
+      "type": {
+        "kind": "text"
+      },
+      "nullable": true,
+      "optional": true,
+      "meta": {
+        "origin": "inferred",
+        "confidence": 1.0
+      },
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "bson_type": "string",
+            "presence": {
+              "of": 6,
+              "present": 3
+            },
+            "rationale": "present in 3/6 sampled documents",
+            "requirement": "optional",
+            "types": {
+              "null": 2,
+              "string": 1
+            }
+          }
+        }
+      }
+    }
+  ],
+  "primary_key": {
+    "id": "01M8SWKRXJ5BDE594V7J5TQ5Q4",
+    "fields": [
+      "01M8SWKRXJ8VDR8A9AQ2AB3PRR"
+    ]
+  },
+  "foreign_keys": [
+    {
+      "id": "01M8SWKRXJBRSXKT1SXY03FNVR",
+      "name": "ref_orders_customer_id",
+      "name_generated": true,
+      "fields": [
+        "01M8SWKRXJSXSYPP285C5S0GPP"
+      ],
+      "target_entity": "01M8SWKRXJ9YRYJ27JJNZC7FZX",
+      "target_fields": [
+        "01M8SWKRXJFH5JA8WB9AH1PCH6"
+      ],
+      "meta": {
+        "origin": "inferred",
+        "confidence": 1.0
+      },
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "distinct": 5,
+            "hits": 5,
+            "kind": "reference",
+            "rationale": "5 of 5 distinct ObjectId values (100.0 %) are the _id of a document in shop.customers",
+            "target": "shop.customers"
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SWKRXJV35HYHRGH971E0Z4",
+      "name": "ref_orders_items_product_id",
+      "name_generated": true,
+      "fields": [
+        "01M8SWKRXJ3BA29DKFA40QADJ4"
+      ],
+      "target_entity": "01M8SWKRXJJ9S7795B4ZHTF8RW",
+      "target_fields": [
+        "01M8SWKRXJ39S552T4RGX2HCFW"
+      ],
+      "meta": {
+        "origin": "inferred",
+        "confidence": 1.0
+      },
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "distinct": 5,
+            "hits": 5,
+            "kind": "reference",
+            "rationale": "5 of 5 distinct ObjectId values (100.0 %) are the _id of a document in shop.products",
+            "target": "shop.products"
+          }
+        }
+      }
+    }
+  ],
+  "indexes": [
+    {
+      "id": "01M8SWKRXJRGHHRD6B287D3B7E",
+      "name": "customer_id_1",
+      "name_generated": true,
+      "parts": [
+        {
+          "field": "01M8SWKRXJSXSYPP285C5S0GPP"
+        }
+      ],
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "keys": [
+              [
+                "customer_id",
+                1
+              ]
+            ],
+            "kind": "standard",
+            "version": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "01M8SWKRXJ5T1BMAR66HWRPVDD",
+      "name": "paid_total",
+      "parts": [
+        {
+          "field": "01M8SWKRXJ0W4DD6FCBZFS49AS"
+        }
+      ],
+      "predicate": {
+        "source": "{\"status\":\"paid\"}"
+      },
+      "extensions": {
+        "mongodb": {
+          "version": 1,
+          "data": {
+            "keys": [
+              [
+                "total",
+                1
+              ]
+            ],
+            "kind": "standard",
+            "version": 2
+          }
+        }
+      }
+    }
+  ],
+  "extensions": {
+    "mongodb": {
+      "version": 1,
+      "data": {
+        "collection_type": "collection",
+        "sample": {
+          "mode": "first",
+          "requested": 1000,
+          "sampled": 6,
+          "whole_collection": true
+        }
+      }
+    }
+  }
+}

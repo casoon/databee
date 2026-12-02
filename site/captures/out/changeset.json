@@ -1,0 +1,5 @@
+{"base_revision":"<revision>","ops":[
+ {"op":"add_field","entity":"shop.orders","field":{"name":"shipped_at","type":{"kind":"timestamp","tz":true},"nullable":true}},
+ {"op":"add_field","entity":"shop.orders","field":{"name":"currency","type":{"kind":"text"},"default":"'EUR'"}},
+ {"op":"drop_field","field":"shop.products.price"}
+]}
