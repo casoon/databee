@@ -1,4 +1,4 @@
-#:schema ../.databee/schemas/mapping.schema.json
+#:schema https://casoon.github.io/databee/schemas/0.1/mapping.schema.json
 
 [defaults]
 case_insensitive_unique = "citext"

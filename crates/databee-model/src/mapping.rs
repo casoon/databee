@@ -210,6 +210,6 @@ impl Mapping {
     /// The file text, with the `#:schema` directive.
     pub fn to_toml(&self) -> String {
         let body = toml::to_string_pretty(self).expect("mappings serialize to TOML");
-        format!("#:schema ../.databee/schemas/mapping.schema.json\n{body}")
+        format!("#:schema {}\n{body}", crate::files::schema_url("mapping"))
     }
 }

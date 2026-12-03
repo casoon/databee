@@ -1,5 +1,5 @@
 {
-  "$schema": "../../.databee/schemas/entity.schema.json",
+  "$schema": "https://casoon.github.io/databee/schemas/0.1/entity.schema.json",
   "id": "01M8SN1ZB82PF8S3BQ084VGHYC",
   "namespace": "01M8SN1ZB5Q9ET174NWR6S0ZEM",
   "name": "all_types",

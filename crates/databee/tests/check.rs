@@ -78,7 +78,7 @@ fn validate_reports_and_fixes_a_nullable_primary_key() {
     let text = fs::read_to_string(&customer).unwrap();
     assert_eq!(
         text.lines().nth(1).unwrap().trim(),
-        "\"$schema\": \"../../.databee/schemas/entity.schema.json\","
+        "\"$schema\": \"https://casoon.github.io/databee/schemas/0.1/entity.schema.json\","
     );
     let out = databee(dir.path(), &["validate"]);
     assert_eq!(code(&out), 0, "{}", stdout(&out));
@@ -126,7 +126,9 @@ fn init_writes_the_json_schemas() {
         assert!(schema.is_file(), "{kind}");
     }
     let namespaces = fs::read_to_string(dir.path().join("schema/namespaces.json")).unwrap();
-    assert!(namespaces.contains("../.databee/schemas/namespaces.schema.json"));
+    assert!(
+        namespaces.contains("https://casoon.github.io/databee/schemas/0.1/namespaces.schema.json")
+    );
 }
 
 fn rules_of(body: &Value) -> Vec<String> {

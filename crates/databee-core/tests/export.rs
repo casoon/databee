@@ -484,7 +484,11 @@ async fn schema_exports_need_no_database() {
     .unwrap();
     assert!(saved.saved, "{:?}", saved.diagnostics);
     let text = std::fs::read_to_string(dir.join("exports/docs.toml")).unwrap();
-    assert!(text.starts_with("#:schema ../.databee/schemas/export.schema.json\n"));
+    assert!(
+        text.starts_with(
+            "#:schema https://casoon.github.io/databee/schemas/0.1/export.schema.json\n"
+        )
+    );
     assert!(dir.join(".databee/schemas/export.schema.json").exists());
     let report = run_export(ExportRequest {
         project_dir: &dir,

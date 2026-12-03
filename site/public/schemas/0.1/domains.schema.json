@@ -1,0 +1,47 @@
+{
+  "$defs": {
+    "Domain": {
+      "properties": {
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "entities": {
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "type": "array"
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "type": "object"
+    },
+    "Id": {
+      "description": "Stable model id (ULID)",
+      "pattern": "^[0-7][0-9A-HJKMNP-TV-Z]{25}$",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "domains": {
+      "items": {
+        "$ref": "#/$defs/Domain"
+      },
+      "type": "array"
+    }
+  },
+  "title": "DomainOverlay",
+  "type": "object"
+}

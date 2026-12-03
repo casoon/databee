@@ -5,7 +5,7 @@ expression: golden(&env.dir)
 ---
 === schema/namespaces.json
 {
-  "$schema": "../.databee/schemas/namespaces.schema.json",
+  "$schema": "https://casoon.github.io/databee/schemas/0.1/namespaces.schema.json",
   "namespaces": [
     {
       "id": "id-1",
@@ -24,7 +24,7 @@ expression: golden(&env.dir)
 }
 === schema/ref/country.json
 {
-  "$schema": "../../.databee/schemas/entity.schema.json",
+  "$schema": "https://casoon.github.io/databee/schemas/0.1/entity.schema.json",
   "id": "id-4",
   "namespace": "id-2",
   "name": "country",
@@ -68,7 +68,7 @@ expression: golden(&env.dir)
 }
 === schema/shop/all_types.json
 {
-  "$schema": "../../.databee/schemas/entity.schema.json",
+  "$schema": "https://casoon.github.io/databee/schemas/0.1/entity.schema.json",
   "id": "id-8",
   "namespace": "id-3",
   "name": "all_types",
@@ -581,7 +581,7 @@ expression: golden(&env.dir)
 }
 === schema/shop/category.json
 {
-  "$schema": "../../.databee/schemas/entity.schema.json",
+  "$schema": "https://casoon.github.io/databee/schemas/0.1/entity.schema.json",
   "id": "id-46",
   "namespace": "id-3",
   "name": "category",
@@ -666,7 +666,7 @@ expression: golden(&env.dir)
 }
 === schema/shop/customer.json
 {
-  "$schema": "../../.databee/schemas/entity.schema.json",
+  "$schema": "https://casoon.github.io/databee/schemas/0.1/entity.schema.json",
   "id": "id-53",
   "namespace": "id-3",
   "name": "customer",
@@ -920,7 +920,7 @@ expression: golden(&env.dir)
 }
 === schema/shop/fact.json
 {
-  "$schema": "../../.databee/schemas/entity.schema.json",
+  "$schema": "https://casoon.github.io/databee/schemas/0.1/entity.schema.json",
   "id": "id-70",
   "namespace": "id-3",
   "name": "fact",
@@ -956,7 +956,7 @@ expression: golden(&env.dir)
 }
 === schema/shop/log_line.json
 {
-  "$schema": "../../.databee/schemas/entity.schema.json",
+  "$schema": "https://casoon.github.io/databee/schemas/0.1/entity.schema.json",
   "id": "id-74",
   "namespace": "id-3",
   "name": "log_line",
@@ -992,7 +992,7 @@ expression: golden(&env.dir)
 }
 === schema/shop/order.json
 {
-  "$schema": "../../.databee/schemas/entity.schema.json",
+  "$schema": "https://casoon.github.io/databee/schemas/0.1/entity.schema.json",
   "id": "id-77",
   "namespace": "id-3",
   "name": "order",
@@ -1149,7 +1149,7 @@ expression: golden(&env.dir)
 }
 === schema/shop/order_item.json
 {
-  "$schema": "../../.databee/schemas/entity.schema.json",
+  "$schema": "https://casoon.github.io/databee/schemas/0.1/entity.schema.json",
   "id": "id-88",
   "namespace": "id-3",
   "name": "order_item",
@@ -1250,7 +1250,7 @@ expression: golden(&env.dir)
 }
 === schema/shop/product.json
 {
-  "$schema": "../../.databee/schemas/entity.schema.json",
+  "$schema": "https://casoon.github.io/databee/schemas/0.1/entity.schema.json",
   "id": "id-96",
   "namespace": "id-3",
   "name": "product",
@@ -1496,7 +1496,7 @@ expression: golden(&env.dir)
 }
 === schema/shop/setting.json
 {
-  "$schema": "../../.databee/schemas/entity.schema.json",
+  "$schema": "https://casoon.github.io/databee/schemas/0.1/entity.schema.json",
   "id": "id-115",
   "namespace": "id-3",
   "name": "setting",
@@ -1547,7 +1547,7 @@ expression: golden(&env.dir)
 }
 === schema/shop/sync_state.json
 {
-  "$schema": "../../.databee/schemas/entity.schema.json",
+  "$schema": "https://casoon.github.io/databee/schemas/0.1/entity.schema.json",
   "id": "id-120",
   "namespace": "id-3",
   "name": "sync_state",
@@ -1597,6 +1597,6 @@ expression: golden(&env.dir)
 }
 === schema/types.json
 {
-  "$schema": "../.databee/schemas/types.schema.json",
+  "$schema": "https://casoon.github.io/databee/schemas/0.1/types.schema.json",
   "types": []
 }

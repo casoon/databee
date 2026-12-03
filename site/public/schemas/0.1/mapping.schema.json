@@ -1,0 +1,440 @@
+{
+  "$defs": {
+    "BigintUnsigned": {
+      "enum": [
+        "numeric20",
+        "bigint"
+      ],
+      "type": "string"
+    },
+    "CaseInsensitiveUnique": {
+      "enum": [
+        "citext",
+        "lower_index",
+        "icu_collation",
+        "ignore"
+      ],
+      "type": "string"
+    },
+    "ComputedColumn": {
+      "enum": [
+        "stored",
+        "drop"
+      ],
+      "type": "string"
+    },
+    "DatetimeStrategy": {
+      "enum": [
+        "timestamp",
+        "timestamptz"
+      ],
+      "type": "string"
+    },
+    "Decisions": {
+      "additionalProperties": false,
+      "description": "All decisions; a missing one is open (a `Manual` conversion) or has the default noted.",
+      "properties": {
+        "bigint_unsigned": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BigintUnsigned"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "`BIGINT UNSIGNED`: `numeric20` (`numeric(20,0)`) or `bigint` (the maximum value is\nconfirmed to be at most 9223372036854775807; larger values fail the transfer)."
+        },
+        "case_insensitive_unique": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CaseInsensitiveUnique"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Unique key or unique index over a case-insensitive collation: `citext`, `lower_index`\n(unique index on `lower(column)`), `icu_collation` (a non-deterministic ICU collation)\nor `ignore` (the target is case-sensitive)."
+        },
+        "computed_column": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ComputedColumn"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "SQL Server computed column that is not `PERSISTED`: `stored` (a stored generated column)\nor `drop` (an ordinary column that holds the values the source computed at the transfer)."
+        },
+        "datetime": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DatetimeStrategy"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "`DATETIME`: `timestamp` (default, the naive value is kept) or `timestamptz` (the values\nare read in `source_time_zone`)."
+        },
+        "embedded": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Embedded"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "MongoDB to PostgreSQL, an embedded object or array (key: its path, `orders.items`):\n`jsonb` (one column), `flatten` (an object's fields become columns `<field>_<name>`),\n`normalize` (a child table with a foreign key to its parent; an array adds an\n`ordinal` column) or `array` (an array of simple values becomes a PostgreSQL array;\nthe default for such arrays)."
+        },
+        "enum_strategy": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EnumStrategy"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "`ENUM`: `pg_enum` (a PostgreSQL enum type), `text_check` (text plus a check) or `text`."
+        },
+        "fulltext": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Fulltext"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "`FULLTEXT` index: `tsvector` (a GIN index over `to_tsvector`) or `drop`."
+        },
+        "fulltext_config": {
+          "description": "Text search configuration of `fulltext = \"tsvector\"` (default `simple`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "identity": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/IdentityKind"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "`AUTO_INCREMENT`: `by_default` (default) or `always` identity."
+        },
+        "money": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MoneyType"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "SQL Server `money` and `smallmoney`: `numeric` (default, `numeric(19,4)` and\n`numeric(10,4)`) or `money` (the PostgreSQL type, whose text form depends on `lc_monetary`)."
+        },
+        "object_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ObjectIdType"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "MongoDB to PostgreSQL, an `ObjectId` (the `_id` and references): `char24`\n(`character(24)`, the hex text), `text` or `bytea` (12 bytes)."
+        },
+        "prefix_index": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PrefixIndex"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Index with a prefix length: `full` (index the whole column) or `expression` (index\n`left(column, n)`)."
+        },
+        "reference_fk": {
+          "description": "MongoDB to PostgreSQL, an inferred reference (key: the referencing field):\n`true` creates a foreign key, `false` keeps a plain column.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "relationship": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Relationship"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "PostgreSQL to MongoDB, a relationship (key: the first column of the foreign key in the\nchild table, `shop.orders.customer_id`): `embed` (the child rows become an array or\nobject in the parent document; a pure junction table becomes an array of keys) or\n`reference` (the child stays a collection that holds the key of the parent)."
+        },
+        "rowversion": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RowversionType"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "SQL Server `rowversion`: `bytea` (the 8 bytes are copied once; PostgreSQL does not\nmaintain them), `bigint` (the same as a number) or `drop` (the column is left out)."
+        },
+        "set_strategy": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SetStrategy"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "`SET`: `text_array` (`text[]`, the check allows only the listed members) or `text`\n(the comma separated value is kept)."
+        },
+        "source_time_zone": {
+          "description": "Time zone of `DATETIME` values for `datetime = \"timestamptz\"`: an IANA name\n(`Europe/Berlin`) or a fixed offset (`+02:00`). Default: the time zone of the source.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "spatial": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Spatial"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Geometry columns and `SPATIAL` indexes: `postgis` (needs the PostGIS extension) or\n`text` (the column holds the WKT text, the index is left out)."
+        },
+        "target_type": {
+          "description": "Type of the target (`text`, `numeric`, `jsonb`, `varchar(50)`, ...) for a column whose\nsource type has no known counterpart (SQLite types such as `ANY`, an undeclared type,\nunknown MySQL types). Without it such a column is an open decision.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tinyint1": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Tinyint1"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "`TINYINT(1)`: `bool` (the column is boolean, values 0 and 1) or `smallint`."
+        },
+        "tinyint_range": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TinyintRange"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "SQL Server `tinyint` (0..255): `check` (default, `smallint` with a check that keeps the\nrange) or `plain` (`smallint` without a check)."
+        },
+        "union": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/UnionStrategy"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "MongoDB to PostgreSQL, a field that holds values of several types: `jsonb` (each value\nkeeps its JSON type), `text` (every value as text) or `target_type` (the PostgreSQL\ntype in `target_type`; values that do not convert fail the transfer)."
+        },
+        "zero_date": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ZeroDate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Zero dates (`0000-00-00`): `null` (the column becomes nullable), `error` (the transfer\nfails on one) or `replace` (with `zero_date_replacement`)."
+        },
+        "zero_date_replacement": {
+          "description": "The value that replaces a zero date, e.g. `1970-01-01`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "Embedded": {
+      "enum": [
+        "jsonb",
+        "flatten",
+        "normalize",
+        "array"
+      ],
+      "type": "string"
+    },
+    "EnumStrategy": {
+      "enum": [
+        "pg_enum",
+        "text_check",
+        "text"
+      ],
+      "type": "string"
+    },
+    "ExpressionDecision": {
+      "additionalProperties": false,
+      "description": "What to do with an expression that cannot be translated.",
+      "properties": {
+        "drop": {
+          "description": "Leave the default, check or generated expression out of the target.",
+          "type": "boolean"
+        },
+        "translate": {
+          "description": "The expression in the target dialect.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "Fulltext": {
+      "enum": [
+        "tsvector",
+        "drop"
+      ],
+      "type": "string"
+    },
+    "IdentityKind": {
+      "enum": [
+        "by_default",
+        "always"
+      ],
+      "type": "string"
+    },
+    "MoneyType": {
+      "enum": [
+        "numeric",
+        "money"
+      ],
+      "type": "string"
+    },
+    "ObjectIdType": {
+      "enum": [
+        "char24",
+        "text",
+        "bytea"
+      ],
+      "type": "string"
+    },
+    "PrefixIndex": {
+      "enum": [
+        "full",
+        "expression"
+      ],
+      "type": "string"
+    },
+    "Relationship": {
+      "enum": [
+        "embed",
+        "reference"
+      ],
+      "type": "string"
+    },
+    "RowversionType": {
+      "enum": [
+        "bytea",
+        "bigint",
+        "drop"
+      ],
+      "type": "string"
+    },
+    "SetStrategy": {
+      "enum": [
+        "text_array",
+        "text"
+      ],
+      "type": "string"
+    },
+    "Spatial": {
+      "enum": [
+        "postgis",
+        "text"
+      ],
+      "type": "string"
+    },
+    "Tinyint1": {
+      "enum": [
+        "bool",
+        "smallint"
+      ],
+      "type": "string"
+    },
+    "TinyintRange": {
+      "enum": [
+        "check",
+        "plain"
+      ],
+      "type": "string"
+    },
+    "UnionStrategy": {
+      "enum": [
+        "jsonb",
+        "text",
+        "target_type"
+      ],
+      "type": "string"
+    },
+    "ZeroDate": {
+      "enum": [
+        "null",
+        "error",
+        "replace"
+      ],
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "The mapping of one transformation.",
+  "properties": {
+    "columns": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Decisions"
+      },
+      "description": "Decisions per column, keyed `namespace.table.column` (`table.column` if unambiguous).\nA decision about an index applies through the columns of the index.",
+      "type": "object"
+    },
+    "defaults": {
+      "$ref": "#/$defs/Decisions",
+      "description": "Decisions for every column that has no entry of its own."
+    },
+    "expressions": {
+      "additionalProperties": {
+        "$ref": "#/$defs/ExpressionDecision"
+      },
+      "description": "Hand-written translations of expressions the transformation cannot translate, keyed by\nthe object path of the conversion (`namespace.table.column#default`,\n`namespace.table.check_name`, `namespace.table.column#generated`,\n`namespace.table.index_name#part1`, ...), as listed in the conversion report.",
+      "type": "object"
+    }
+  },
+  "title": "Mapping",
+  "type": "object"
+}

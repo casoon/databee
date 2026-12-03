@@ -1,0 +1,564 @@
+{
+  "$defs": {
+    "ColumnGen": {
+      "additionalProperties": false,
+      "description": "How the values of one generated column are chosen, instead of by type and name. Give one of\n`fake`, `constant`, `values` or `min`/`max`; `null_share` goes with any of them.",
+      "properties": {
+        "constant": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ConstantValue"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The same value in every row."
+        },
+        "fake": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FakeKind"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "A made-up value of this kind (text columns)."
+        },
+        "max": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ConstantValue"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Upper bound (numbers; dates and timestamps as `\"YYYY-MM-DD\"`)."
+        },
+        "min": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ConstantValue"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Lower bound (numbers; dates and timestamps as `\"YYYY-MM-DD\"`)."
+        },
+        "null_share": {
+          "description": "Share of NULL in percent (nullable columns only).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "values": {
+          "description": "One of these values per row.",
+          "items": {
+            "$ref": "#/$defs/ConstantValue"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "ConstantValue": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "format": "int64",
+          "type": "integer"
+        },
+        {
+          "format": "double",
+          "type": "number"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "description": "The value of a `constant` rule."
+    },
+    "Dangling": {
+      "description": "What happens to a nullable foreign key whose target is not part of a subset.",
+      "oneOf": [
+        {
+          "const": "follow",
+          "description": "The target row is added to the subset (default).",
+          "type": "string"
+        },
+        {
+          "const": "null",
+          "description": "The foreign key columns are written as NULL; the target row stays out.",
+          "type": "string"
+        }
+      ]
+    },
+    "DataExport": {
+      "additionalProperties": false,
+      "properties": {
+        "columns": {
+          "additionalProperties": {
+            "$ref": "#/$defs/ColumnGen"
+          },
+          "description": "With `generate`: how the values of columns are chosen (column name to rule).",
+          "type": "object"
+        },
+        "entities": {
+          "description": "Qualified entity names (`public.customer`), `<namespace>.*` or `*`.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "format": {
+          "$ref": "#/$defs/DataFormat"
+        },
+        "generate": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Generate"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Makes up the rows from the model instead of reading them (no connection, no `where`,\n`sample` or `mask`)."
+        },
+        "include_children": {
+          "description": "A subset root: also take the rows that reference the selected rows, and theirs in turn\n(default false). Rows the selected rows reference are always taken.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "mask": {
+          "additionalProperties": {
+            "$ref": "#/$defs/MaskRule"
+          },
+          "description": "Replaces the values of columns (column name to rule). A masked key (primary, unique or\nreferenced) is masked the same way in every column that references it.",
+          "type": "object"
+        },
+        "sample": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Sample"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "A subset root: how many of the rows (after `where`) to keep."
+        },
+        "where": {
+          "description": "A subset root: a SQL predicate in the text form of the source database (no `;`, no\ncomments), sent to the server inside the read-only transaction.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "entities",
+        "format"
+      ],
+      "type": "object"
+    },
+    "DataFormat": {
+      "enum": [
+        "csv",
+        "ndjson",
+        "sql-insert",
+        "sql-copy"
+      ],
+      "type": "string"
+    },
+    "DiagramDetail": {
+      "enum": [
+        "keys",
+        "columns",
+        "full"
+      ],
+      "type": "string"
+    },
+    "DiagramFormat": {
+      "enum": [
+        "svg",
+        "html"
+      ],
+      "type": "string"
+    },
+    "DiagramTheme": {
+      "enum": [
+        "light",
+        "dark",
+        "print"
+      ],
+      "type": "string"
+    },
+    "DiagramView": {
+      "enum": [
+        "erd",
+        "focus",
+        "diff",
+        "overview"
+      ],
+      "type": "string"
+    },
+    "FakeKind": {
+      "description": "The kind of value `fake` writes.",
+      "oneOf": [
+        {
+          "enum": [
+            "email",
+            "name",
+            "first_name",
+            "last_name",
+            "phone",
+            "street",
+            "city",
+            "zip",
+            "text"
+          ],
+          "type": "string"
+        },
+        {
+          "const": "iban",
+          "description": "An IBAN-shaped value without a valid check digit.",
+          "type": "string"
+        }
+      ]
+    },
+    "Generate": {
+      "additionalProperties": false,
+      "description": "Synthetic rows instead of rows read from a database (needs no connection): either `rows`\nper entity or `per_parent` rows for each row of the parent table.",
+      "properties": {
+        "null_share": {
+          "description": "Share of NULL in nullable columns, in percent (default 10; a column overrides it).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "per_parent": {
+          "description": "Rows for each row of the entity's parent (the first required foreign key to another\ngenerated entity): `\"3\"` or a range `\"1..5\"` (inclusive, chosen per parent row).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rows": {
+          "description": "How many rows each matching entity gets.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "seed": {
+          "description": "The same model, plan and seed always give the same bytes (default 0).",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "MaskRule": {
+      "description": "How the values of a column are replaced. Written as a string (`\"hash\"`, `\"null\"`,\n`\"keep_format\"`) or a table (`{ fake = \"email\" }`, `{ constant = \"n/a\" }`,\n`{ shift_date = 30 }`, `{ round = 100 }`).",
+      "oneOf": [
+        {
+          "const": "hash",
+          "description": "A keyed hash of the value: the same value gives the same output in every table.",
+          "type": "string"
+        },
+        {
+          "const": "null",
+          "description": "NULL (nullable columns only).",
+          "type": "string"
+        },
+        {
+          "const": "keep_format",
+          "description": "Digits stay digits, letters stay letters (case kept), the length stays.",
+          "type": "string"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A made-up value of this kind, derived from the original.",
+          "properties": {
+            "fake": {
+              "$ref": "#/$defs/FakeKind"
+            }
+          },
+          "required": [
+            "fake"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "The same value in every row.",
+          "properties": {
+            "constant": {
+              "$ref": "#/$defs/ConstantValue"
+            }
+          },
+          "required": [
+            "constant"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Dates and timestamps move by a deterministic amount of at most this many days\n(the same for every column of a row).",
+          "properties": {
+            "shift_date": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "shift_date"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Numbers round to the nearest multiple of this step (above 0).",
+          "properties": {
+            "round": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "round"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Sample": {
+      "additionalProperties": false,
+      "description": "Rows of a subset root: a count, or a share chosen by a keyed hash of the primary key.",
+      "properties": {
+        "percent": {
+          "description": "About this share of the rows (above 0, up to 100), chosen by a hash of the primary key\nand `seed`: the same data and seed always give the same rows.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "rows": {
+          "description": "The first N rows by primary key (after `where`).",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "seed": {
+          "description": "With `percent` (default 0).",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "SchemaExport": {
+      "additionalProperties": false,
+      "properties": {
+        "depth": {
+          "description": "`diagram` only: how far `focus` follows foreign keys (default 1).",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "detail": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DiagramDetail"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "`diagram` only (default `columns`)."
+        },
+        "entity": {
+          "description": "`diagram` only: entity of the `focus` view (`name` or `namespace.name`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "findings": {
+          "description": "`dictionary` only: list the findings of `validate` and `lint` (default false).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "format": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DiagramFormat"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "`diagram` only (default `svg`)."
+        },
+        "from": {
+          "description": "`diagram` only: snapshot a `diff` starts from (default: the newest).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "$ref": "#/$defs/SchemaKind"
+        },
+        "schemas": {
+          "description": "`diagram` only: namespaces of the `erd` view (default: all).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "theme": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DiagramTheme"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "`diagram` only (default `light`)."
+        },
+        "view": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DiagramView"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "`diagram` only, like `databee visualize render`: the view (default `erd`)."
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "type": "object"
+    },
+    "SchemaKind": {
+      "enum": [
+        "ddl",
+        "dbml",
+        "json-schema",
+        "dictionary",
+        "diagram"
+      ],
+      "type": "string"
+    },
+    "SubsetMode": {
+      "description": "What the tables without a relation to a subset root contain.",
+      "oneOf": [
+        {
+          "const": "all",
+          "description": "Tables that no root selects from are exported completely (default).",
+          "type": "string"
+        },
+        {
+          "const": "related-only",
+          "description": "Only the rows of the subset; a table without a relation to a root has none.",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "One export profile: data of entities and schema artifacts, written to one directory.",
+  "properties": {
+    "connection": {
+      "description": "Name of a connection profile from the user's `connections.toml` (data exports only).\n`--connection` or `--url` override it.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "dangling": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Dangling"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "With subset roots: what happens to nullable foreign keys whose target is outside the\nsubset (default `follow`)."
+    },
+    "data": {
+      "description": "Row data, one file per entity and format. Needs a connection, except entries with\n`generate`.",
+      "items": {
+        "$ref": "#/$defs/DataExport"
+      },
+      "type": "array"
+    },
+    "output": {
+      "description": "Output directory relative to the project; default `out/exports/<name>`.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "description": "Artifacts derived from the model; need no connection.",
+      "items": {
+        "$ref": "#/$defs/SchemaExport"
+      },
+      "type": "array"
+    },
+    "subset": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SubsetMode"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "With subset roots (`where`, `sample`): what tables without a relation to a root contain\n(default `all`)."
+    }
+  },
+  "title": "ExportProfile",
+  "type": "object"
+}

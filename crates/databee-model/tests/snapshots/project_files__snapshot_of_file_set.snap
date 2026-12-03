@@ -5,7 +5,7 @@ expression: rendered
 {
   "project.toml": "format_version = 1\nname = \"orders\"\n",
   "schema/namespaces.json": {
-    "$schema": "../.databee/schemas/namespaces.schema.json",
+    "$schema": "https://casoon.github.io/databee/schemas/0.1/namespaces.schema.json",
     "namespaces": [
       {
         "comment": "Default namespace",
@@ -15,7 +15,7 @@ expression: rendered
     ]
   },
   "schema/public/customer.json": {
-    "$schema": "../../.databee/schemas/entity.schema.json",
+    "$schema": "https://casoon.github.io/databee/schemas/0.1/entity.schema.json",
     "fields": [
       {
         "comment": "Surrogate key",
@@ -88,7 +88,7 @@ expression: rendered
     ]
   },
   "schema/public/order.json": {
-    "$schema": "../../.databee/schemas/entity.schema.json",
+    "$schema": "https://casoon.github.io/databee/schemas/0.1/entity.schema.json",
     "checks": [
       {
         "expr": {
@@ -189,7 +189,7 @@ expression: rendered
     }
   },
   "schema/types.json": {
-    "$schema": "../.databee/schemas/types.schema.json",
+    "$schema": "https://casoon.github.io/databee/schemas/0.1/types.schema.json",
     "types": [
       {
         "id": "00000000000000000000000002",

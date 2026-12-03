@@ -161,7 +161,7 @@ enum MigrateCommand {
         /// Target: connection profile name or URL (PostgreSQL).
         #[arg(long)]
         to: String,
-        /// Plan name (default: migrate-<UTC time>).
+        /// Plan name (default: `migrate-<UTC time>`).
         #[arg(long)]
         name: Option<String>,
         /// Rows per batch (default 10000).
@@ -317,7 +317,7 @@ enum VisualizeCommand {
         #[arg(long)]
         output: Option<PathBuf>,
     },
-    /// Diagram as SVG or HTML (default: diagrams/<view>.<format> in the project).
+    /// Diagram as SVG or HTML (default: `diagrams/<view>.<format>` in the project).
     Render {
         #[arg(long, value_parser = ["erd", "focus", "diff", "overview"], default_value = "erd")]
         view: String,
@@ -435,7 +435,7 @@ enum GenerateCommand {
         /// Confirm a rename as old=new (`schema.table` or `schema.table.column`); repeatable.
         #[arg(long = "rename")]
         renames: Vec<String>,
-        /// Plan name (default: alter-<UTC time>).
+        /// Plan name (default: `alter-<UTC time>`).
         #[arg(long)]
         name: Option<String>,
     },

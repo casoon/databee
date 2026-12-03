@@ -1,0 +1,685 @@
+{
+  "$defs": {
+    "Check": {
+      "properties": {
+        "expr": {
+          "$ref": "#/$defs/Expr"
+        },
+        "extensions": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Extension"
+          },
+          "type": "object"
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "name": {
+          "type": "string"
+        },
+        "name_generated": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "expr"
+      ],
+      "type": "object"
+    },
+    "EntityKind": {
+      "enum": [
+        "table",
+        "collection"
+      ],
+      "type": "string"
+    },
+    "Expr": {
+      "description": "Expression as written, plus the target database's canonical form once known.",
+      "properties": {
+        "canonical": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "type": "object"
+    },
+    "Extension": {
+      "description": "Dialect extension; the model only knows the version and the raw JSON.",
+      "properties": {
+        "data": {
+          "description": "Written with the keys of every object sorted, so the files do not depend on whether\n`serde_json` keeps the order of insertion (a dependency of a driver can switch that on)."
+        },
+        "version": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "version",
+        "data"
+      ],
+      "type": "object"
+    },
+    "Field": {
+      "properties": {
+        "children": {
+          "description": "Nested fields of object types.",
+          "items": {
+            "$ref": "#/$defs/Field"
+          },
+          "type": "array"
+        },
+        "comment": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "default": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Expr"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "extensions": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Extension"
+          },
+          "type": "object"
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "meta": {
+          "$ref": "#/$defs/Meta"
+        },
+        "name": {
+          "type": "string"
+        },
+        "nullable": {
+          "default": false,
+          "description": "The value may be an explicit null.",
+          "type": "boolean"
+        },
+        "optional": {
+          "description": "The field may be absent from a record. Distinct from `nullable`: a document can lack\na field or hold `null` in it. Always false in relational dialects, where every\ncolumn is present in every row.",
+          "type": "boolean"
+        },
+        "sensitive": {
+          "description": "The values hold personal or confidential data. Data exports warn when such a field is\nexported without a `mask` rule; nothing is masked on its own.",
+          "type": "boolean"
+        },
+        "type": {
+          "$ref": "#/$defs/LogicalType"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "type"
+      ],
+      "type": "object"
+    },
+    "ForeignKey": {
+      "properties": {
+        "extensions": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Extension"
+          },
+          "type": "object"
+        },
+        "fields": {
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "type": "array"
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "meta": {
+          "$ref": "#/$defs/Meta",
+          "description": "`inferred` for a relationship found in data (document databases): never enforced."
+        },
+        "name": {
+          "type": "string"
+        },
+        "name_generated": {
+          "type": "boolean"
+        },
+        "on_delete": {
+          "$ref": "#/$defs/RefAction"
+        },
+        "on_update": {
+          "$ref": "#/$defs/RefAction"
+        },
+        "target_entity": {
+          "$ref": "#/$defs/Id"
+        },
+        "target_fields": {
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "fields",
+        "target_entity",
+        "target_fields"
+      ],
+      "type": "object"
+    },
+    "Id": {
+      "description": "Stable model id (ULID)",
+      "pattern": "^[0-7][0-9A-HJKMNP-TV-Z]{25}$",
+      "type": "string"
+    },
+    "Index": {
+      "properties": {
+        "extensions": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Extension"
+          },
+          "type": "object"
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "name": {
+          "type": "string"
+        },
+        "name_generated": {
+          "type": "boolean"
+        },
+        "parts": {
+          "items": {
+            "$ref": "#/$defs/IndexPart"
+          },
+          "type": "array"
+        },
+        "predicate": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Expr"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unique": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "parts"
+      ],
+      "type": "object"
+    },
+    "IndexPart": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "field": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "field"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "expr": {
+              "$ref": "#/$defs/Expr"
+            }
+          },
+          "required": [
+            "expr"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "IntBits": {
+      "enum": [
+        16,
+        32,
+        64
+      ],
+      "type": "integer"
+    },
+    "Key": {
+      "properties": {
+        "extensions": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Extension"
+          },
+          "type": "object"
+        },
+        "fields": {
+          "items": {
+            "$ref": "#/$defs/Id"
+          },
+          "type": "array"
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name_generated": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "fields"
+      ],
+      "type": "object"
+    },
+    "LogicalType": {
+      "oneOf": [
+        {
+          "properties": {
+            "kind": {
+              "const": "bool",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "bits": {
+              "$ref": "#/$defs/IntBits"
+            },
+            "kind": {
+              "const": "int",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "bits"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "decimal",
+              "type": "string"
+            },
+            "precision": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "scale": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "precision",
+            "scale"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "bits": {
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "kind": {
+              "const": "float",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "bits"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "text",
+              "type": "string"
+            },
+            "max_len": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "bytes",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "uuid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "date",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "time",
+              "type": "string"
+            },
+            "tz": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "kind",
+            "tz"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "timestamp",
+              "type": "string"
+            },
+            "tz": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "kind",
+            "tz"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "interval",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "json",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "item": {
+              "$ref": "#/$defs/LogicalType"
+            },
+            "kind": {
+              "const": "array",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "item"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "object",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Reference to an enum `TypeDef`.",
+          "properties": {
+            "kind": {
+              "const": "enum",
+              "type": "string"
+            },
+            "type_id": {
+              "$ref": "#/$defs/Id"
+            }
+          },
+          "required": [
+            "kind",
+            "type_id"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "union",
+              "type": "string"
+            },
+            "variants": {
+              "items": {
+                "$ref": "#/$defs/LogicalType"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "kind",
+            "variants"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Purely dialect specific; details live in the extension.",
+          "properties": {
+            "kind": {
+              "const": "native",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Meta": {
+      "properties": {
+        "confidence": {
+          "description": "Detection confidence in 0..=1.",
+          "format": "float",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "origin": {
+          "$ref": "#/$defs/Origin"
+        }
+      },
+      "type": "object"
+    },
+    "Origin": {
+      "enum": [
+        "declared",
+        "inferred"
+      ],
+      "type": "string"
+    },
+    "RefAction": {
+      "enum": [
+        "no_action",
+        "restrict",
+        "cascade",
+        "set_null",
+        "set_default"
+      ],
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "checks": {
+      "items": {
+        "$ref": "#/$defs/Check"
+      },
+      "type": "array"
+    },
+    "comment": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "extensions": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Extension"
+      },
+      "type": "object"
+    },
+    "fields": {
+      "description": "Order is semantic.",
+      "items": {
+        "$ref": "#/$defs/Field"
+      },
+      "type": "array"
+    },
+    "foreign_keys": {
+      "items": {
+        "$ref": "#/$defs/ForeignKey"
+      },
+      "type": "array"
+    },
+    "id": {
+      "$ref": "#/$defs/Id"
+    },
+    "indexes": {
+      "items": {
+        "$ref": "#/$defs/Index"
+      },
+      "type": "array"
+    },
+    "kind": {
+      "$ref": "#/$defs/EntityKind"
+    },
+    "meta": {
+      "$ref": "#/$defs/Meta"
+    },
+    "name": {
+      "type": "string"
+    },
+    "namespace": {
+      "$ref": "#/$defs/Id"
+    },
+    "primary_key": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Key"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "unique_keys": {
+      "items": {
+        "$ref": "#/$defs/Key"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "namespace",
+    "name",
+    "kind"
+  ],
+  "title": "Entity",
+  "type": "object"
+}

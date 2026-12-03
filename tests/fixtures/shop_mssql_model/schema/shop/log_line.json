@@ -1,5 +1,5 @@
 {
-  "$schema": "../../.databee/schemas/entity.schema.json",
+  "$schema": "https://casoon.github.io/databee/schemas/0.1/entity.schema.json",
   "id": "01M8V10MKG600AV69N039ES1VZ",
   "namespace": "01M8V10MD5GA9Q8NN6RTC8XSGK",
   "name": "log_line",

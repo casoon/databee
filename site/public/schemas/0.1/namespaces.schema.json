@@ -1,0 +1,75 @@
+{
+  "$defs": {
+    "Extension": {
+      "description": "Dialect extension; the model only knows the version and the raw JSON.",
+      "properties": {
+        "data": {
+          "description": "Written with the keys of every object sorted, so the files do not depend on whether\n`serde_json` keeps the order of insertion (a dependency of a driver can switch that on)."
+        },
+        "version": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "version",
+        "data"
+      ],
+      "type": "object"
+    },
+    "Id": {
+      "description": "Stable model id (ULID)",
+      "pattern": "^[0-7][0-9A-HJKMNP-TV-Z]{25}$",
+      "type": "string"
+    },
+    "Namespace": {
+      "properties": {
+        "comment": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "extensions": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Extension"
+          },
+          "type": "object"
+        },
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "`schema/namespaces.json`. The bare array form is still accepted on load.",
+  "properties": {
+    "$schema": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "namespaces": {
+      "items": {
+        "$ref": "#/$defs/Namespace"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "namespaces"
+  ],
+  "title": "NamespacesFile",
+  "type": "object"
+}

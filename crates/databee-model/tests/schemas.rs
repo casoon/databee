@@ -66,22 +66,25 @@ fn schema_rejects_invalid_entities() {
 }
 
 #[test]
-fn schema_reference_is_the_first_key_and_relative() {
+fn schema_reference_is_the_first_key_and_published() {
     let (project, _) = project();
     let files = to_files(&with_domain(project)).unwrap();
     let expect = [
         (
             "schema/public/order.json",
-            "../../.databee/schemas/entity.schema.json",
+            "https://casoon.github.io/databee/schemas/0.1/entity.schema.json",
         ),
         (
             "schema/namespaces.json",
-            "../.databee/schemas/namespaces.schema.json",
+            "https://casoon.github.io/databee/schemas/0.1/namespaces.schema.json",
         ),
-        ("schema/types.json", "../.databee/schemas/types.schema.json"),
+        (
+            "schema/types.json",
+            "https://casoon.github.io/databee/schemas/0.1/types.schema.json",
+        ),
         (
             "schema/domains.json",
-            "../.databee/schemas/domains.schema.json",
+            "https://casoon.github.io/databee/schemas/0.1/domains.schema.json",
         ),
     ];
     for (path, reference) in expect {
@@ -131,4 +134,27 @@ fn broken_wrapped_list_reports_a_precise_path() {
         d.json_path.as_deref().unwrap().starts_with("$.types[0]"),
         "{d:?}"
     );
+}
+
+/// `$schema` points to the page; the files there must be the schemas of this version.
+/// After a change to a project file type, `DATABEE_WRITE_SCHEMAS=1` writes them again.
+#[test]
+fn published_schemas_match_this_version() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../site/public/schemas")
+        .join(schema_version());
+    let write = std::env::var_os("DATABEE_WRITE_SCHEMAS").is_some();
+    for (path, text) in schema_files() {
+        let file = dir.join(path.as_str().rsplit('/').next().unwrap());
+        if write {
+            std::fs::create_dir_all(&dir).unwrap();
+            std::fs::write(&file, &text).unwrap();
+        }
+        let published = std::fs::read_to_string(&file).unwrap_or_default();
+        assert!(
+            published == text,
+            "{} is out of date; run DATABEE_WRITE_SCHEMAS=1 cargo test -p databee-model --test schemas",
+            file.display()
+        );
+    }
 }

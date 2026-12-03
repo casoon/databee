@@ -18,7 +18,8 @@ pub use export::{
 pub use files::{
     DOMAINS_PATH, EntityPaths, Files, Loaded, MANIFEST_PATH, NAMESPACES_PATH, NamespacesFile,
     RelativePath, SCHEMAS_DIR, TYPES_PATH, TypesFile, file_stem, from_files, is_entity_file,
-    merge_manifest, parse_entity, render_entity, schema_files, to_files, upgrade,
+    merge_manifest, parse_entity, render_entity, schema_files, schema_url, schema_version,
+    to_files, upgrade,
 };
 #[cfg(feature = "std-idgen")]
 pub use id::SystemIdGen;

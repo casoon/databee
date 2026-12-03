@@ -31,7 +31,7 @@ Only `project.toml` and `schema/` are required; the other folders appear when yo
 
 ## One file per entity
 
-Each entity file names its fields, keys, foreign keys, indexes and checks, and begins with a `$schema` reference to a JSON Schema in `.databee/schemas/`, so editors and agents can validate and complete it. Because each table is its own file, a pull request that touches one table touches one file.
+Each entity file names its fields, keys, foreign keys, indexes and checks, and begins with a `$schema` reference to the JSON Schema published for the databee version, for example `https://casoon.github.io/databee/schemas/0.1/entity.schema.json`, so editors and agents can validate and complete it, also in a fresh clone. databee keeps a copy of the same schemas in `.databee/schemas/`. Because each table is its own file, a pull request that touches one table touches one file.
 
 ## Stable IDs
 

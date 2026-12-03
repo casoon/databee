@@ -21,7 +21,7 @@ use databee_export::{
 };
 use databee_model::{
     DataFormat, Diagnostic, EXPORTS_DIR, Entity, EntityKind, ExportProfile, Id, Project,
-    SchemaKind, Severity, file_stem, schema_files,
+    SchemaKind, Severity, file_stem, schema_files, schema_url,
 };
 use databee_mongodb::MongodbDataReader;
 use databee_mssql::MssqlDataReader;
@@ -50,7 +50,6 @@ pub const OUT_DIR: &str = "out";
 /// Name of the manifest inside the output directory.
 pub const MANIFEST_FILE: &str = "manifest.json";
 
-const SCHEMA_DIRECTIVE: &str = "#:schema ../.databee/schemas/export.schema.json\n";
 const SCHEMA_FILE: &str = ".databee/schemas/export.schema.json";
 
 fn profile_file(name: &str) -> String {
@@ -608,7 +607,7 @@ pub fn save_export_profile(
     let text = if content.starts_with("#:schema") {
         content.to_owned()
     } else {
-        format!("{SCHEMA_DIRECTIVE}{content}")
+        format!("#:schema {}\n{content}", schema_url("export"))
     };
     write_confined(
         project_dir,

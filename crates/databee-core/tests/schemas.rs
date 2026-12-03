@@ -19,7 +19,9 @@ fn save_writes_schemas_and_schema_references() {
         serde_json::from_str::<serde_json::Value>(&text).unwrap();
     }
     let order = fs::read_to_string(dir.path().join("schema/public/order.json")).unwrap();
-    assert!(order.contains("\"$schema\": \"../../.databee/schemas/entity.schema.json\""));
+    assert!(order.contains(
+        "\"$schema\": \"https://casoon.github.io/databee/schemas/0.1/entity.schema.json\""
+    ));
     assert!(open(dir.path()).unwrap().diagnostics.is_empty());
 }
 

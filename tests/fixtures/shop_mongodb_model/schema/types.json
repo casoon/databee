@@ -1,4 +1,4 @@
 {
-  "$schema": "../.databee/schemas/types.schema.json",
+  "$schema": "https://casoon.github.io/databee/schemas/0.1/types.schema.json",
   "types": []
 }

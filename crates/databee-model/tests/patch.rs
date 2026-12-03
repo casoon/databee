@@ -54,7 +54,7 @@ fn replace_add_and_remove_are_applied_and_rendered_canonically() {
     let text = &out.files[&RelativePath::new(ORDER)];
     assert_eq!(
         text.lines().nth(1).unwrap().trim(),
-        "\"$schema\": \"../../.databee/schemas/entity.schema.json\","
+        "\"$schema\": \"https://casoon.github.io/databee/schemas/0.1/entity.schema.json\","
     );
     assert_eq!(
         out.files[&RelativePath::new("schema/public/customer.json")],

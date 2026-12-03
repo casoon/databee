@@ -47,10 +47,21 @@ fn schema_path(kind: &str) -> String {
     format!("{SCHEMAS_DIR}/{kind}.schema.json")
 }
 
-/// Relative reference from the project file of `kind` to its schema.
-fn schema_ref(kind: &str) -> String {
-    let up = if kind == "entity" { "../.." } else { ".." };
-    format!("{up}/{SCHEMAS_DIR}/{kind}.schema.json")
+/// Where the JSON Schemas of every databee version are published.
+pub const SCHEMA_BASE_URL: &str = "https://casoon.github.io/databee/schemas";
+
+/// `major.minor` of this databee version: while it is 0.x, a minor version may change the format.
+pub fn schema_version() -> String {
+    env!("CARGO_PKG_VERSION")
+        .split('.')
+        .take(2)
+        .collect::<Vec<_>>()
+        .join(".")
+}
+
+/// Published URL of the JSON Schema for project files of `kind`, the same from every file.
+pub fn schema_url(kind: &str) -> String {
+    format!("{SCHEMA_BASE_URL}/{}/{kind}.schema.json", schema_version())
 }
 
 /// The JSON Schemas of all project file kinds, at their project paths.
@@ -161,18 +172,18 @@ fn to_json<T: Serialize + ?Sized>(value: &T) -> String {
 }
 
 pub(crate) fn render_namespaces(mut file: NamespacesFile) -> String {
-    file.schema.get_or_insert_with(|| schema_ref("namespaces"));
+    file.schema = Some(schema_url("namespaces"));
     to_json(&file)
 }
 
 pub(crate) fn render_types(mut file: TypesFile) -> String {
-    file.schema.get_or_insert_with(|| schema_ref("types"));
+    file.schema = Some(schema_url("types"));
     to_json(&file)
 }
 
 pub(crate) fn render_domains(domains: &DomainOverlay) -> String {
     to_json(&Stamped {
-        schema: &schema_ref("domains"),
+        schema: &schema_url("domains"),
         inner: domains,
     })
 }
@@ -180,7 +191,7 @@ pub(crate) fn render_domains(domains: &DomainOverlay) -> String {
 /// Canonical text of an entity file, including `$schema`.
 pub fn render_entity(entity: &Entity) -> String {
     to_json(&Stamped {
-        schema: &schema_ref("entity"),
+        schema: &schema_url("entity"),
         inner: entity,
     })
 }
