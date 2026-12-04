@@ -100,7 +100,7 @@ All notable changes to databee are listed here. databee follows
 
 ### Changed
 
-- **Pages:** the project site uses the current shared theme (0.22.1).
+- **Pages:** the project site uses the current shared theme (0.23.1).
 - **Studio:** toolbar and side panel fit narrow windows: the project path shrinks instead of hiding the finding counters, and the side panel width follows the window.
 - **Build:** the minimum supported Rust version is 1.95 (the SQL Server driver needs it).
 
