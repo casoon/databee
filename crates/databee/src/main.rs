@@ -129,8 +129,8 @@ enum Command {
     },
     /// Derive a project for another dialect from this one (model, mapping and conversion report).
     Transform {
-        /// Target dialect: postgres, mysql (also MariaDB), sqlite or mongodb.
-        #[arg(long, value_enum)]
+        /// Target dialect: postgres, mysql (also MariaDB), sqlite or mongodb. SQL Server is not a target; `generate ddl --dialect mssql` writes T-SQL.
+        #[arg(long, value_enum, hide_possible_values = true)]
         to: DialectArg,
         /// Directory of the new project; it must be missing, empty or an earlier result of `transform`.
         #[arg(long)]
@@ -207,7 +207,8 @@ enum MigrateCommand {
 enum AnalyzeCommand {
     /// The conversion report for a target dialect, without writing anything.
     Compatibility {
-        #[arg(long, value_enum)]
+        /// Target dialect: postgres, mysql (also MariaDB), sqlite or mongodb. SQL Server is not a target; `generate ddl --dialect mssql` writes T-SQL.
+        #[arg(long, value_enum, hide_possible_values = true)]
         to: DialectArg,
         /// Mapping decisions (default: `mappings/<source>-to-<target>.toml` of the project).
         #[arg(long)]

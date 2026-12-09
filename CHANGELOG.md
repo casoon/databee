@@ -121,3 +121,4 @@ All notable changes to databee are listed here. databee follows
 - **Studio:** enum types are shown with their namespace in the type picker when the project has several namespaces.
 - **Studio:** the macOS app bundle builds (minimum macOS 10.15).
 - **Studio:** dialogs mark their check result as out of date when the project changed on disk.
+- **CLI:** the help of `transform` and `analyze compatibility` no longer lists `mssql` as a target dialect and points to `generate ddl --dialect mssql` for T-SQL.
