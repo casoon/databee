@@ -41,6 +41,7 @@ export interface SubmitResult {
 }
 
 export const LAYOUT_SAVE_DELAY_MS = 400;
+const NOTICE_MS = 6000;
 
 export class StudioStore {
   info = $state<ProjectInfo | null>(null);
@@ -53,8 +54,10 @@ export class StudioStore {
   revealId = $state<string | null>(null);
   /** The canvas fits the whole diagram once its nodes are measured (after opening or reloading). */
   fitPending = $state(false);
-  /** The project changed on disk; the banner offers a reload. */
+  /** The project changed on disk while an edit is open; the banner offers a reload. */
   external = $state<Change | null>(null);
+  /** Short non-blocking notice after the project was reloaded automatically. */
+  notice = $state<string | null>(null);
   error = $state<string | null>(null);
   busy = $state(false);
   selectedField = $state<string | null>(null);
@@ -101,6 +104,7 @@ export class StudioStore {
   #pending: Record<string, Pos> = {};
   #schedule = debounce(() => void this.flush(), LAYOUT_SAVE_DELAY_MS);
   #unlisten: (() => void) | undefined;
+  #noticeTimer: ReturnType<typeof setTimeout> | undefined;
 
   /** Opens the project given on the command line, if there is one. */
   async start(): Promise<void> {
@@ -126,12 +130,29 @@ export class StudioStore {
       this.fitPending = true;
       await this.#load();
       this.#unlisten?.();
-      this.#unlisten = await api.onProjectChanged((c) => (this.external = c));
+      this.#unlisten = await api.onProjectChanged((c) => void this.#changedOutside(c));
     } catch (e) {
       this.error = String(e);
     } finally {
       this.busy = false;
     }
+  }
+
+  /** An edit is open (dialog or confirmation): the project must not be reloaded under the user. */
+  get editing(): boolean {
+    return this.#dialog !== null || this.confirm !== null;
+  }
+
+  async #changedOutside(c: Change): Promise<void> {
+    if (this.editing) {
+      this.external = c;
+      return;
+    }
+    await this.reload();
+    if (this.error) return;
+    this.notice = 'Reloaded: project changed on disk';
+    clearTimeout(this.#noticeTimer);
+    this.#noticeTimer = setTimeout(() => (this.notice = null), NOTICE_MS);
   }
 
   /** Reads schema, findings and layout again (also after a change from outside). */
@@ -302,7 +323,9 @@ export class StudioStore {
     if (!canApprove(show, typed)) return { ok: false, message: 'The plan cannot be approved yet.' };
     try {
       const a = approvalArgs(show, typed);
-      await (await getApi()).planApprove(a.name, a.shownHash, a.typedName);
+      const api = await getApi();
+      await api.planApprove(a.name, a.shownHash, a.typedName);
+      if (this.alterReport?.name === show.name) this.alterShow = await api.planShow(show.name);
       return { ok: true, message: `Plan ${show.name} approved.` };
     } catch (e) {
       return { ok: false, message: String(e) };

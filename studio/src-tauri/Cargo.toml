@@ -19,6 +19,10 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 
+[features]
+# Test hook for the App Quality Kit (WebdriverIO); never part of release builds.
+e2e = ["dep:tauri-plugin-wdio", "dep:tauri-plugin-wdio-webdriver"]
+
 [dependencies]
 databee-core = { path = "../../crates/databee-core" }
 databee-model = { path = "../../crates/databee-model" }
@@ -26,6 +30,8 @@ databee-viz = { path = "../../crates/databee-viz" }
 tauri = { version = "2", features = [] }
 tauri-plugin-dialog = "2"
 notify = "8"
+tauri-plugin-wdio = { version = "2.0.0-next.1", optional = true }
+tauri-plugin-wdio-webdriver = { version = "2.0.0-next.1", optional = true }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 

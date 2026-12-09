@@ -160,6 +160,9 @@
       <button onclick={() => store.reload()}>Reload</button>
     </div>
   {/if}
+  {#if store.notice}
+    <div class="toast" role="status">{store.notice}</div>
+  {/if}
   {#if store.conflict}
     <div class="banner conflict" role="alert">
       <span><strong>Conflict.</strong> {store.conflict}</span>
@@ -334,6 +337,19 @@
   .banner.conflict {
     background: var(--databee-error);
     color: var(--databee-node);
+  }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 16px;
+    transform: translateX(-50%);
+    padding: 6px 14px;
+    border-radius: 6px;
+    background: var(--databee-node-head);
+    border: 1px solid var(--databee-line);
+    color: var(--databee-text);
+    pointer-events: none;
+    z-index: 10;
   }
   .banner span {
     flex: 1;

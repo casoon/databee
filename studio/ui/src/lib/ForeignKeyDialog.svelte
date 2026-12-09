@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import DiagList from './DiagList.svelte';
   import Modal from './Modal.svelte';
   import StaleCheck from './StaleCheck.svelte';
@@ -10,9 +11,9 @@
   let {
     store,
     child: childId,
-    childColumn,
-    parent: parentId,
-    parentColumn,
+    childColumn: firstChildColumn,
+    parent: firstParentId,
+    parentColumn: firstParentColumn,
   }: {
     store: StudioStore;
     child: string;
@@ -21,6 +22,10 @@
     parentColumn: string;
   } = $props();
 
+  // The dialog opens with a pair (dragged, or defaults from the side panel); all of it stays editable.
+  let parentId = $state(untrack(() => firstParentId));
+  let childColumn = $state(untrack(() => firstChildColumn));
+  let parentColumn = $state(untrack(() => firstParentColumn));
   const child = $derived(store.schema?.entities.find((e) => e.id === childId));
   const parent = $derived(store.schema?.entities.find((e) => e.id === parentId));
   let onDelete = $state<RefAction>('no_action');
@@ -35,6 +40,12 @@
 
   const ops = $derived(child && parent ? addForeignKeyOps(child, parent, pairs, onDelete, onUpdate) : []);
   const typeOf = (e: typeof child, col: string) => e?.fields.find((f) => f.name === col)?.type_text ?? '';
+
+  function retarget() {
+    const next = store.schema?.entities.find((e) => e.id === parentId);
+    parentColumn = next?.primary_key?.fields[0] ?? next?.fields[0]?.name ?? '';
+    extra = [];
+  }
 
   function addPair() {
     const free = (e: typeof child, taken: string[]) => e?.fields.find((f) => !taken.includes(f.name))?.name ?? '';
@@ -64,15 +75,25 @@
   {#if child && parent}
     <form onsubmit={(e) => (e.preventDefault(), create())}>
     <p>
-      <strong>{nameOf(child)}</strong> references <strong>{nameOf(parent)}</strong>
+      <strong>{nameOf(child)}</strong> references
+      <select aria-label="Target entity" bind:value={parentId} onchange={retarget}>
+        {#each store.schema?.entities ?? [] as e (e.id)}<option value={e.id}>{nameOf(e)}</option>{/each}
+      </select>
     </p>
     <fieldset class="pairs">
       <legend>Column pairs</legend>
       <div class="pair">
-        <span>{nameOf(child)}.{childColumn}</span>
+        <select aria-label="Column of {child.name}, pair 1" bind:value={childColumn}>
+          {#each child.fields as f (f.id)}<option value={f.name}>{f.name} ({f.type_text})</option>{/each}
+        </select>
         <span aria-hidden="true">→</span>
-        <span>{nameOf(parent)}.{parentColumn}</span>
+        <select aria-label="Column of {parent.name}, pair 1" bind:value={parentColumn}>
+          {#each parent.fields as f (f.id)}<option value={f.name}>{f.name} ({f.type_text})</option>{/each}
+        </select>
         <span></span>
+        {#if typeOf(child, childColumn) !== typeOf(parent, parentColumn)}
+          <span class="warn" role="status">Types differ: {typeOf(child, childColumn)} and {typeOf(parent, parentColumn)}</span>
+        {/if}
       </div>
       {#each extra as pair, i (i)}
         <div class="pair">

@@ -16,12 +16,15 @@ export function mockApi(): Api {
   const changed = (revision: string) => emit({ revision, schema_changed: true, layout_changed: false });
   // Console helpers: `__mock.externalChange()` (another tool edits and the banner shows),
   // `__mock.silentChange()` (the same without notice, so the next edit conflicts),
+  // `__mock.relayout()` (the auto layout moves every box, as a new edge can re-layer the graph),
   // `__mock.handBreak()` (a hand edit that breaks the model).
   (globalThis as Record<string, unknown>).__mock = {
     externalChange: () => changed(engine.foreignEdit()),
     silentChange: () => engine.foreignEdit(),
     handBreak: () => changed(engine.handBreak()),
+    relayout: () => ((shift += 900), changed(engine.revision())),
   };
+  let shift = 0;
   const clone = <T>(v: T): T => structuredClone(v);
   return {
     startupProject: async () => fixture.project.path,
@@ -32,7 +35,7 @@ export function mockApi(): Api {
     lint: async () => engine.lint(),
     layoutGet: async () => ({ saved: clone(saved) }),
     layoutAuto: async () => {
-      const auto = clone(fixture.auto);
+      const auto = clone(fixture.auto).map((b) => ({ ...b, x: b.x + shift }));
       const known = new Set(auto.map((b) => b.id));
       // Entities created in the mock get a free spot below the fixture layout.
       const extra = engine.schema().entities.filter((e) => !known.has(e.id));

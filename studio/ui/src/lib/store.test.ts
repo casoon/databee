@@ -66,16 +66,35 @@ describe('StudioStore', () => {
     expect(store.saved.a).toEqual({ x: 5, y: 6 });
   });
 
-  it('shows a banner for a change from outside and clears it on reload', async () => {
+  it('reloads automatically and shows a notice when idle', async () => {
     const { emit } = fakeApi();
     const store = new StudioStore();
     await store.open('/p');
-    emit({ revision: 'new', schema_changed: true, layout_changed: false });
-    expect(store.external?.revision).toBe('new');
     store.fitPending = false;
+    emit({ revision: 'new', schema_changed: true, layout_changed: false });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(store.external).toBeNull();
+    expect(store.notice).toContain('Reloaded');
+    expect(store.fitPending).toBe(false);
+    await vi.advanceTimersByTimeAsync(10000);
+    expect(store.notice).toBeNull();
+  });
+
+  it('keeps the banner and does not reload while a dialog is open', async () => {
+    let loads = 0;
+    const { emit } = fakeApi({ schemaGet: async () => (loads++, fixture.schema as unknown as SchemaView) });
+    const store = new StudioStore();
+    await store.open('/p');
+    const before = loads;
+    store.dialog = { kind: 'entity' };
+    emit({ revision: 'new', schema_changed: true, layout_changed: false });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(store.external?.revision).toBe('new');
+    expect(store.notice).toBeNull();
+    expect(loads).toBe(before);
+    store.dialog = null;
     await store.reload();
     expect(store.external).toBeNull();
-    expect(store.fitPending).toBe(false);
   });
 
   it('reports a failing open instead of throwing', async () => {
@@ -168,6 +187,22 @@ describe('StudioStore editing', () => {
     expect(store.conflict).toContain('changed');
     expect(store.schema!.revision).not.toBe(stale);
     expect(store.schema!.entities.some((e) => e.name === 'article')).toBe(false);
+  });
+
+  it('refreshes the shown plan after approval', async () => {
+    const store = await opened();
+    const api = mockApi();
+    store.alterReport = { name: 'p1' } as never;
+    const shown = { name: 'p1', approved: true };
+    let approvedCalls = 0;
+    setApi({
+      ...api,
+      planApprove: async () => (approvedCalls++, { name: 'p1', plan_hash: 'h' }),
+      planShow: async () => shown as never,
+    });
+    await store.approve({ name: 'p1', plan_hash: 'h', approved: false, intact: true, steps: [], applicable: true } as never, '');
+    expect(approvedCalls).toBe(1);
+    expect(store.alterShow).toEqual(shown);
   });
 
   it('shows the core diagnostic when undo is refused, else "Nothing to undo."', async () => {

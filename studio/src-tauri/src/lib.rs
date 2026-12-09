@@ -141,11 +141,31 @@ fn plan_approve(
     session.plan_approve(&name, &shown_hash, typed_name.as_deref())
 }
 
+fn startup_path() -> Option<String> {
+    let arg = std::env::args().nth(1);
+    #[cfg(feature = "e2e")]
+    let arg = arg.or_else(|| std::env::var("DATABEE_STUDIO_PROJECT").ok());
+    arg
+}
+
 pub fn run() {
-    tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    #[cfg(feature = "e2e")]
+    let builder = builder
+        .plugin(tauri_plugin_wdio::init())
+        .plugin(tauri_plugin_wdio_webdriver::init())
+        .setup(|app| {
+            // Granted only in e2e builds; capabilities/default.json stays minimal.
+            use tauri::Manager;
+            app.add_capability(
+                r#"{"identifier":"e2e","windows":["main"],"permissions":["wdio:allow-execute","wdio-webdriver:default"]}"#,
+            )?;
+            Ok(())
+        });
+    builder
         .plugin(tauri_plugin_dialog::init())
         .manage(Session::default())
-        .manage(StartupPath(std::env::args().nth(1)))
+        .manage(StartupPath(startup_path()))
         .invoke_handler(tauri::generate_handler![
             startup_project,
             open_project,

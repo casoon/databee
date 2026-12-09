@@ -57,6 +57,17 @@
 
   const nameMsg = $derived(nameError(name));
 
+  function addForeignKey() {
+    const target = schema.entities.find((e) => e.id !== entity.id) ?? entity;
+    store.dialog = {
+      kind: 'foreign-key',
+      child: entity.id,
+      childColumn: entity.fields[0].name,
+      parent: target.id,
+      parentColumn: target.primary_key?.fields[0] ?? target.fields[0]?.name ?? '',
+    };
+  }
+
   async function run(ops: Parameters<StudioStore['submit']>[0], done?: () => void) {
     if (ops.length === 0) return;
     const result = await store.submit(ops);
@@ -275,7 +286,10 @@
       </li>
     {/each}
   </ul>
-  <p class="hint">Create a foreign key by dragging from a column's handle onto a column of another entity.</p>
+  <p class="row">
+    <button type="button" disabled={store.busy || entity.fields.length === 0} onclick={addForeignKey}>Add foreign key</button>
+  </p>
+  <p class="hint">Or drag from a column's handle onto a column of another entity.</p>
 
   <h3>Checks</h3>
   <ul>

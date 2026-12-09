@@ -29,11 +29,9 @@ Without the app, the command says so and exits.
 - **Editing.** Entities, columns, primary and unique keys, indexes, foreign keys (also over several columns), enum types, check constraints and namespaces are edited in the side panel. Dragging from a column handle onto a column of another entity creates a foreign key with `ON DELETE` and `ON UPDATE` choices.
 - **Every edit is a changeset.** It is checked with a dry run first. `Delete` asks for confirmation and names the foreign keys of other entities that go with the selection. Undo takes back the last step, also after a restart.
 - **Findings.** Shown at the entity, at the column and in a list, with an Apply fix button where a fix exists.
-- **Outside changes.** If the project changes on disk, a banner offers a reload. An edit rejected because the project changed meanwhile shows a conflict notice and is not retried.
-- **DDL, snapshots, ALTER preview.** A DDL view with a copy button, named snapshots, and an ALTER preview from a snapshot with lock, rewrite and destructive flags. A destructive plan is approved in a dialog that shows steps, risks and hash and asks for the plan name.
+- **Outside changes.** If the project changes on disk, it reloads at once with a short notice. While a dialog is open, a banner with a Reload button appears instead, and a submit from the stale state is rejected as a conflict. An edit rejected because the project changed meanwhile shows a conflict notice and is not retried.
+- **DDL, snapshots, ALTER preview.** A DDL view with a copy button, named snapshots, and an ALTER preview from a snapshot with lock, rewrite and destructive flags. A destructive plan is approved in a dialog that shows steps, risks and hash and asks for the plan name; after approval the shown plan refreshes.
 - **Keyboard.** Entities and foreign keys can be focused, and Enter or Space opens one in the side panel.
-
-Editing is not complete yet; the changelog lists what exists.
 
 ## Try the interface without Tauri
 
