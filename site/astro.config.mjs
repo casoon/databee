@@ -9,6 +9,7 @@ export default defineConfig({
   integrations: [
     casoonPages({
       name: 'databee',
+      casoon: { path: '/datenbank-entwicklung/', label: 'Datenbank-Entwicklung' },
       description:
         'Design databases as files you can diff, validate and review: PostgreSQL first, with CLI, MCP server and a visual editor.',
       tagline: 'Database design as reviewable files',
