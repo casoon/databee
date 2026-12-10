@@ -7,6 +7,7 @@ All notable changes to databee are listed here. databee follows
 
 ### Added
 
+- **Pages:** a German start page and a FAQ on the start page.
 - **CLI:** coloured, grouped output for lint/validate, plan and migration views via runemark; `--color auto|always|never` controls it, `NO_COLOR` is honoured, and `--json`, `--format json|sarif` and generated artifacts never contain colour codes.
 - **CLI:** `databee init` creates a project, `databee inspect` summarizes it and reports diagnostics, and `--json` prints a single machine-readable object for every command.
 - **CLI:** `databee pull` reads a PostgreSQL 15–19 database into the project. Repeated pulls keep model IDs, including for tables and columns renamed in the database. Sequences owned by a column (`serial`, `bigserial`, `smallserial`, `OWNED BY`) are read into the column; all other sequences are reported as `DB-INT-001`.

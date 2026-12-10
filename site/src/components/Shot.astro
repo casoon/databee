@@ -5,12 +5,13 @@ interface Props {
   caption?: string;
   /** On narrow screens the picture keeps a readable size and scrolls sideways. */
   scroll?: boolean;
+  scrollLabel?: string;
 }
-const { caption, scroll = false } = Astro.props;
+const { caption, scroll = false, scrollLabel = 'Screenshot, scrolls sideways on narrow screens' } = Astro.props;
 ---
 
 <figure class="shot">
-  <div class:list={['frame', { scroll }]} tabindex={scroll ? 0 : undefined} role={scroll ? 'region' : undefined} aria-label={scroll ? 'Screenshot, scrolls sideways on narrow screens' : undefined}><slot /></div>
+  <div class:list={['frame', { scroll }]} tabindex={scroll ? 0 : undefined} role={scroll ? 'region' : undefined} aria-label={scroll ? scrollLabel : undefined}><slot /></div>
   {caption && <figcaption set:html={inlineMarkdown(caption)} />}
 </figure>
 

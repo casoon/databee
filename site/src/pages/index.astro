@@ -7,6 +7,7 @@ import {
   CodeBlock,
   Compare,
   ElementList,
+  Faq,
   Features,
   Hero,
   Install,
@@ -21,83 +22,24 @@ import {
 } from '@casoon/pages-theme/components';
 import Base from '@casoon/pages-theme/layouts/Base.astro';
 import { url } from '@casoon/pages-theme/url';
-// Animated SVGs built with castwright from site/captures/hero*.terminal.yaml.
-import heroNarrowSvg from '../../captures/hero-narrow.svg?url';
-import heroSvg from '../../captures/hero.svg?url';
-// Everything below is output of the real binary (site/captures/capture.sh) or screenshots of the
-// real Studio interface (site/captures/studio.mjs).
-import apply1 from '../../captures/out/apply1.txt?raw';
-import changeset from '../../captures/out/changeset.json?raw';
-import codeCsharp from '../../captures/out/code-csharp.txt?raw';
-import codePython from '../../captures/out/code-python.txt?raw';
-import codeRust from '../../captures/out/code-rust.txt?raw';
-import codeTypescript from '../../captures/out/code-typescript.txt?raw';
-import compatLines from '../../captures/out/compat-lines.txt?raw';
-import compatSummary from '../../captures/out/compat-summary.txt?raw';
-import data from '../../captures/out/data.txt?raw';
-import erdDark from '../../captures/out/erd-dark.svg';
-import erdLight from '../../captures/out/erd-light.svg';
-import exportCheck from '../../captures/out/export-check.txt?raw';
-import exportProfile from '../../captures/out/export-profile.toml?raw';
-import fit from '../../captures/out/fit.txt?raw';
-import lint from '../../captures/out/lint.ansi?raw';
-import lintFix from '../../captures/out/lint-fix.ansi?raw';
-import mcp from '../../captures/out/mcp.json';
-import modelDiff from '../../captures/out/model-diff.txt?raw';
-import modelFile from '../../captures/out/model-file.json?raw';
-import plan from '../../captures/out/plan.ansi?raw';
-import undo from '../../captures/out/undo.txt?raw';
-import alterDark from '../assets/studio/alter-dark.png';
-import alterLight from '../assets/studio/alter-light.png';
-import approveDark from '../assets/studio/approve-dark.png';
-import approveLight from '../assets/studio/approve-light.png';
-import canvasDark from '../assets/studio/canvas-dark.png';
-import canvasLight from '../assets/studio/canvas-light.png';
-import ddlDark from '../assets/studio/ddl-dark.png';
-import ddlLight from '../assets/studio/ddl-light.png';
-import entityDark from '../assets/studio/entity-dark.png';
-import entityLight from '../assets/studio/entity-light.png';
-import newEntityDark from '../assets/studio/new-entity-dark.png';
-import newEntityLight from '../assets/studio/new-entity-light.png';
+import Diagram from '../components/Diagram.astro';
 import Shot from '../components/Shot.astro';
 import ThemedImage from '../components/ThemedImage.astro';
-import Diagram from '../components/Diagram.astro';
+import {
+  alterDark, alterLight, apply1, approveDark, approveLight, canvasDark, canvasLight, changeset,
+  codeCsharp, codePython, codeRust, codeTypescript, compatHead, compatCounts, compatLines, data,
+  ddlDark, ddlLight, entityDark, entityLight, erdDark, erdLight, exportCheck, exportProfile,
+  faq, fitRows, heroNarrowSvg, heroSvg, lint, lintFix, mcp, mcpCall, mcpReply, modelDiff,
+  modelFile, plan, profileBlurbs, toolTotal, undo,
+} from '../start-page';
 
-const r = mcp.exchange.reply;
-const mcpReply = `{
-  "applied": ${r.applied},
-  "dry_run": ${r.dry_run},
-  "changed_files": [
-${r.changed_files.map((f) => `    ${JSON.stringify(f)}`).join(',\n')}
-  ],
-  "diagnostics": [
-${r.diagnostics.map((d) => `    ${JSON.stringify(d)}`).join(',\n')}
-  ]
-}`;
-const mcpCall = `schema_apply_changeset  (profile: designer)
-  dry_run: true
-  base_revision: ${mcp.exchange.arguments.base_revision}
-  ops: add_field shop.orders.shipped_at timestamptz NULL`;
-const profileBlurbs: Record<string, string> = {
-  reader: 'Look: summary, validation, diagrams, diff, the model with IDs. The default.',
-  designer: 'Change the model through changesets, and undo.',
-  generator: 'DDL, DBML and code.',
-  planner: 'Snapshots, ALTER plans, transformation, fit, migration plans.',
-  operator: 'Run a plan or migration that a human approved.',
-  exporter: 'Export profiles and runs, within `out/`.',
-};
-const toolTotal = Object.values(mcp.profiles).reduce((n, t) => n + t.length, 0);
-const [compatHead, compatCounts] = compatSummary.trim().split('\n');
-const fitRows = fit
-  .trim()
-  .split('\n')
-  .map((l) => {
-    const m = l.match(/^(\w+): (\d+) \((\w+)\)/)!;
-    return { term: m[1], value: `**${m[2]}** · ${m[3]}` };
-  });
+const alternates = [
+  { lang: 'en' as const, href: url() },
+  { lang: 'de' as const, href: url('de/') },
+];
 ---
 
-<Base>
+<Base lang="en" alternates={alternates}>
   <Hero
     title="Your database design, as files you can trust."
     lead="Read your schema from PostgreSQL, MySQL, SQLite, SQL Server or MongoDB. Edit it visually or with an AI agent. Review every change in git, and ship it as a plan that only a human can approve."
@@ -296,7 +238,7 @@ const fitRows = fit
       <ElementList
         items={Object.entries(mcp.profiles).map(([name, tools]) => ({
           term: name,
-          body: `${profileBlurbs[name]} **${tools.length} tools.**`,
+          body: `${profileBlurbs.en[name]} **${tools.length} tools.**`,
         }))}
       />
       <CodeBlock code={mcpCall} lang="text" title="a real tool call" copy={false} />
@@ -423,6 +365,8 @@ const fitRows = fit
       { title: 'You want an agent to help', body: 'Add the MCP server with the `designer` profile, read the skill, and review the diff it shows you.' },
     ]}
   />
+
+  <Faq items={faq.en} />
 
   <CallToAction
     title="Put your schema in git, where it belongs."

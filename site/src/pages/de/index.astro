@@ -1,0 +1,440 @@
+---
+import {
+  Badge,
+  Badges,
+  Button,
+  CallToAction,
+  CodeBlock,
+  Compare,
+  ElementList,
+  Faq,
+  Features,
+  Hero,
+  Install,
+  Section,
+  SpecList,
+  Split,
+  StatBand,
+  Tabs,
+  Terminal,
+  Tradeoffs,
+  AudienceList,
+} from '@casoon/pages-theme/components';
+import Base from '@casoon/pages-theme/layouts/Base.astro';
+import { url } from '@casoon/pages-theme/url';
+import Diagram from '../../components/Diagram.astro';
+import Shot from '../../components/Shot.astro';
+import ThemedImage from '../../components/ThemedImage.astro';
+import {
+  alterDark, alterLight, apply1, approveDark, approveLight, canvasDark, canvasLight, changeset,
+  codeCsharp, codePython, codeRust, codeTypescript, compatHead, compatCounts, compatLines, data,
+  ddlDark, ddlLight, entityDark, entityLight, erdDark, erdLight, exportCheck, exportProfile,
+  faq, fitRows, heroNarrowSvg, heroSvg, lint, lintFix, mcp, mcpCall, mcpReply, modelDiff,
+  modelFile, plan, profileBlurbs, toolTotal, undo,
+} from '../../start-page';
+
+const alternates = [
+  { lang: 'en' as const, href: url() },
+  { lang: 'de' as const, href: url('de/') },
+];
+---
+
+<Base
+  lang="de"
+  alternates={alternates}
+  description="Datenbankdesign als Dateien, die sich vergleichen, validieren und prüfen lassen: zuerst PostgreSQL, mit CLI, MCP-Server und visuellem Editor."
+>
+  <Hero
+    lang="de"
+    title="Datenbankdesign als Dateien, denen man vertrauen kann."
+    lead="Liest das Schema aus PostgreSQL, MySQL, SQLite, SQL Server oder MongoDB. Bearbeitet wird es visuell oder mit einem KI-Agenten, jede Änderung wird in git geprüft, und ausgeliefert wird sie als Plan, den nur ein Mensch freigeben kann."
+  >
+    <Install
+      label="Installation"
+      commands={[
+        { label: 'cargo', command: 'cargo install --git https://github.com/casoon/databee databee' },
+      ]}
+    />
+    <div class="actions">
+      <Button href={url('docs/getting-started/first-project/')}>Projekt anlegen (englisch)</Button>
+      <Button href="#studio" variant="quiet">databee Studio ansehen ↓</Button>
+    </div>
+    <Badges>
+      <Badge>MIT OR Apache-2.0</Badge>
+      <Badge>vor 1.0</Badge>
+      <Badge>PostgreSQL zuerst</Badge>
+    </Badges>
+    <picture slot="output">
+      <source media="(max-width: 640px)" srcset={heroNarrowSvg} width="460.8" height="422" />
+      <img
+        class="terminal-demo"
+        src={heroSvg}
+        width="561.6"
+        height="422"
+        alt="Terminal: databee lint gibt für das Projekt shop das Urteil Warnung aus (0 Fehler, 1 Warnung, 0 Hinweise), eine Gruppe Warnings mit einem Befund, PG002: Der Fremdschlüssel order_user_fk auf order hat keinen Index, der mit user_id beginnt, und den nächsten Schritt databee lint --fix. databee lint --fix meldet danach keine Befunde und eine Gruppe Applied fixes mit demselben Befund als behoben."
+      />
+    </picture>
+  </Hero>
+
+  <StatBand
+    lang="de"
+    label="databee in Zahlen"
+    items={[
+      { value: '5', label: 'Datenbankfamilien, die in das Modell gelesen werden' },
+      { value: '4', label: 'Sprachen für erzeugten Code' },
+      { value: String(toolTotal), label: 'MCP-Tools in 6 Profilen, standardmäßig nur lesend' },
+      { value: '0', label: 'MCP-Tools, die einen Plan freigeben können' },
+    ]}
+  />
+
+  <Section
+    eyebrow="Das Problem"
+    title="Ein Schema liegt selten an einer Stelle."
+    lead="Es steckt in der laufenden Datenbank, in einem Stapel Migrationsdateien, in einem ER-Diagramm, das im Frühjahr veraltet ist, und in den Köpfen derer, die es gebaut haben. Es zu ändern heißt zu hoffen, dass niemand die Produktion angefasst hat, und ein KI-Assistent mit Zugriff auf die Datenbank ist ein Risiko, dem man vertrauen muss. databee macht ein Modell zur maßgeblichen Quelle: einen Ordner mit JSON-Dateien, den git vergleichen und ein Reviewer lesen kann. Alles andere wird daraus abgeleitet."
+  />
+
+  <Section
+    id="studio"
+    width="wide"
+    eyebrow="databee Studio"
+    title="Das Schema sehen, ändern und mit einem Plan ausliefern."
+    lead="Studio ist der visuelle Editor auf demselben Projektordner, den auch die Kommandozeile nutzt. Nach dem Öffnen liegt das ganze Schema auf einer Zeichenfläche, mit den Befunden daneben: Entitäten mit Spalten und Schlüsseln, um die Kästen herum geführte Fremdschlüssel mit Krähenfuß-Markierungen, eine beim Ziehen gespeicherte Position. Jede Änderung ist ein Changeset, das vor dem Schreiben per Dry-Run geprüft wird."
+    links={[{ label: 'Mehr zu Studio (englisch)', href: url('docs/guides/studio/') }]}
+  >
+    <Shot scroll scrollLabel="Screenshot, scrollt auf schmalen Bildschirmen seitwärts" caption="databee Studio an einem Beispielprojekt für Bestellungen. Die beiden Fremdschlüssel ohne Index sind Befunde mit der Schaltfläche Apply fix.">
+      <ThemedImage light={canvasLight} dark={canvasDark} widths={[900, 1200, 1800]} sizes="(max-width: 1240px) 100vw, 1240px" alt="databee Studio an einem Beispielprojekt für Bestellungen: fünf Entitäten auf einer Zeichenfläche mit Spalten, Primär- und Fremdschlüsseln und Fremdschlüssel-Linien mit Krähenfuß-Markierungen. Ein Seitenpanel listet drei Warnungen und zwei Hinweise, zwei davon mit der Schaltfläche Apply fix." />
+    </Shot>
+  </Section>
+
+  <Split
+    eyebrow="Studio · Bearbeiten"
+    title="Im Diagramm bearbeiten, nicht daneben."
+    lead="Eine Entität wird ausgewählt und im Seitenpanel bearbeitet: Spalten, Primär- und Unique-Schlüssel, Indizes, Checks, Enum-Typen und Namensräume. Wer von einem Spaltengriff auf eine Spalte einer anderen Entität zieht, hat einen Fremdschlüssel, mit den Optionen für ON DELETE und ON UPDATE. Beim Löschen werden die Fremdschlüssel anderer Entitäten genannt, die mit entfallen, und Undo nimmt den letzten Schritt zurück, auch nach einem Neustart."
+    points={[
+      'Befunde an der Entität, an der Spalte und in einer Liste, mit Apply fix, wo es eine Korrektur gibt',
+      'Ein Hinweis bietet das Neuladen an, wenn sich das Projekt auf der Platte geändert hat; eine kollidierende Änderung wird nicht wiederholt',
+      'Tastatur: eine Entität oder einen Fremdschlüssel fokussieren, Enter öffnet ihn im Panel',
+    ]}
+    align="start"
+  >
+    <div class="narrow-shot">
+      <Shot>
+        <ThemedImage light={entityLight} dark={entityDark} widths={[368, 736]} sizes="368px" alt="Das Seitenpanel von databee Studio mit ausgewählter Entität order: Name, Kommentar, Befunde, Spalten mit Edit und Drop, Primärschlüssel, Unique-Schlüssel, Indizes und Fremdschlüssel." />
+      </Shot>
+    </div>
+  </Split>
+
+  <Split
+    eyebrow="Studio · Vorschau"
+    reverse
+    title="Erst das SQL lesen, dann den Plan, dann freigeben."
+    lead="Eine DDL-Ansicht zeigt das PostgreSQL, das aus dem Modell entsteht, mit Kopierknopf. Die ALTER-Vorschau vergleicht das Modell mit einem benannten Snapshot und listet jeden Schritt mit der Sperre, die er nimmt; zerstörerische Schritte sind markiert. Die Freigabe öffnet einen Dialog mit den Schritten, den Risiken und dem Hash, und ein zerstörerischer Plan geht erst durch, wenn sein Name eingetippt wurde."
+    points={[
+      'Snapshots mit Namen als Ausgangspunkt eines Plans',
+      'Die Freigabe gilt für genau diesen Hash und führt nichts aus',
+    ]}
+    links={[{ label: 'Sicherheitsmodell (englisch)', href: url('docs/concepts/safety/') }]}
+    align="start"
+  >
+    <div class="stack">
+      <Shot>
+        <ThemedImage light={alterLight} dark={alterDark} widths={[640, 1026]} sizes="(max-width: 900px) 100vw, 580px" alt="Der Dialog ALTER-Vorschau von databee Studio: ein Plan aus zwei Schritten, einer als zerstörerisch markiert, mit der Sperre jedes Schritts, dem Plan-Hash und der Schaltfläche Review and approve." />
+      </Shot>
+      <Shot caption="Screenshots der echten Oberfläche, aufgenommen gegen das Mock-Backend von Studio: Der Plan-Hash ist ein Platzhalter.">
+        <ThemedImage light={approveLight} dark={approveDark} widths={[640, 1026]} sizes="(max-width: 900px) 100vw, 580px" alt="Der Dialog Approve plan von databee Studio: die Risiken (ein zerstörerischer Schritt, eine ACCESS-EXCLUSIVE-Sperre), die zwei Schritte, der Plan-Hash und ein Feld, das den Plannamen verlangt, bevor ein zerstörerischer Plan freigegeben werden kann." />
+      </Shot>
+    </div>
+  </Split>
+
+  <Split
+    eyebrow="Studio · DDL"
+    title="Das SQL, bevor es irgendwo existiert."
+    lead="Die DDL-Ansicht gibt das ganze Modell als PostgreSQL aus, mit demselben Generator wie `databee generate ddl`; was kopiert wird, ist also das, was die Kommandozeile schreibt."
+  >
+    <Shot>
+      <ThemedImage light={ddlLight} dark={ddlDark} widths={[640, 1026]} sizes="(max-width: 900px) 100vw, 580px" alt="Der Dialog PostgreSQL DDL von databee Studio: neun Anweisungen, beginnend mit CREATE TYPE für das Enum order_status und CREATE TABLE für audit_log, customer und order, mit Schaltfläche Copy." />
+    </Shot>
+  </Split>
+
+  <Section
+    width="wide"
+    eyebrow="Diagramme"
+    title="Ein ER-Diagramm, das nicht veralten kann."
+    lead="databee zeichnet das Diagramm aus den Modelldateien, es zeigt also immer das vorhandene Schema. Die Ausgabe ist deterministisches SVG oder HTML: Dasselbe Modell ergibt dieselben Bytes, ein Diagramm lässt sich also einchecken und prüfen. Dazu helle, dunkle und Druck-Themes, eine Fokusansicht um eine Tabelle, eine Übersicht für große Schemata und eine Diff-Ansicht, die markiert, was sich seit einem Snapshot geändert hat. Mermaid, Graphviz DOT und DBML sind ein Befehl entfernt."
+    links={[{ label: 'Ein Diagramm zeichnen (englisch)', href: url('docs/getting-started/render-a-diagram/') }]}
+  >
+    <Shot caption="`databee visualize render --format svg`, ausgeführt am Bestellmodell der Testsuite: Entitäten nach Namensraum gruppiert, Schlüssel und Indizes markiert, Kardinalitäten als Krähenfuß.">
+      <ThemedImage light={erdLight} dark={erdDark} widths={[1280]} sizes="(max-width: 1240px) 100vw, 1240px" alt="Entity-Relationship-Diagramm des Modells shop, gezeichnet von databee: eine Gruppe Catalog mit tags, product_tags und products und eine Gruppe Sales mit customers, orders, order_items und customer_profiles, mit Primärschlüsseln, Fremdschlüsseln, Unique-Schlüsseln und Krähenfuß-Linien." />
+    </Shot>
+  </Section>
+
+  <Split
+    eyebrow="Lint und Validierung"
+    index="01"
+    reverse
+    title="Fehler gefunden, bevor die Datenbank sie sieht."
+    lead="Die Validierung prüft Projektdateien und Modell; Lint wendet PostgreSQL-Best-Practices an, etwa einen fehlenden Index hinter einem Fremdschlüssel, eine Tabelle ohne Primärschlüssel, Zeitstempel ohne Zeitzone oder Bezeichner, die PostgreSQL stillschweigend kürzen würde. Sichere Korrekturen sind ein Flag entfernt, und eine angewendete Korrektur ist ein Undo-Schritt."
+    points={[
+      'Schweregrade und Unterdrückungen (mit Pflichtbegründung) stehen in `project.toml`',
+      'Text-, JSON- und SARIF-Ausgabe für CI, und `--fail-on` für den Exit-Code',
+      'Befunde nennen die Datei und den JSON-Pfad des fehlerhaften Werts',
+    ]}
+    links={[{ label: 'Validieren und linten (englisch)', href: url('docs/getting-started/validate-and-lint/') }]}
+  >
+    <div class="wrap-term"><Terminal title="databee lint, dann lint --fix" dots ansi={`$ databee lint\n${lint}\n$ databee lint --fix\n${lintFix}`} /></div>
+  </Split>
+
+  <Split
+    eyebrow="Changesets und Undo"
+    index="02"
+    title="Jede Änderung prüfbar, ganz oder gar nicht."
+    lead="Das Modell ist eine JSON-Datei je Tabelle mit stabilen IDs: Ein Pull Request, der eine Tabelle berührt, berührt eine Datei, und eine Umbenennung ist eine Umbenennung, kein Drop und Create. Eine Änderung ist ein Changeset, das als Ganzes validiert und atomar geschrieben wird, oder es ändert nichts. Das letzte lässt sich zurücknehmen."
+    points={[
+      'Eine veraltete Revision wird abgewiesen; Mensch, Studio und Agent können sich nicht gegenseitig überschreiben',
+      '`--dry-run` zeigt, was sich ändern würde, ohne zu schreiben',
+      'Native Eigenschaften der Quelldatenbank bleiben im Modell erhalten',
+    ]}
+    links={[{ label: 'Changesets und Undo (englisch)', href: url('docs/concepts/changesets-and-undo/') }, { label: 'Modelldateien (englisch)', href: url('docs/concepts/model-files/') }]}
+  >
+    <Tabs
+      label="Modelldatei, Changeset, Diff"
+      tabs={[
+        { id: 'file', label: 'Modelldatei' },
+        { id: 'cs', label: 'Changeset' },
+        { id: 'diff', label: 'Der Diff' },
+        { id: 'undo', label: 'Undo' },
+      ]}
+    >
+      <div slot="file"><CodeBlock code={modelFile} lang="json" title="schema/shop/customers.json" copy={false} /></div>
+      <div slot="cs"><CodeBlock code={changeset} lang="json" title="changeset.json" copy={false} /></div>
+      <div slot="diff"><CodeBlock code={modelDiff} lang="diff" title="schema/shop/orders.json" copy={false} /></div>
+      <div slot="undo"><Terminal title="databee changeset apply, databee undo" ansi={`$ databee changeset apply changeset.json\n${apply1}\n$ databee undo\n${undo}`} /></div>
+    </Tabs>
+  </Split>
+
+  <Split
+    eyebrow="Sichere ALTER-Pläne"
+    index="03"
+    reverse
+    title="Änderungen an der Produktion, mit aufgeschriebenen Risiken."
+    lead="databee vergleicht zwei Zustände des Modells und schreibt einen ALTER-Plan für PostgreSQL: sperrenarme Schritte, jeder Schritt mit der Sperre markiert, die er nimmt, zerstörerische Schritte gekennzeichnet. Der Plan hat einen Hash. Er läuft erst, nachdem ein Mensch genau diesen Hash in einem Terminal freigegeben hat; wird der Plan bearbeitet, verfällt die Freigabe. Ein unterbrochener Lauf setzt nach dem letzten abgeschlossenen Schritt fort."
+    points={[
+      'Die Freigabe hat kein `--yes`-Flag und liegt außerhalb des Projekts',
+      'Vor dem Lauf wird die Datenbank gegen das Quellmodell des Plans geprüft',
+      'Danach wird die Datenbank mit dem Zielmodell verglichen',
+    ]}
+    links={[{ label: 'Sicherheitsmodell (englisch)', href: url('docs/concepts/safety/') }, { label: 'CLI-Ablauf (englisch)', href: url('docs/guides/cli-workflow/') }]}
+  >
+    <div class="wrap-term"><Terminal title="databee plan show ship-orders" dots ansi={`$ databee plan show ship-orders\n${plan}`} /></div>
+  </Split>
+
+  <Split
+    eyebrow="KI-Agenten über MCP"
+    index="04"
+    title="Den Agenten entwerfen lassen. Ihn nie entscheiden lassen."
+    lead="`databee mcp serve` gibt einem KI-Client dieselben Operationen wie die CLI, aufgeteilt in Profile. Das Standardprofil liest nur. Das Modell ändern, Generieren, Planen, Ausführen und Exportieren sind getrennte Profile, die einzeln zugeschaltet werden, und Tools außerhalb davon existieren für den Agenten nicht. Kein Tool kann einen Plan freigeben, kein Tool nimmt eine URL oder ein Passwort, und jede Antwort mit Datenbanktext ist als Daten gekennzeichnet."
+    points={[
+      'Schreibzugriffe bleiben an bekannten Orten: `diagrams/`, `generated/`, `out/`',
+      'Ein Agent-Skill sagt dem Assistenten, welches Tool welche Frage beantwortet',
+      'Funktioniert mit jedem MCP-Client, der einen stdio-Server starten kann',
+    ]}
+    links={[{ label: 'MCP-Server-Anleitung (englisch)', href: url('docs/guides/mcp-server/') }]}
+    align="start"
+  >
+    <div class="stack">
+      <ElementList
+        items={Object.entries(mcp.profiles).map(([name, tools]) => ({
+          term: name,
+          body: `${profileBlurbs.de[name]} **${tools.length} Tools.**`,
+        }))}
+      />
+      <CodeBlock code={mcpCall} lang="text" title="ein echter Tool-Aufruf" copy={false} />
+      <CodeBlock code={mcpReply} lang="json" title="die Antwort: nichts wurde geschrieben" copy={false} wrap />
+    </div>
+  </Split>
+
+  <Section
+    eyebrow="Über Datenbanken hinweg"
+    title="Zwischen Systemen wechseln und erfahren, was nicht überlebt."
+    lead="databee liest PostgreSQL, MySQL, MariaDB, SQLite, SQL Server und MongoDB in dasselbe Modell und behält deren native Eigenschaften. Es wandelt ein Modell in einen anderen Dialekt um, wobei jede Umwandlung markiert ist, und migriert die Daten nach PostgreSQL mit Plan, Freigabe und anschließender Verifikation."
+    links={[{ label: 'Migrationen und Transformation (englisch)', href: url('docs/guides/migrations-and-transformation/') }, { label: 'Capability-Matrix (englisch)', href: url('docs/concepts/capability-matrix/') }]}
+  >
+    <div class="cross">
+      <div>
+        <p class="cross-head">{compatHead}</p>
+        <p class="cross-counts">{compatCounts.trim()}</p>
+        <CodeBlock code={compatLines} lang="text" title="vier der Befunde" copy={false} wrap />
+      </div>
+      <div>
+        <p class="cross-head">Wo würde dieses Modell am besten passen?</p>
+        <p class="cross-counts">Der Befehl analyze fit bewertet das Modell für fünf Systeme, mit der Begründung jedes Abzugs.</p>
+        <SpecList items={fitRows} />
+      </div>
+    </div>
+  </Section>
+
+  <Split
+    eyebrow="Codegenerierung"
+    index="05"
+    reverse
+    title="Modelle in der eigenen Sprache, aus derselben Quelle."
+    lead="Rust mit sqlx, TypeScript mit Drizzle, Python mit SQLAlchemy 2.0 und C# mit EF Core, aus dem Modell erzeugt und bei jedem Lauf identisch. Was eine Bibliothek nicht ausdrücken kann, etwa eine Check-Constraint oder ein partieller Index, wird am Objekt gemeldet, statt stillschweigend zu entfallen."
+    links={[{ label: 'Codegenerierung (englisch)', href: url('docs/guides/codegen/') }]}
+  >
+    <Tabs
+      label="Erzeugter Code"
+      tabs={[
+        { id: 'rust', label: 'Rust' },
+        { id: 'ts', label: 'TypeScript' },
+        { id: 'py', label: 'Python' },
+        { id: 'cs', label: 'C#' },
+      ]}
+    >
+      <div slot="rust"><CodeBlock code={codeRust} lang="rust" title="shop.rs" label="sqlx" copy={false} /></div>
+      <div slot="ts"><CodeBlock code={codeTypescript} lang="typescript" title="schema.ts" label="Drizzle" copy={false} /></div>
+      <div slot="py"><CodeBlock code={codePython} lang="python" title="models.py" label="SQLAlchemy 2.0" copy={false} wrap /></div>
+      <div slot="cs"><CodeBlock code={codeCsharp} lang="csharp" title="Customers.cs" label="EF Core" copy={false} /></div>
+    </Tabs>
+  </Split>
+
+  <Split
+    eyebrow="Exporte und Testdaten"
+    index="06"
+    title="Realistische Daten ohne die echten Daten."
+    lead="Ein Export-Profil schreibt Zeilen und Schema-Artefakte reproduzierbar aus einer konsistenten, lesenden Transaktion. Eine Teilmenge, die jede Referenz erhält, personenbezogene Spalten mit Fake-Werten maskiert, die Typ und Länge behalten, oder ganz ohne Datenbank synthetische Zeilen aus dem Modell: Fremdschlüssel, Unique-Schlüssel, Enums und einfache Checks gelten, und derselbe Seed ergibt dieselben Bytes."
+    points={[
+      'CSV, NDJSON und SQL-Inserts; das Manifest nennt je Datei ein SHA-256',
+      'Als `sensitive` markierte Felder warnen beim Export ohne Maske, `--strict` bricht ab',
+      'Das Maskierungsgeheimnis wird aus der Umgebung gelesen und nie geschrieben',
+    ]}
+    links={[{ label: 'Exporte und Testdaten (englisch)', href: url('docs/guides/exports-and-test-data/') }]}
+    align="start"
+  >
+    <div class="stack">
+      <CodeBlock code={exportProfile} lang="toml" title="exports/masked.toml" copy={false} />
+      <Terminal title="databee export check masked" ansi={`$ databee export check masked\n${exportCheck}`} />
+      <CodeBlock code={data} lang="text" title="databee generate data --rows 3 --seed 1 --format csv" copy={false} />
+    </div>
+  </Split>
+
+  <Section
+    width="wide"
+    eyebrow="Wie es zusammenhängt"
+    title="Ein Modell in der Mitte."
+    lead="Datenbanken, Menschen und Agenten speisen das Modell. Prüfungen, Diagramme, SQL, Code und Pläne kommen daraus. CLI, MCP-Server und Studio sind drei Zugänge zu denselben Operationen."
+    links={[{ label: 'Konzepte in der Doku (englisch)', href: url('docs/concepts/model-files/') }]}
+  >
+    <Diagram name="how-it-works" format="svg" narrow={{ width: 560, height: 1000 }} />
+  </Section>
+
+  <AudienceList
+    heading="Für wen"
+    items={[
+      { title: 'Backend-Teams', body: 'Das Schema liegt im Repository, Tabellenänderungen werden wie Code geprüft, und Modelle in der eigenen Sprache werden daraus erzeugt, statt zweimal geschrieben.' },
+      { title: 'Datenbankverantwortliche, die Änderungen prüfen', body: 'Ein ALTER-Plan mit aufgelisteten Sperren und zerstörerischen Schritten wird gelesen und genau ein Hash freigegeben, statt ein Migrationsskript zu lesen und zu hoffen.' },
+      { title: 'Teams mit KI-Assistenten', body: 'Ein Agent schlägt über einen standardmäßig nur lesenden Server Schemaänderungen vor, validiert sie und zeigt den Diff. Er kann nichts freigeben oder ausführen, was nicht erlaubt wurde.' },
+      { title: 'Beratung und Migrationsprojekte', body: 'Eine unbekannte Datenbank wird als Dateien übernommen, vor dem Start ist sichtbar, was ein Wechsel nach PostgreSQL verliert, und migriert wird mit Plan und Verifikation.' },
+    ]}
+  />
+
+  <Compare
+    title="Vorher und mit databee"
+    columns={[{ title: 'Ohne', label: 'Schema in der Datenbank und in Migrationen' }, { title: 'Mit databee', label: 'Schema als prüfbare Dateien' }]}
+    highlight={1}
+    rows={[
+      { topic: 'Maßgebliche Quelle', cells: ['Die laufende Datenbank, dazu Migrationsdateien, die voneinander abweichen können', 'Modelldateien in git, eine je Tabelle, mit stabilen IDs'] },
+      { topic: 'Diagramm', cells: ['Eine Zeichnung, die jemand nachpflegen muss', 'Von databee aus dem Modell gezeichnet, bei jedem Lauf dieselben Bytes'] },
+      { topic: 'Eine Schemaänderung', cells: ['Eine handgeschriebene Migration, als SQL geprüft', 'Ein Changeset, der Diff einer Datei, ein ALTER-Plan mit Risiken'] },
+      { topic: 'Ausführung', cells: ['Wer die Zugangsdaten hat', 'Nur ein Plan, den ein Mensch freigegeben hat, für genau diesen Hash'] },
+      { topic: 'KI-Assistenten', cells: ['Zugriff auf die Datenbank oder Copy and Paste', 'Ein profilbasierter MCP-Server, der nichts freigeben kann'] },
+      { topic: 'Wechsel nach PostgreSQL', cells: ['Die Unterschiede in der Produktion entdecken', 'Ein Umwandlungsbericht: exact, equivalent, lossy, manual, unsupported'] },
+    ]}
+  />
+
+  <Tradeoffs
+    eyebrow="Stand"
+    title="Offen darüber, wo es steht."
+    lead="databee ist vor 1.0, und Minor-Versionen können inkompatibel sein. PostgreSQL ist das Referenzsystem. Die anderen Adapter unterstützen, was ihre Capability-Matrix nennt und ein Test an einem echten Server bestätigt, nicht mehr."
+    items={[
+      'ALTER-Pläne und `sql-copy`-Exporte gibt es nur für PostgreSQL.',
+      'SQL Server ist Quelle für Transformation und Migration, nie Ziel.',
+      'Die MongoDB-Struktur wird aus einer Stichprobe abgeleitet: eine Schätzung, kein Schema.',
+      'Studio ist vorerst ein macOS-App-Bundle; andere Plattformen sind nicht geprüft.',
+      'Views, Funktionen, Trigger und Partitionierung werden gemeldet, nicht modelliert.',
+    ]}
+  />
+
+  <Features
+    heading="Dort anfangen, wo man steht"
+    items={[
+      { title: 'Es gibt eine Datenbank', body: '`databee init`, dann `databee pull --connection <profile>`. Modell, Diagramm und Lint-Befunde sind Minuten entfernt.' },
+      { title: 'Es beginnt bei null', body: 'In Studio oder mit Changesets entwerfen, offline validieren und das SQL ohne Server erzeugen.' },
+      { title: 'Ein Agent soll helfen', body: 'Den MCP-Server mit dem Profil `designer` hinzufügen, den Skill lesen und den Diff prüfen, den er zeigt.' },
+    ]}
+  />
+
+  <Faq lang="de" items={faq.de} />
+
+  <CallToAction
+    title="Das Schema in git ablegen, wo es hingehört."
+    href={url('docs/getting-started/first-project/')}
+    label="Projekt anlegen (englisch)"
+  />
+</Base>
+
+<style>
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 24px;
+  }
+  .terminal-demo {
+    display: block;
+    width: 100%;
+    max-width: 720px;
+    height: auto;
+    margin: 0 auto;
+  }
+  .stage-pair {
+    display: grid;
+    gap: 16px;
+  }
+  @media (min-width: 900px) {
+    .stage-pair {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .wrap-term {
+    min-width: 0;
+  }
+  .wrap-term :global(pre) {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .narrow-shot {
+    max-width: 368px;
+    margin-inline: auto;
+  }
+  .stack {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+  }
+  .cross {
+    display: grid;
+    gap: 32px;
+  }
+  @media (min-width: 900px) {
+    .cross {
+      grid-template-columns: 1.4fr 1fr;
+    }
+  }
+  .cross-head {
+    margin: 0 0 4px;
+    font-weight: 600;
+  }
+  .cross-counts {
+    margin: 0 0 16px;
+  }
+</style>
