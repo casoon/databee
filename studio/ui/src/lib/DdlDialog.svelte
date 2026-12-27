@@ -12,6 +12,8 @@
   let failure = $state<string | null>(null);
   let copied = $state(false);
   let copyTimer: ReturnType<typeof setTimeout> | undefined;
+  // For MongoDB the core writes a mongosh script, not SQL.
+  const kind = $derived(store.readOnly ? 'Script' : 'DDL');
 
   onMount(async () => {
     try {
@@ -42,7 +44,7 @@
   }
 </script>
 
-<Modal title="PostgreSQL DDL" wide onclose={() => (store.dialog = null)}>
+<Modal title={store.readOnly ? 'MongoDB script (mongosh)' : 'PostgreSQL DDL'} wide onclose={() => (store.dialog = null)}>
   {#if failure}<p class="error" role="alert">{failure}</p>{/if}
   {#if report}
     <StaleCheck {store} onreload={regenerate} />
@@ -51,10 +53,10 @@
       <p class="bar">
         <span class="muted">{report.statements} statements</span>
         <button type="button" onclick={copy}>{copied ? 'Copied' : 'Copy'}</button>
-        <span class="sr-only" aria-live="polite">{copied ? 'DDL copied to clipboard' : ''}</span>
+        <span class="sr-only" aria-live="polite">{copied ? `${kind} copied to clipboard` : ''}</span>
       </p>
       <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-      <pre class="mono" tabindex="0" role="region" aria-label="DDL">{report.sql}</pre>
+      <pre class="mono" tabindex="0" role="region" aria-label={kind}>{report.sql}</pre>
     {:else}
       <p class="muted">No script: fix the errors above first.</p>
     {/if}

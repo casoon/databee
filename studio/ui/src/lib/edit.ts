@@ -1,7 +1,7 @@
 // What each edit action of the UI turns into: a list of changeset operations. Pure, so the
 // rules are testable without a window; the store sends the result as one changeset.
 
-import { ops, type FieldSpec, type Op, type RefAction } from './changeset';
+import { ops, type FieldSpec, type IndexPartSpec, type Op, type RefAction } from './changeset';
 import { defaultTypeForm, toForm, toLogical, type TypeForm } from './pgTypes';
 import type { EntityView, FieldView, ForeignKeyView, Diagnostic, PlanShow, TypeView } from './types';
 
@@ -151,8 +151,14 @@ export const addUniqueOps = (entity: EntityView, fields: string[], name?: string
   ops.addUnique(entity.id, fields, name?.trim() || undefined),
 ];
 
-export const addIndexOps = (entity: EntityView, fields: string[], unique: boolean, name?: string): Op[] => [
-  ops.addIndex(entity.id, fields, unique, name?.trim() || undefined),
+export const addIndexOps = (
+  entity: EntityView,
+  parts: IndexPartSpec[],
+  unique: boolean,
+  name?: string,
+  predicate?: string,
+): Op[] => [
+  ops.addIndex(entity.id, parts, unique, name?.trim() || undefined, predicate?.trim() || undefined),
 ];
 
 /** A foreign key from `child` to `parent` over one or more column pairs (child column, parent column). */

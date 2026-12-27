@@ -64,7 +64,9 @@
 </script>
 
 <aside aria-label="Project findings">
-  <p class="muted hint">Select an entity to edit it. Add entities with “New entity”.</p>
+  <p class="muted hint">
+    {store.readOnly ? 'Select a collection to see its fields, references and indexes.' : 'Select an entity to edit it. Add entities with “New entity”.'}
+  </p>
 
   <h2>Findings</h2>
   {#if groups.length === 0}
@@ -78,7 +80,7 @@
         Project
       {/if}
     </h3>
-    <DiagList diagnostics={list} onfix={(d) => store.applyFix(d)} compact owner={names.get(entityId) ?? ""} />
+    <DiagList diagnostics={list} onfix={store.readOnly ? undefined : (d) => store.applyFix(d)} compact owner={names.get(entityId) ?? ""} />
   {/each}
 
   <h2 class="sec">Namespaces</h2>
@@ -89,8 +91,9 @@
       {/each}
     </ul>
   {:else}
-    <p class="muted">None yet; the first entity creates <code>public</code>.</p>
+    <p class="muted">{#if store.readOnly}None.{:else}None yet; the first entity creates <code>public</code>.{/if}</p>
   {/if}
+  {#if !store.readOnly}
   <form class="form" onsubmit={(e) => (e.preventDefault(), addNamespace())}>
     <label for="ns-name">New namespace</label>
     <input
@@ -149,6 +152,7 @@
       <p class="row"><button type="submit" disabled={store.busy || !enumReady}>Add enum type</button></p>
     {/if}
   </form>
+  {/if}
 </aside>
 
 <style>

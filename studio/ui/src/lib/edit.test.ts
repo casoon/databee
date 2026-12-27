@@ -146,6 +146,18 @@ describe('changeset building per edit action', () => {
     ]);
   });
 
+  it('adds an expression index with a predicate, keeping the order of the parts', () => {
+    expect(addIndexOps(order, ['status', { expr: 'lower(email)' }], false, ' ', ' total > 0 ')).toEqual([
+      {
+        op: 'add_index',
+        entity: order.id,
+        parts: ['status', { expr: 'lower(email)' }],
+        unique: false,
+        predicate: 'total > 0',
+      },
+    ]);
+  });
+
   it('creates a foreign key from a drag between two columns', () => {
     expect(addForeignKeyOps(order, customer, [['customer_id', 'id']], 'cascade', 'no_action')).toEqual([
       {

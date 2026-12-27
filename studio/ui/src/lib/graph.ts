@@ -1,12 +1,17 @@
 import type { Edge, Node } from '@xyflow/svelte';
-import { type Counts } from './diagnostics';
+import { flatFields, type Counts } from './diagnostics';
 import type { BoxPosition, EntityView, Pos, SchemaView, Severity } from './types';
 
 export interface ColumnData {
   id: string;
+  /** The column's identity, used for handles and keys: the dotted path for an embedded field. */
   name: string;
+  /** What the row shows: the last segment of the path. */
+  label: string;
+  depth: number;
   type: string;
   nullable: boolean;
+  optional: boolean;
   pk: boolean;
   fk: boolean;
   uk: boolean;
@@ -34,15 +39,18 @@ function columns(e: EntityView, severities: Map<string, Severity>, selectedField
   const pk = new Set(e.primary_key?.fields ?? []);
   const fk = new Set(e.foreign_keys.flatMap((f) => f.fields));
   const uk = new Set(e.unique_keys.flatMap((k) => k.fields));
-  return e.fields.map((f) => ({
+  return flatFields(e.fields).map(({ field: f, path, depth }) => ({
     id: f.id,
-    name: f.name,
+    name: path,
+    label: f.name,
+    depth,
     type: f.type_text,
     nullable: f.nullable,
-    pk: pk.has(f.name),
-    fk: fk.has(f.name),
-    uk: uk.has(f.name),
-    severity: severities.get(f.name) ?? null,
+    optional: f.optional ?? false,
+    pk: pk.has(path),
+    fk: fk.has(path),
+    uk: uk.has(path),
+    severity: severities.get(path) ?? null,
     selected: f.id === selectedField,
   }));
 }

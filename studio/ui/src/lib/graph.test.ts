@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { countByEntity, fieldSeverities } from './diagnostics';
+import { countByEntity, fieldSeverities, forField } from './diagnostics';
 import { buildEdges, buildNodes, edgeSides, handleId, NODE_WIDTH, parseHandle, routerInput } from './graph';
 import fixture from './mock/fixture.json';
+import mongoFixture from './mock/fixture-mongodb.json';
 import type { BoxPosition, Diagnostic, SchemaView } from './types';
 
 const schema = fixture.schema as unknown as SchemaView;
@@ -97,6 +98,50 @@ describe('buildEdges', () => {
     const edge = buildEdges(schema, nodes).find((e) => e.id === order.foreign_keys[0].id)!;
     expect(edge.sourceHandle).toBe(handleId('source', 'customer_id', 'r'));
     expect(edge.targetHandle).toBe(handleId('target', 'id', 'l'));
+  });
+});
+
+describe('embedded fields', () => {
+  const mongo = mongoFixture.schema as unknown as SchemaView;
+  const orders = mongo.entities.find((e) => e.name === 'orders')!;
+  const products = mongo.entities.find((e) => e.name === 'products')!;
+  const nodes = buildNodes(mongo, {}, mongoFixture.auto, new Map());
+  const node = nodes.find((n) => n.id === orders.id)!;
+
+  it('are rows of their collection, indented and identified by their dotted path', () => {
+    const row = node.data.columns.find((c) => c.name === 'items.product_id')!;
+    expect(row).toMatchObject({ label: 'product_id', depth: 1, fk: true });
+    expect(node.data.columns.find((c) => c.name === 'shipping.address.city')).toMatchObject({ depth: 2 });
+    expect(node.data.columns.find((c) => c.name === 'shipping')).toMatchObject({ depth: 0, optional: true });
+  });
+
+  it('carry the edge of a reference, and the router counts every row', () => {
+    const edges = buildEdges(mongo, nodes);
+    const fk = orders.foreign_keys.find((f) => f.fields[0] === 'items.product_id')!;
+    const i = edges.findIndex((e) => e.id === fk.id);
+    expect(edges[i].target).toBe(products.id);
+    expect(parseHandle(edges[i].sourceHandle)!.column).toBe('items.product_id');
+    const input = routerInput(nodes, edges);
+    const n = nodes.indexOf(node);
+    expect(input.boxes[n].h).toBe(40 + 24 * node.data.columns.length + 8);
+    const row = node.data.columns.findIndex((c) => c.name === 'items.product_id');
+    expect(input.edges[i].child_y).toBe(input.boxes[n].y + 40 + 24 * row + 12);
+  });
+});
+
+describe('findings on embedded fields', () => {
+  const mongo = mongoFixture.schema as unknown as SchemaView;
+  const orders = mongo.entities.find((e) => e.name === 'orders')!;
+  const i = orders.fields.findIndex((f) => f.name === 'items');
+
+  it('are found by the dotted path, by target or by JSON path', () => {
+    const base = { rule_id: 'X', severity: 'warning' as const, message: 'm' };
+    const byTarget: Diagnostic = { ...base, target: orders.fields[i].children![0].id };
+    const byPath: Diagnostic = { ...base, target: orders.id, json_path: `$.fields[${i}].children[0].type` };
+    for (const d of [byTarget, byPath]) {
+      expect(forField(mongo, [d], orders.id, 'items.product_id')).toEqual([d]);
+      expect(forField(mongo, [d], orders.id, 'items')).toEqual([]);
+    }
   });
 });
 

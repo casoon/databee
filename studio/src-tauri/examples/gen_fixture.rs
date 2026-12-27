@@ -1,7 +1,11 @@
 //! Writes the fixture of the browser mock (`pnpm dev:mock`) from a real databee project:
-//! the order design, built through changesets and read through the Studio session.
+//! the order design, built through changesets and read through the Studio session. With the
+//! argument `mongodb` it writes the fixture of the imported MongoDB design instead.
 //!
 //! `cargo run --example gen_fixture > ../ui/src/lib/mock/fixture.json`
+//! `cargo run --example gen_fixture mongodb > ../ui/src/lib/mock/fixture-mongodb.json`
+
+use std::path::Path;
 
 use databee_core::{Changeset, init};
 use databee_studio_lib::session::Session;
@@ -11,8 +15,47 @@ fn int(bits: u32) -> Value {
     json!({"kind": "int", "bits": bits})
 }
 
+fn copy(from: &Path, to: &Path) {
+    std::fs::create_dir_all(to).expect("create directory");
+    for entry in std::fs::read_dir(from).expect("read directory") {
+        let path = entry.expect("directory entry").path();
+        let target = to.join(path.file_name().expect("file name"));
+        if path.is_dir() {
+            copy(&path, &target);
+        } else {
+            std::fs::copy(&path, target).expect("copy");
+        }
+    }
+}
+
+/// Prints what the mock serves for the project in `dir`.
+/// `ddl` adds the generated script, for the dialect the mock's stand-in core cannot write.
+fn print(session: &Session, dir: &Path, path: &str, ddl: bool) {
+    let info = session.open(dir, |_| {}).expect("open");
+    let mut out = json!({
+        "project": {"path": path, "name": info.name, "revision": info.revision},
+        "schema": session.schema_get().expect("schema"),
+        "lint": session.lint().expect("lint").diagnostics,
+        "layout": session.layout_get().expect("layout"),
+        "auto": session.layout_auto().expect("auto"),
+    });
+    if ddl {
+        out["ddl"] = json!(session.generate_ddl().expect("ddl"));
+    }
+    println!("{}", serde_json::to_string_pretty(&out).expect("json"));
+}
+
 fn main() {
     let tmp = std::env::temp_dir().join(format!("databee-studio-fixture-{}", std::process::id()));
+    if std::env::args().nth(1).as_deref() == Some("mongodb") {
+        let fixture =
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/shop_mongodb_model");
+        let dir = tmp.join("shop-mongodb");
+        copy(&fixture, &dir);
+        print(&Session::default(), &dir, "/mock/shop-mongodb", true);
+        let _ = std::fs::remove_dir_all(&tmp);
+        return;
+    }
     let dir = tmp.join("orders");
     init(&dir, Some("orders")).expect("init");
     let session = Session::default();
@@ -67,14 +110,6 @@ fn main() {
     let report = session.apply_changeset(changeset).expect("apply");
     assert!(report.applied, "{:?}", report.diagnostics);
 
-    let info = session.open(&dir, |_| {}).expect("reopen");
-    let out = json!({
-        "project": {"path": "/mock/orders", "name": info.name, "revision": info.revision},
-        "schema": session.schema_get().expect("schema"),
-        "lint": session.lint().expect("lint").diagnostics,
-        "layout": session.layout_get().expect("layout"),
-        "auto": session.layout_auto().expect("auto"),
-    });
-    println!("{}", serde_json::to_string_pretty(&out).expect("json"));
+    print(&session, &dir, "/mock/orders", false);
     let _ = std::fs::remove_dir_all(&tmp);
 }

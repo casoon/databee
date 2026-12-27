@@ -27,7 +27,7 @@
 </script>
 
 <Modal title="Snapshot" onclose={() => (store.dialog = null)}>
-  <p class="hint">A snapshot freezes the current model. The ALTER preview compares the model with one.</p>
+  <p class="hint">A snapshot freezes the current model.{store.readOnly ? '' : ' The ALTER preview compares the model with one.'}</p>
   <form onsubmit={(e) => (e.preventDefault(), create())}>
     <label for="snap-name">Name</label>
     <input id="snap-name" bind:value={name} placeholder="optional, e.g. v1" spellcheck="false" autocomplete="off" />

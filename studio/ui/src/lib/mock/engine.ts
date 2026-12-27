@@ -74,7 +74,7 @@ export interface Engine {
   revision(): string;
   schema(): SchemaView;
   lint(): Diagnostic[];
-  apply(changeset: { base_revision: string; ops: Op[]; dry_run?: boolean }): ChangesetReport;
+  apply(changeset: { base_revision: string; ops: Op[]; dry_run?: boolean; group?: string }): ChangesetReport;
   undo(): UndoReport;
   undoStatus(): UndoStatus;
   applyFix(base: string, rule: string, target?: string, path?: string): FixReport;
@@ -94,7 +94,17 @@ export function createEngine(initial: SchemaView, initialRevision: string): Engi
   let state: SchemaView = structuredClone(initial);
   let rev = initialRevision;
   let counter = 0;
-  const history: { schema: SchemaView; rev: string }[] = [];
+  const history: { schema: SchemaView; rev: string; group?: string }[] = [];
+  /** Entry numbers undo would take back: the newest, and the run before it with the same group. */
+  const undoEntries = (): number[] => {
+    const group = history.at(-1)?.group;
+    const out: number[] = [];
+    for (let i = history.length; i > 0; i--) {
+      out.push(i);
+      if (!group || history[i - 2]?.group !== group) break;
+    }
+    return out;
+  };
   const snapshots = new Map<string, SchemaView>();
   const plans = new Map<string, PlanShow>();
   const approved = new Set<string>();
@@ -141,7 +151,7 @@ export function createEngine(initial: SchemaView, initialRevision: string): Engi
         const uniques = [
           e.primary_key?.fields,
           ...e.unique_keys.map((k) => k.fields),
-          ...e.indexes.filter((i) => i.unique).map((i) => i.parts),
+          ...e.indexes.filter((i) => i.unique && !i.predicate).map((i) => i.parts),
         ];
         const unique = uniques.some((k) => k && sameSet(k, fk.fields));
         fk.child_cardinality = unique ? '0..1' : '0..n';
@@ -178,6 +188,11 @@ export function createEngine(initial: SchemaView, initialRevision: string): Engi
       if (seen.has(e.qualified_name))
         out.push(err('DB-VAL-003', `Entity \`${e.qualified_name}\` exists twice`, e.id));
       seen.add(e.qualified_name);
+      const indexNames = new Set<string>();
+      for (const ix of e.indexes) {
+        if (indexNames.has(ix.name)) out.push(err('DB-VAL-003', `Index \`${e.name}.${ix.name}\` exists twice`, ix.id));
+        indexNames.add(ix.name);
+      }
       const names = new Set<string>();
       for (const f of e.fields) {
         if (!f.name.trim()) out.push(err('DB-VAL-009', `A field of \`${e.name}\` has an empty name`, f.id));
@@ -230,9 +245,11 @@ export function createEngine(initial: SchemaView, initialRevision: string): Engi
   }
 
   const covered = (e: EntityView, cols: string[]) =>
-    [e.primary_key?.fields, ...e.unique_keys.map((k) => k.fields), ...e.indexes.map((i) => i.parts)].some(
-      (k) => k && cols.every((c, i) => k[i] === c),
-    );
+    [
+      e.primary_key?.fields,
+      ...e.unique_keys.map((k) => k.fields),
+      ...e.indexes.filter((i) => !i.predicate).map((i) => i.parts),
+    ].some((k) => k && cols.every((c, i) => k[i] === c));
 
   function lint(s: SchemaView): Diagnostic[] {
     const out: Diagnostic[] = [];
@@ -297,8 +314,14 @@ export function createEngine(initial: SchemaView, initialRevision: string): Engi
     return out;
   }
 
-  const commit = (next: SchemaView) => {
-    history.push({ schema: state, rev });
+  /** An index part that is not a column is an expression, written in parentheses. */
+  const indexSql = (e: EntityView, ix: EntityView['indexes'][number], table: string) =>
+    `CREATE ${ix.unique ? 'UNIQUE ' : ''}INDEX "${ix.name}" ON ${table} (${ix.parts
+      .map((p) => (e.fields.some((f) => f.name === p) ? p : `(${p})`))
+      .join(', ')})${ix.predicate ? ` WHERE ${ix.predicate}` : ''}`;
+
+  const commit = (next: SchemaView, group?: string) => {
+    history.push({ schema: state, rev, group });
     state = next;
     rev = fnv(JSON.stringify(next.entities));
   };
@@ -432,13 +455,18 @@ export function createEngine(initial: SchemaView, initialRevision: string): Engi
         }
         case 'add_index': {
           const e = need(find(s, op.entity, labels), `entity ${op.entity}`);
-          key(e, op.parts, null);
+          const parts = (op.parts as (string | { expr: string })[]).map((p) => {
+            if (typeof p === 'string') return key(e, [p], null).fields[0];
+            if (!p.expr.trim()) throw new Reject(err('DB-VAL-009', at('an index expression must not be empty'), e.id));
+            return p.expr;
+          });
+          const words = (op.parts as unknown[]).map((p) => (typeof p === 'string' ? p : 'expr'));
           e.indexes.push({
             id: newId(),
-            name: op.name ?? `${e.name}_${op.parts.join('_')}_idx`,
+            name: op.name ?? `${e.name}_${words.join('_')}_idx`,
             unique: !!op.unique,
-            parts: op.parts,
-            predicate: null,
+            parts,
+            predicate: op.predicate ?? null,
           });
           break;
         }
@@ -588,7 +616,7 @@ export function createEngine(initial: SchemaView, initialRevision: string): Engi
           step(`ALTER TABLE ${q(e)} DROP CONSTRAINT "${o.name}"`, { object: o.id, lock: 'access_exclusive' });
       for (const ix of e.indexes)
         if (!old.indexes.some((x) => x.id === ix.id))
-          step(`CREATE ${ix.unique ? 'UNIQUE ' : ''}INDEX "${ix.name}" ON ${q(e)} (${ix.parts.join(', ')})`, { object: ix.id, lock: 'share_row_exclusive' });
+          step(indexSql(e, ix, q(e)), { object: ix.id, lock: 'share_row_exclusive' });
       for (const fk of e.foreign_keys)
         if (!old.foreign_keys.some((x) => x.id === fk.id))
           step(
@@ -617,7 +645,7 @@ export function createEngine(initial: SchemaView, initialRevision: string): Engi
         const d = [...errors, ...lint(next)];
         if (errors.length) return report(cs.base_revision, !!cs.dry_run, false, labels, d);
         if (cs.dry_run) return report(cs.base_revision, true, false, labels, d);
-        commit(next);
+        commit(next, cs.group);
         return report(cs.base_revision, false, true, labels, d);
       } catch (e) {
         if (e instanceof Reject) return report(cs.base_revision, !!cs.dry_run, false, new Map(), [e.diagnostic]);
@@ -625,16 +653,18 @@ export function createEngine(initial: SchemaView, initialRevision: string): Engi
       }
     },
     undo() {
-      const last = history.pop();
-      if (!last) return { undone: false, history_entry: null, revision: rev, diagnostics: [] };
-      state = last.schema;
-      rev = last.rev;
-      return { undone: true, history_entry: history.length + 1, revision: rev, diagnostics: [] };
+      const entries = undoEntries();
+      if (!history.length)
+        return { undone: false, history_entry: null, history_entries: [], revision: rev, diagnostics: [] };
+      const oldest = history.splice(history.length - entries.length)[0];
+      state = oldest.schema;
+      rev = oldest.rev;
+      return { undone: true, history_entry: entries[0], history_entries: entries, revision: rev, diagnostics: [] };
     },
     undoStatus() {
       if (!history.length)
-        return { available: false, history_entry: null, revision: rev, diagnostics: [err('DB-CHG-003', 'there is no changeset to undo')] };
-      return { available: true, history_entry: history.length, revision: rev, diagnostics: [] };
+        return { available: false, history_entry: null, history_entries: [], revision: rev, diagnostics: [err('DB-CHG-003', 'there is no changeset to undo')] };
+      return { available: true, history_entry: history.length, history_entries: undoEntries(), revision: rev, diagnostics: [] };
     },
     applyFix(base, rule, target) {
       const conflict = stale(base);
@@ -670,7 +700,7 @@ export function createEngine(initial: SchemaView, initialRevision: string): Engi
             `ALTER TABLE "${e.qualified_name.replace('.', '"."')}" ADD CONSTRAINT "${fk.name}" FOREIGN KEY (${fk.fields.join(', ')}) REFERENCES ${fk.target_entity} (${fk.target_fields.join(', ')}) ON DELETE ${fk.on_delete.replace('_', ' ').toUpperCase()} ON UPDATE ${fk.on_update.replace('_', ' ').toUpperCase()};`,
           );
         for (const ix of e.indexes)
-          out.push(`CREATE ${ix.unique ? 'UNIQUE ' : ''}INDEX "${ix.name}" ON "${e.qualified_name.replace('.', '"."')}" (${ix.parts.join(', ')});`);
+          out.push(`${indexSql(e, ix, `"${e.qualified_name.replace('.', '"."')}"`)};`);
       }
       return { statements: out.length, sql: out.join('\n\n') + '\n', diagnostics: [] };
     },

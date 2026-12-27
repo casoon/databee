@@ -2,7 +2,7 @@
 //! command wrappers call one to one.
 
 use std::collections::BTreeMap;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::mpsc;
 use std::time::Duration;
 
@@ -116,6 +116,37 @@ fn changesets_need_the_current_revision_and_undo_restores() {
     assert!(session.undo_status().unwrap().available);
     assert!(session.undo().unwrap().undone);
     assert_eq!(session.revision().unwrap(), before);
+}
+
+#[test]
+fn grouped_changesets_are_undone_in_one_step() {
+    let (_tmp, _dir, session, _rx) = open();
+    let before = session.revision().unwrap();
+    for name in ["email", "phone"] {
+        let mut changeset = cs(
+            &session.revision().unwrap(),
+            json!([{"op": "add_field", "entity": "public.customer",
+                    "field": {"name": name, "type": {"kind": "text"}, "nullable": true}}]),
+        );
+        changeset.group = Some("form".to_owned());
+        assert!(session.apply_changeset(changeset).unwrap().applied);
+    }
+    assert_eq!(session.undo_status().unwrap().history_entries, [3, 2]);
+    assert_eq!(session.undo().unwrap().history_entries, [3, 2]);
+    assert_eq!(session.revision().unwrap(), before);
+}
+
+/// Snapshots the base schema, applies `ops` and returns the steps of the ALTER plan as JSON.
+fn plan_steps(session: &Session, name: &str, ops: Value) -> (usize, Value) {
+    session.snapshot(Some(name)).unwrap();
+    let rev = session.revision().unwrap();
+    assert!(session.apply_changeset(cs(&rev, ops)).unwrap().applied);
+    let alter = session
+        .generate_alter(Some(name), None, &[], Some(name))
+        .unwrap();
+    assert!(alter.applicable, "{alter:?}");
+    let show = serde_json::to_value(session.plan_show(name).unwrap()).unwrap();
+    (alter.destructive, show)
 }
 
 #[test]
@@ -250,6 +281,55 @@ fn ddl_snapshot_alter_show_and_approve() {
     session
         .plan_approve("drop-note", &hash, Some("drop-note"))
         .unwrap();
+
+    renames_are_planned_as_renames();
+}
+
+/// Renames keep the model ID, so the ALTER plan renames instead of dropping and adding. Part of
+/// the test above because `plan_show` reads the configuration directory.
+fn renames_are_planned_as_renames() {
+    let (_tmp, _dir, session, _rx) = open();
+    let rename = json!([
+        {"op": "rename_entity", "entity": "public.customer", "new_name": "client"},
+        {"op": "rename_field", "field": "public.client.note", "new_name": "remark"}
+    ]);
+    let (destructive, show) = plan_steps(&session, "rename", rename);
+    let sql: Vec<&str> = show["steps"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|s| s["sql"].as_str().unwrap())
+        .collect();
+    assert_eq!(destructive, 0, "{sql:?}");
+    assert!(sql.iter().any(|s| s.contains("RENAME TO")), "{sql:?}");
+    assert!(sql.iter().any(|s| s.contains("RENAME COLUMN")), "{sql:?}");
+    assert!(
+        sql.iter()
+            .all(|s| !s.contains("DROP TABLE") && !s.contains("CREATE TABLE")),
+        "{sql:?}"
+    );
+
+    let mixed = json!([
+        {"op": "rename_entity", "entity": "public.client", "new_name": "buyer"},
+        {"op": "drop_field", "field": "public.buyer.remark"}
+    ]);
+    let (destructive, show) = plan_steps(&session, "mixed", mixed);
+    let steps = show["steps"].as_array().unwrap();
+    assert_eq!(destructive, 1, "{steps:?}");
+    for step in steps {
+        let sql = step["sql"].as_str().unwrap();
+        assert_eq!(
+            step["destructive"],
+            sql.contains("DROP COLUMN"),
+            "{steps:?}"
+        );
+    }
+    assert!(
+        steps
+            .iter()
+            .any(|s| s["sql"].as_str().unwrap().contains("RENAME TO")),
+        "{steps:?}"
+    );
 }
 
 #[test]
@@ -292,6 +372,80 @@ fn the_watcher_reports_foreign_changes_but_not_our_own() {
         .recv_timeout(Duration::from_secs(10))
         .expect("layout change reported");
     assert!(change.layout_changed && !change.schema_changed);
+}
+
+#[test]
+fn an_imported_mongodb_project_opens() {
+    fn copy(from: &Path, to: &Path) {
+        std::fs::create_dir_all(to).unwrap();
+        for entry in std::fs::read_dir(from).unwrap() {
+            let path = entry.unwrap().path();
+            let target = to.join(path.file_name().unwrap());
+            if path.is_dir() {
+                copy(&path, &target);
+            } else {
+                std::fs::copy(&path, target).unwrap();
+            }
+        }
+    }
+    let tmp = tempfile::tempdir().unwrap();
+    let dir = tmp.path().join("shop");
+    copy(
+        &Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/shop_mongodb_model"),
+        &dir,
+    );
+    let session = Session::default();
+    session.open(&dir, |_| {}).unwrap();
+
+    let schema = session.schema_get().unwrap();
+    assert_eq!(schema.dialect.as_str(), "mongodb");
+    assert_eq!(schema.entities.len(), 5);
+    session.lint().unwrap();
+    let findings = session.validate().unwrap().diagnostics;
+    assert!(findings.iter().all(|d| !d.is_error()), "{findings:?}");
+    assert_eq!(session.layout_auto().unwrap().len(), 5);
+    assert!(!session.undo_status().unwrap().available);
+}
+
+#[test]
+fn partial_expression_indexes_are_shown_generated_and_dropped() {
+    let (_tmp, _dir, session, _rx) = open();
+    let rev = session.revision().unwrap();
+    let ops = json!([
+        {"op": "add_field", "entity": "public.customer",
+         "field": {"name": "email", "type": {"kind": "text"}, "nullable": true}},
+        {"op": "add_index", "entity": "public.customer", "name": "customer_email_lower",
+         "parts": [{"expr": "lower(email)"}], "predicate": "email IS NOT NULL"}
+    ]);
+    let report = session.apply_changeset(cs(&rev, ops)).unwrap();
+    assert!(report.applied, "{:?}", report.diagnostics);
+
+    let schema = session.schema_get().unwrap();
+    let index = &schema.entities[0].indexes[0];
+    assert_eq!(index.parts, ["lower(email)"]);
+    assert_eq!(index.predicate.as_deref(), Some("email IS NOT NULL"));
+    let sql = session.generate_ddl().unwrap().sql;
+    let create = sql
+        .lines()
+        .find(|l| l.contains("customer_email_lower"))
+        .unwrap_or_else(|| panic!("{sql}"));
+    assert!(create.contains("lower(email)"), "{sql}");
+    assert!(sql.contains("email IS NOT NULL"), "{sql}");
+
+    let drop = json!([{"op": "drop_index", "entity": "public.customer",
+                      "index": index.id.to_string()}]);
+    let report = session
+        .apply_changeset(cs(&session.revision().unwrap(), drop))
+        .unwrap();
+    assert!(report.applied, "{:?}", report.diagnostics);
+    assert!(session.schema_get().unwrap().entities[0].indexes.is_empty());
+    assert!(
+        !session
+            .generate_ddl()
+            .unwrap()
+            .sql
+            .contains("customer_email_lower")
+    );
 }
 
 /// The operation shapes the editor builds (`edit.ts`), against the real core: objects by ID,

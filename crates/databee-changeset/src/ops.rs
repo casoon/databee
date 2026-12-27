@@ -18,6 +18,10 @@ pub struct Changeset {
     /// Check and report, but write nothing.
     #[serde(default)]
     pub dry_run: bool,
+    /// Changesets applied directly after each other with the same group are undone as one
+    /// step.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub group: Option<String>,
 }
 
 impl Changeset {

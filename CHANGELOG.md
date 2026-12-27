@@ -99,6 +99,10 @@ All notable changes to databee are listed here. databee follows
 - **CLI:** `databee migrate` copies a SQL Server database into PostgreSQL with the same plan, approval, resume and verify as for MySQL: `datetimeoffset` values are compared as instants, fractions beyond microseconds are cut by a value rule, a `rowversion` can become a number. `scripts/db-matrix.sh mssql` passes `DATABEE_TEST_CROSS_PG_URL` to the SQL Server run.
 - **MCP:** `schema_transform`, `schema_analyze` and the migration tools accept a SQL Server project or database as the source.
 - **Project format:** a PostgreSQL identity column can carry `identity_start` and `identity_increment`; the DDL writes `START WITH` and `INCREMENT BY`.
+- **Studio:** the side panel adds PostgreSQL indexes on expressions and with a `WHERE` predicate and an optional name, and shows them on existing indexes.
+- **Studio:** creating an entity and the edits of it that directly follow are undone in one step, and the Undo button says how many edits it takes back.
+- **Studio:** MongoDB projects open read-only, with embedded fields and references in the diagram, a collection side panel and the `mongosh` script.
+- **CLI:** a changeset can carry a `group`; `databee undo` and `schema_undo` take back changesets applied directly after each other with the same group in one step and list them in `history_entries`.
 
 ### Changed
 
@@ -129,3 +133,4 @@ All notable changes to databee are listed here. databee follows
 - **Project format:** on case-insensitive file systems (macOS, Windows), writing no longer deletes entity files whose folder or name is spelled in another case than databee writes it.
 - **Project format:** concurrent writes from the CLI, MCP and Studio no longer lose changes: every write locks the project, and `databee pull` writes nothing if the project changed while it read the database.
 - **CLI:** changing the type of a column read from a database with `alter_field` now takes effect in DDL, ALTER plans and code generation; before, the native type from the database stayed.
+- **MCP:** `schema_get` names the dialect, returns nested fields, and shows keys, references and indexes on nested fields by their dotted path (`items.product_id`) instead of leaving those fields out.

@@ -4,7 +4,7 @@ description: Why every change to the model is a changeset, what the operations a
 order: 3
 ---
 
-A changeset is a JSON document: the revision of the model it was written against, a list of operations, and optionally `"dry_run": true`.
+A changeset is a JSON document: the revision of the model it was written against, a list of operations, and optionally `"dry_run": true` and a `"group"` (see [Undo](#undo)).
 
 ```json
 {
@@ -39,7 +39,9 @@ Operations that create something can set `"ref": "customer"`; later operations w
 
 ## Undo
 
-Every applied changeset leaves an entry in `.databee/history/`, and so does a `--fix` from `validate` or `lint`. `databee undo` takes the last one back, and again takes the one before it. It refuses, with `DB-CHG-003`, if the files changed since, so it never overwrites an edit made by hand or elsewhere. `databee undo --dry-run` says whether undo is possible and which changeset it would take back.
+Every applied changeset leaves an entry in `.databee/history/`, and so does a `--fix` from `validate` or `lint`. `databee undo` takes the last one back, and again takes the one before it. It refuses, with `DB-CHG-003`, if the files changed since, so it never overwrites an edit made by hand or elsewhere. `databee undo --dry-run` says whether undo is possible and which changesets it would take back.
+
+Changesets applied directly after each other with the same `"group"` (any string) are one step: `undo` takes all of them back at once, and the reply lists their history entries in `history_entries`. A changeset with another group or none, or a change to the model between two of them, ends the group there.
 
 The history is local to a working copy (it is in the `.gitignore`); it is a safety net for the session, not a replacement for git.
 

@@ -134,6 +134,7 @@
   },
   "schema": {
     "diagnostics": [],
+    "dialect": "postgres",
     "entities": [
       {
         "checks": [],

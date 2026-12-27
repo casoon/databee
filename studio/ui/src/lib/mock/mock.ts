@@ -4,14 +4,21 @@
 // browser. Nothing here ships in the Tauri build.
 
 import type { Api } from '../api';
-import type { Change, Pos, SchemaView } from '../types';
+import type { Change, DdlReport, Diagnostic, Pos, SchemaView } from '../types';
 import { createEngine } from './engine';
 import fixture from './fixture.json';
+import mongoFixture from './fixture-mongodb.json';
 
-export function mockApi(): Api {
+/** `?fixture=mongodb` in the URL opens the MongoDB project instead. */
+const fromUrl = () =>
+  new URLSearchParams(globalThis.location?.search).get('fixture') === 'mongodb' ? mongoFixture : fixture;
+
+export function mockApi(data: typeof fixture | typeof mongoFixture = fromUrl()): Api {
+  // The stand-in core only knows PostgreSQL; a MongoDB project is read-only and served as is.
+  const fixed = data.schema.dialect === 'mongodb' ? data : null;
   const listeners = new Set<(c: Change) => void>();
-  let saved: Record<string, Pos> = { ...fixture.layout.saved };
-  const engine = createEngine(fixture.schema as unknown as SchemaView, fixture.project.revision);
+  let saved: Record<string, Pos> = { ...(data.layout.saved as Record<string, Pos>) };
+  const engine = createEngine(data.schema as unknown as SchemaView, data.project.revision);
   const emit = (change: Change) => listeners.forEach((l) => l(change));
   const changed = (revision: string) => emit({ revision, schema_changed: true, layout_changed: false });
   // Console helpers: `__mock.externalChange()` (another tool edits and the banner shows),
@@ -27,15 +34,15 @@ export function mockApi(): Api {
   let shift = 0;
   const clone = <T>(v: T): T => structuredClone(v);
   return {
-    startupProject: async () => fixture.project.path,
-    pickFolder: async () => fixture.project.path,
-    openProject: async () => ({ ...clone(fixture.project), revision: engine.revision() }),
+    startupProject: async () => data.project.path,
+    pickFolder: async () => data.project.path,
+    openProject: async () => ({ ...clone(data.project), revision: engine.revision() }),
     revision: async () => engine.revision(),
-    schemaGet: async () => engine.schema(),
-    lint: async () => engine.lint(),
+    schemaGet: async () => (fixed ? (clone(fixed.schema) as unknown as SchemaView) : engine.schema()),
+    lint: async () => (fixed ? (clone(fixed.lint) as unknown as Diagnostic[]) : engine.lint()),
     layoutGet: async () => ({ saved: clone(saved) }),
     layoutAuto: async () => {
-      const auto = clone(fixture.auto).map((b) => ({ ...b, x: b.x + shift }));
+      const auto = clone(data.auto).map((b) => ({ ...b, x: b.x + shift }));
       const known = new Set(auto.map((b) => b.id));
       // Entities created in the mock get a free spot below the fixture layout.
       const extra = engine.schema().entities.filter((e) => !known.has(e.id));
@@ -50,7 +57,7 @@ export function mockApi(): Api {
     undo: async () => engine.undo(),
     undoStatus: async () => engine.undoStatus(),
     applyFix: async (base, rule, target, path) => engine.applyFix(base, rule, target, path),
-    generateDdl: async () => engine.ddl(),
+    generateDdl: async () => (fixed ? (clone((fixed as typeof mongoFixture).ddl) as unknown as DdlReport) : engine.ddl()),
     snapshot: async (name) => engine.snapshot(name),
     snapshotList: async () => engine.snapshotList(),
     generateAlter: async (from, name) => engine.generateAlter(from, name),

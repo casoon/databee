@@ -2,7 +2,7 @@
   import { untrack } from 'svelte';
   import DiagList from './DiagList.svelte';
   import FieldForm from './FieldForm.svelte';
-  import { REF_ACTIONS, type RefAction } from './changeset';
+  import { REF_ACTIONS, type IndexPartSpec, type RefAction } from './changeset';
   import { forEntity, forField } from './diagnostics';
   import {
     addCheckOps,
@@ -41,7 +41,10 @@
   let pk = $state<string[]>(first.primary_key?.fields ?? []);
   let uniqueFields = $state<string[]>([]);
   let uniqueName = $state('');
-  let indexFields = $state<string[]>([]);
+  let indexParts = $state<IndexPartSpec[]>([]);
+  let indexExpr = $state('');
+  let indexPredicate = $state('');
+  let indexName = $state('');
   let indexUnique = $state(false);
   let checkName = $state('');
   let checkExpr = $state('');
@@ -70,7 +73,7 @@
 
   async function run(ops: Parameters<StudioStore['submit']>[0], done?: () => void) {
     if (ops.length === 0) return;
-    const result = await store.submit(ops);
+    const result = await store.submit(ops, { entity: entity.id });
     errors = result.diagnostics.filter((d) => d.severity === 'error');
     if (result.ok) done?.();
   }
@@ -97,9 +100,23 @@
       title: 'Drop column',
       message: `Drop column ${entity.name}.${f.name}? Keys, indexes and foreign keys on it go with it.`,
       action: 'Drop column',
-      run: () => store.submit(dropOps.field(f.id)),
+      run: () => store.submit(dropOps.field(f.id), { entity: entity.id }),
     });
   }
+  const isColumn = (part: string) => entity.fields.some((f) => f.name === part);
+  const partText = (p: IndexPartSpec) => (typeof p === 'string' ? p : p.expr);
+  function addExpression() {
+    if (!indexExpr.trim()) return;
+    indexParts = [...indexParts, { expr: indexExpr.trim() }];
+    indexExpr = '';
+  }
+  const addIndex = () =>
+    run(addIndexOps(entity, indexParts, indexUnique, indexName, indexPredicate), () => {
+      indexParts = [];
+      indexPredicate = indexName = '';
+      indexUnique = false;
+    });
+
   function dropEntity() {
     store.askDropEntity(entity);
   }
@@ -243,20 +260,58 @@
   <ul>
     {#each entity.indexes as ix (ix.id)}
       <li class="line">
-        <span>{ix.name}{ix.unique ? ' (unique)' : ''}: {ix.parts.join(', ')}</span>
+        <span class="name">
+          {ix.name}{ix.unique ? ' (unique)' : ''}:
+          {#each ix.parts as part, i (i)}{i ? ', ' : ''}{#if isColumn(part)}{part}{:else}<code>{part}</code>{/if}{/each}
+          {#if ix.predicate}WHERE <code>{ix.predicate}</code>{/if}
+        </span>
         <button type="button" class="plain act danger-text" aria-label="Drop index {ix.name}" onclick={() => run(dropOps.index(entity, ix.id))}>Drop</button>
       </li>
     {/each}
   </ul>
   <div class="checks">
     {#each entity.fields as f (f.id)}
-      <label><input type="checkbox" checked={indexFields.includes(f.name)} onchange={() => (indexFields = toggle(indexFields, f.name))} /> {f.name}</label>
+      <label><input type="checkbox" checked={indexParts.includes(f.name)}
+        onchange={() => (indexParts = indexParts.includes(f.name) ? indexParts.filter((p) => p !== f.name) : [...indexParts, f.name])} /> {f.name}</label>
     {/each}
   </div>
+  {#if schema.dialect === 'postgres'}
+    <p class="row">
+      <input
+        bind:value={indexExpr}
+        class="mono grow"
+        spellcheck="false"
+        autocomplete="off"
+        placeholder="expression, e.g. lower(email)"
+        aria-label="Index expression"
+        onkeydown={(e) => e.key === 'Enter' && addExpression()}
+      />
+      <button type="button" disabled={!indexExpr.trim()} onclick={addExpression}>Add expression</button>
+    </p>
+  {/if}
+  {#if indexParts.length > 0}
+    <ol class="parts" aria-label="Index parts, in order">
+      {#each indexParts as p, i (i)}
+        <li class="line">
+          <span class="name mono">{i + 1}. {partText(p)}</span>
+          <button type="button" class="plain act danger-text" aria-label="Remove index part {partText(p)}" onclick={() => (indexParts = indexParts.filter((_, j) => j !== i))}>Remove</button>
+        </li>
+      {/each}
+    </ol>
+  {/if}
+  {#if schema.dialect === 'postgres'}
+    <p class="row">
+      <input bind:value={indexPredicate} class="mono grow" spellcheck="false" autocomplete="off" placeholder="WHERE (optional)" aria-label="Index predicate" />
+    </p>
+  {/if}
+  <p class="row">
+    <input bind:value={indexName} class="grow" placeholder="name (optional)" aria-label="Index name" />
+  </p>
   <p class="row">
     <label><input type="checkbox" bind:checked={indexUnique} /> unique</label>
-    <button type="button" disabled={store.busy || indexFields.length === 0}
-      onclick={() => run(addIndexOps(entity, indexFields, indexUnique), () => ((indexFields = []), (indexUnique = false)))}>
+    <button type="button" disabled={store.busy || indexParts.length === 0 || !!indexExpr.trim()}
+      title={indexExpr.trim() ? 'Add or clear the expression first' : undefined}
+      onclick={addIndex}>
       Add index
     </button>
   </p>
@@ -387,11 +442,21 @@
     min-width: 0;
     overflow-wrap: anywhere;
   }
+  .grow {
+    flex: 1;
+    min-width: 0;
+  }
+  .parts {
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+  }
   .ty {
     color: var(--databee-muted);
     font-size: 12px;
   }
   .null {
+    margin-left: 6px;
     color: var(--databee-muted);
     opacity: 1;
     font-style: normal;
