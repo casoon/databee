@@ -5,8 +5,8 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 use databee_model::{
-    DOMAINS_PATH, Diagnostic, Files, Loaded, MANIFEST_PATH, Project, RelativePath, from_files,
-    is_entity_file, merge_manifest, parse_entity, to_files,
+    DOMAINS_PATH, Diagnostic, Files, Loaded, MANIFEST_PATH, NAMESPACES_PATH, Project, RelativePath,
+    TYPES_PATH, from_files, is_entity_file, merge_manifest, parse_entity, to_files,
 };
 
 #[derive(Debug, thiserror::Error)]
@@ -28,6 +28,30 @@ fn join(diags: &[Diagnostic]) -> String {
 fn io_err(path: &Path) -> impl FnOnce(io::Error) -> ProjectError {
     let path = path.to_path_buf();
     move |source| ProjectError::Io { path, source }
+}
+
+const LOCK_PATH: &str = ".databee/lock";
+
+/// Exclusive lock on a project against other writers, released on drop. Not reentrant: take it
+/// only in public entry points.
+pub(crate) struct ProjectLock {
+    _file: fs::File,
+}
+
+/// Waits for the lock of the project in `root`. The lock file is never removed, and
+/// `project.toml` cannot serve as one because writing replaces it.
+pub(crate) fn lock(root: &Path) -> Result<ProjectLock, ProjectError> {
+    let path = root.join(LOCK_PATH);
+    let dir = path.parent().expect("the lock file lives in a directory");
+    fs::create_dir_all(dir).map_err(io_err(dir))?;
+    let file = fs::File::options()
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .open(&path)
+        .map_err(io_err(&path))?;
+    file.lock().map_err(io_err(&path))?;
+    Ok(ProjectLock { _file: file })
 }
 
 pub(crate) fn relative(root: &Path, path: &Path) -> RelativePath {
@@ -153,6 +177,13 @@ pub(crate) fn stale_files(root: &Path, new: &Files) -> Result<Vec<PathBuf>, Proj
         if new.contains_key(&rel) {
             continue;
         }
+        // On a case-insensitive file system a new path can name this file in another spelling.
+        if new.keys().any(|k| {
+            k.as_str().eq_ignore_ascii_case(rel.as_str())
+                && same_file(&file, &root.join(k.as_str()))
+        }) {
+            continue;
+        }
         if rel.as_str() == DOMAINS_PATH {
             stale.push(file);
         } else if is_entity_file(&rel) {
@@ -163,6 +194,21 @@ pub(crate) fn stale_files(root: &Path, new: &Files) -> Result<Vec<PathBuf>, Proj
         }
     }
     Ok(stale)
+}
+
+fn same_file(a: &Path, b: &Path) -> bool {
+    matches!((fs::canonicalize(a), fs::canonicalize(b)), (Ok(a), Ok(b)) if a == b)
+}
+
+/// Whether `schema/` below `root` holds files of a model.
+pub(crate) fn has_model_files(root: &Path) -> Result<bool, ProjectError> {
+    Ok(json_files(&root.join("schema"))?.iter().any(|file| {
+        let rel = relative(root, file);
+        [NAMESPACES_PATH, TYPES_PATH, DOMAINS_PATH].contains(&rel.as_str())
+            || is_entity_file(&rel)
+                && fs::read_to_string(file)
+                    .is_ok_and(|text| parse_entity(rel.as_str(), &text).is_ok())
+    }))
 }
 
 pub(crate) fn write_atomic(target: &Path, content: &str) -> Result<(), ProjectError> {

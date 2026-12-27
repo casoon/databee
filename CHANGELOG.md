@@ -124,3 +124,7 @@ All notable changes to databee are listed here. databee follows
 - **Studio:** the macOS app bundle builds (minimum macOS 10.15).
 - **Studio:** dialogs mark their check result as out of date when the project changed on disk.
 - **CLI:** the help of `transform` and `analyze compatibility` no longer lists `mssql` as a target dialect and points to `generate ddl --dialect mssql` for T-SQL.
+- **CLI:** `databee init` no longer deletes a model whose `project.toml` is missing. It refuses without writing, and every command then says to restore `project.toml` from version control.
+- **Project format:** on case-insensitive file systems (macOS, Windows), writing no longer deletes entity files whose folder or name is spelled in another case than databee writes it.
+- **Project format:** concurrent writes from the CLI, MCP and Studio no longer lose changes: every write locks the project, and `databee pull` writes nothing if the project changed while it read the database.
+- **CLI:** changing the type of a column read from a database with `alter_field` now takes effect in DDL, ALTER plans and code generation; before, the native type from the database stayed.

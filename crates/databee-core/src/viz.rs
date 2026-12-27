@@ -8,7 +8,7 @@ use serde::Serialize;
 
 use crate::CoreError;
 use crate::layout::read_layout;
-use crate::ops::{Summary, open_existing};
+use crate::ops::{Summary, open_existing, require_project};
 use crate::project;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -93,6 +93,8 @@ pub struct ImportReport {
 /// Imports a DBML file into an empty project. Nothing is written if the file
 /// has errors or the resulting model is invalid.
 pub fn import_dbml(path: &Path, file: &Path) -> Result<ImportReport, CoreError> {
+    require_project(path)?;
+    let _lock = project::lock(path)?;
     let loaded = open_existing(path)?;
     let mut project = loaded.project;
     if !project.entities.is_empty()

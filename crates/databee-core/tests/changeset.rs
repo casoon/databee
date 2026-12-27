@@ -3,7 +3,9 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use databee_core::{Changeset, apply_changeset_system, init, revision, undo, undo_status};
+use databee_core::{
+    Changeset, apply_changeset_system, init, inspect, lint, revision, undo, undo_status, validate,
+};
 use serde_json::{Value, json};
 
 fn project() -> (tempfile::TempDir, PathBuf) {
@@ -19,7 +21,7 @@ fn tree(root: &Path) -> BTreeMap<String, Vec<u8>> {
             let path = entry.unwrap().path();
             if path.is_dir() {
                 walk(root, &path, out);
-            } else {
+            } else if !path.ends_with(".databee/lock") {
                 let rel = path
                     .strip_prefix(root)
                     .unwrap()
@@ -405,4 +407,127 @@ fn undo_status_follows_history_and_the_project_revision() {
     let blocked = undo_status(&dir).unwrap();
     assert!(!blocked.available);
     assert_eq!(blocked.diagnostics[0].rule_id, "DB-CHG-003");
+}
+
+#[test]
+fn init_refuses_model_files_without_a_manifest_and_writes_nothing() {
+    for keep in ["schema/public/customer.json", "schema/types.json"] {
+        let (_tmp, dir) = project();
+        let base = rev(&dir);
+        apply_changeset_system(&dir, &changeset(&base, add_customer(), false)).unwrap();
+        let content = std::fs::read(dir.join(keep)).unwrap();
+        std::fs::remove_dir_all(dir.join("schema")).unwrap();
+        std::fs::create_dir_all(dir.join(keep).parent().unwrap()).unwrap();
+        std::fs::write(dir.join(keep), content).unwrap();
+        std::fs::remove_file(dir.join("project.toml")).unwrap();
+        let before = tree(&dir);
+        for error in [
+            init(&dir, Some("shop")).unwrap_err(),
+            inspect(&dir).unwrap_err(),
+            validate(&dir, false).unwrap_err(),
+        ] {
+            let message = error.to_string();
+            assert!(
+                message.contains("restore project.toml from version control"),
+                "{message}"
+            );
+        }
+        assert_same(&tree(&dir), &before);
+    }
+}
+
+#[test]
+fn init_ignores_json_files_that_are_no_model() {
+    let tmp = tempfile::tempdir().unwrap();
+    let dir = tmp.path().join("p");
+    std::fs::create_dir_all(dir.join("schema/api")).unwrap();
+    std::fs::write(dir.join("schema/openapi.json"), "{}").unwrap();
+    std::fs::write(dir.join("schema/api/user.json"), "{\"type\": \"object\"}").unwrap();
+    let message = inspect(&dir).unwrap_err().to_string();
+    assert!(message.ends_with("run `databee init` first"), "{message}");
+    init(&dir, Some("shop")).unwrap();
+    assert!(dir.join("schema/api/user.json").exists());
+}
+
+/// A folder spelled unlike the namespace is the same folder on a case-insensitive file system.
+#[test]
+fn a_folder_spelled_in_another_case_keeps_all_its_entities() {
+    let (_tmp, dir) = project();
+    let ops = json!([
+        {"op":"add_namespace","name":"sales","ref":"ns"},
+        {"op":"add_entity","namespace":"@ns","name":"customer",
+         "fields":[{"name":"id","type":{"kind":"int","bits":64}}]},
+        {"op":"add_entity","namespace":"@ns","name":"invoice",
+         "fields":[{"name":"id","type":{"kind":"int","bits":64}}]},
+    ]);
+    let base = rev(&dir);
+    assert!(
+        apply_changeset_system(&dir, &changeset(&base, ops, false))
+            .unwrap()
+            .applied
+    );
+    let schema = dir.join("schema");
+    std::fs::rename(schema.join("sales"), schema.join("interim")).unwrap();
+    std::fs::rename(schema.join("interim"), schema.join("Sales")).unwrap();
+    let (before, base) = (tree(&schema), rev(&dir));
+
+    let ops = json!([{"op":"add_field","entity":"sales.customer",
+                      "field":{"name":"email","type":{"kind":"text"}}}]);
+    let report = apply_changeset_system(&dir, &changeset(&base, ops, false)).unwrap();
+    assert!(report.applied, "{:?}", report.diagnostics);
+    let loaded = databee_core::project::open(&dir).unwrap();
+    assert_eq!(loaded.project.entities.len(), 2, "{:?}", loaded.diagnostics);
+    assert_eq!(rev(&dir), report.revision);
+
+    assert!(undo(&dir).unwrap().undone);
+    assert_eq!(rev(&dir), base);
+    assert_same(&tree(&schema), &before);
+}
+
+#[test]
+fn concurrent_changesets_with_one_base_revision_apply_exactly_once() {
+    let (_tmp, dir) = project();
+    let base = rev(&dir);
+    let start = std::sync::Barrier::new(16);
+    let results: Vec<_> = std::thread::scope(|scope| {
+        let threads: Vec<_> = (0..16)
+            .map(|i| {
+                let (dir, base, start) = (&dir, &base, &start);
+                scope.spawn(move || {
+                    let name = format!("ns{i}");
+                    let ops = json!([{"op":"add_namespace","name":name}]);
+                    start.wait();
+                    let report = apply_changeset_system(dir, &changeset(base, ops, false));
+                    (name, report)
+                })
+            })
+            .collect();
+        threads.into_iter().map(|t| t.join().unwrap()).collect()
+    });
+    let mut winners = Vec::new();
+    for (name, report) in results {
+        let report = report.unwrap();
+        if report.applied {
+            winners.push(name);
+        } else {
+            assert_eq!(report.diagnostics[0].rule_id, "DB-CHG-001");
+        }
+    }
+    assert_eq!(winners.len(), 1, "{winners:?}");
+    let loaded = databee_core::project::open(&dir).unwrap();
+    assert_eq!(loaded.project.namespaces.len(), 1);
+    assert_eq!(loaded.project.namespaces[0].name, winners[0]);
+    let history = std::fs::read_dir(dir.join(".databee/history")).unwrap();
+    assert_eq!(history.count(), 1);
+}
+
+#[test]
+fn a_missing_project_gets_no_lock_directory() {
+    let tmp = tempfile::tempdir().unwrap();
+    let ops = changeset(&"0".repeat(64), add_customer(), false);
+    assert!(apply_changeset_system(tmp.path(), &ops).is_err());
+    assert!(undo(tmp.path()).is_err());
+    assert!(validate(tmp.path(), true).is_err());
+    assert!(lint(tmp.path(), true, None).is_err());
+    assert!(!tmp.path().join(".databee").exists());
 }
