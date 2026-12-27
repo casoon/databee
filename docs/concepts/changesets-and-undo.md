@@ -20,6 +20,8 @@ A changeset is a JSON document: the revision of the model it was written against
 
 databee checks the changeset as a whole against the current model, validates the result, and writes the files atomically. If anything is wrong, every file stays as it was and all diagnostics come back in one reply, so a fix does not take several round trips. `--dry-run` (or `dry_run`) runs everything except the write.
 
+Everything that writes the model takes an exclusive lock on `.databee/lock`, so the CLI, an MCP server and Studio wait for each other and a second changeset with the same base revision is rejected. `databee pull` takes the lock only after it has read the database, and writes nothing if the project changed in the meantime.
+
 The revision is a hash of the model. If the model changed since the changeset was written, the changeset is rejected with `DB-CHG-001`; read the model again with `databee revision` (or `schema_get` over MCP) and rebuild it. This is what keeps a human, Studio and an agent from overwriting each other's work.
 
 | Code | Reason |

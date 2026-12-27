@@ -18,7 +18,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::CoreError;
 use crate::check::lint_loaded;
-use crate::ops::open_existing;
+use crate::ops::{open_existing, require_project};
 use crate::project::{self, ProjectError, write_atomic};
 
 pub const HISTORY_DIR: &str = ".databee/history";
@@ -299,6 +299,10 @@ pub fn apply_changeset(
     changeset: &Changeset,
     ids: &mut dyn IdGen,
 ) -> Result<ChangesetReport, CoreError> {
+    require_project(path)?;
+    let _lock = (!changeset.dry_run)
+        .then(|| project::lock(path))
+        .transpose()?;
     let loaded = load_for_change(path)?;
     let current = revision_of(&loaded.project)?;
     let mut report = ChangesetReport {
@@ -424,6 +428,8 @@ pub fn undo_status(path: &Path) -> Result<UndoStatus, CoreError> {
 
 /// Takes the newest changeset back, if the project is still at the revision it produced.
 pub fn undo(path: &Path) -> Result<UndoReport, CoreError> {
+    require_project(path)?;
+    let _lock = project::lock(path)?;
     let loaded = open_existing(path)?;
     let current = revision_of(&loaded.project)?;
     let mut report = UndoReport {

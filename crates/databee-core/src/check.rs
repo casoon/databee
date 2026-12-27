@@ -2,22 +2,12 @@
 
 use std::path::Path;
 
-use databee_model::{Diagnostic, Files, Fix, MANIFEST_PATH, Severity, SystemIdGen, apply_fixes};
+use databee_model::{Diagnostic, Files, Fix, Severity, SystemIdGen, apply_fixes};
 use serde::Serialize;
 
 use crate::CoreError;
+use crate::ops::require_project;
 use crate::project;
-
-fn require_project(path: &Path) -> Result<(), CoreError> {
-    if path.join(MANIFEST_PATH).exists() {
-        Ok(())
-    } else {
-        Err(CoreError::Usage(format!(
-            "no databee project at {}; run `databee init` first",
-            path.display()
-        )))
-    }
-}
 
 /// A fix that was found but could not be applied.
 #[derive(Clone, Debug, Serialize)]
@@ -79,6 +69,7 @@ pub(crate) fn apply_diagnostic_fixes(
 /// all machine-applicable fixes, reloads and validates again.
 pub fn validate(path: &Path, fix: bool) -> Result<ValidateReport, CoreError> {
     require_project(path)?;
+    let _lock = fix.then(|| project::lock(path)).transpose()?;
     let (files, loaded) = project::open_with_files(path)?;
     let mut report = ValidateReport {
         project: loaded.project.name.clone(),
@@ -115,6 +106,7 @@ pub(crate) fn lint_loaded(project: &databee_model::Project) -> Vec<Diagnostic> {
 /// overrides the configured threshold. With `fix`, applies all fixes and lints again.
 pub fn lint(path: &Path, fix: bool, fail_on: Option<Severity>) -> Result<LintReport, CoreError> {
     require_project(path)?;
+    let _lock = fix.then(|| project::lock(path)).transpose()?;
     let (files, loaded) = project::open_with_files(path)?;
     let mut report = LintReport {
         project: loaded.project.name.clone(),
@@ -161,6 +153,7 @@ pub fn apply_fix(
     json_path: Option<&str>,
 ) -> Result<FixReport, CoreError> {
     require_project(path)?;
+    let _lock = project::lock(path)?;
     let current = crate::changeset::revision(path)?.revision;
     let mut report = FixReport {
         applied: false,

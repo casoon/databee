@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use databee_adapter::{AdapterError, CatalogRefs, Dialect, IntrospectOptions, SchemaIntrospector};
-use databee_model::{Diagnostic, MANIFEST_PATH, Project, file_stem};
+use databee_model::{Diagnostic, Files, MANIFEST_PATH, Project, file_stem};
 use databee_mongodb::{MongodbIntrospector, Sampling};
 use databee_mssql::MssqlIntrospector;
 use databee_mysql::MysqlIntrospector;
@@ -14,7 +14,7 @@ use serde::Serialize;
 
 use crate::CoreError;
 use crate::connections::{self, ProfileInfo, Resolved};
-use crate::project::{self, ProjectError};
+use crate::project::{self, ProjectError, ProjectLock};
 use crate::reconcile::reconcile;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
@@ -87,6 +87,7 @@ pub fn init_with_dialect(
             path.display()
         )));
     }
+    refuse_lost_manifest(path)?;
     let name = match name {
         Some(n) => n.to_owned(),
         None => std::fs::canonicalize(path)
@@ -106,13 +107,31 @@ pub fn init_with_dialect(
     })
 }
 
-pub(crate) fn open_existing(path: &Path) -> Result<databee_model::Loaded, CoreError> {
-    if !path.join(MANIFEST_PATH).exists() {
+/// Model files without `project.toml` are a damaged project, not an empty directory: `init`
+/// would delete them.
+fn refuse_lost_manifest(path: &Path) -> Result<(), CoreError> {
+    if project::has_model_files(path)? {
         return Err(CoreError::Usage(format!(
-            "no databee project at {}; run `databee init` first",
+            "project.toml is missing at {}, but schema/ holds model files; restore project.toml from version control",
             path.display()
         )));
     }
+    Ok(())
+}
+
+pub(crate) fn require_project(path: &Path) -> Result<(), CoreError> {
+    if path.join(MANIFEST_PATH).exists() {
+        return Ok(());
+    }
+    refuse_lost_manifest(path)?;
+    Err(CoreError::Usage(format!(
+        "no databee project at {}; run `databee init` first",
+        path.display()
+    )))
+}
+
+pub(crate) fn open_existing(path: &Path) -> Result<databee_model::Loaded, CoreError> {
+    require_project(path)?;
     Ok(project::open(path)?)
 }
 
@@ -158,6 +177,18 @@ pub(crate) fn adapter_err(r: &Resolved, e: AdapterError) -> CoreError {
     })
 }
 
+/// Locks the project for writing what was computed from `read`; refuses if the files are no
+/// longer those.
+fn lock_unchanged(root: &Path, read: &Files) -> Result<ProjectLock, CoreError> {
+    let lock = project::lock(root)?;
+    if project::open_with_files(root)?.0 != *read {
+        return Err(CoreError::Usage(
+            "the project changed while the database was read; run `databee pull` again".to_owned(),
+        ));
+    }
+    Ok(lock)
+}
+
 /// Reads the database into the project; see `reconcile` for how IDs are kept.
 pub async fn pull(req: PullRequest<'_>) -> Result<PullReport, CoreError> {
     pull_sampled(req, None).await
@@ -170,7 +201,8 @@ pub async fn pull_sampled(
     req: PullRequest<'_>,
     sampling: Option<Sampling>,
 ) -> Result<PullReport, CoreError> {
-    let loaded = open_existing(req.project_dir)?;
+    require_project(req.project_dir)?;
+    let (files, loaded) = project::open_with_files(req.project_dir)?;
     let errors: Vec<_> = loaded
         .diagnostics
         .iter()
@@ -256,6 +288,7 @@ pub async fn pull_sampled(
                 .map_err(|e| adapter_err(&resolved, e))?
         }
     };
+    let _lock = lock_unchanged(req.project_dir, &files)?;
     let refs_file = format!("snapshots/{}.refs.json", file_stem(&resolved.name));
     let refs_path = req.project_dir.join(&refs_file);
     let existing_refs: CatalogRefs = std::fs::read(&refs_path)
@@ -418,4 +451,33 @@ pub async fn connection_test(config_dir: &Path, name: &str) -> Result<Connection
         server_version,
         diagnostics: resolved.diagnostics,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn pull_refuses_to_write_over_a_project_that_changed_meanwhile() {
+        let tmp = tempfile::tempdir().unwrap();
+        init(tmp.path(), Some("shop")).unwrap();
+        let (read, _) = project::open_with_files(tmp.path()).unwrap();
+        drop(lock_unchanged(tmp.path(), &read).unwrap());
+
+        let mut changed = Project::new("shop");
+        changed.namespaces.push(databee_model::Namespace {
+            id: databee_model::IdGen::next_id(&mut databee_model::SystemIdGen),
+            name: "added".to_owned(),
+            comment: None,
+            extensions: Default::default(),
+        });
+        project::save(tmp.path(), &changed).unwrap();
+        let Err(error) = lock_unchanged(tmp.path(), &read) else {
+            panic!("expected a refusal");
+        };
+        assert!(
+            error.to_string().contains("run `databee pull` again"),
+            "{error}"
+        );
+    }
 }

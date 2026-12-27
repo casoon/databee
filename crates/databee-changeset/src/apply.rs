@@ -538,6 +538,9 @@ impl Applier<'_> {
                 };
                 let f = &mut self.project.entities[ei].fields[fi];
                 if let Some(ty) = ty {
+                    if f.ty != ty {
+                        forget_native_type(&mut f.extensions, &ty);
+                    }
                     f.ty = ty;
                 }
                 if let Some(n) = nullable {
@@ -832,6 +835,33 @@ impl Applier<'_> {
     }
 }
 
+/// Removes what the dialect extensions of a field say about its previous type; the emitters
+/// would prefer it to the logical type `new`.
+fn forget_native_type(extensions: &mut Extensions, new: &LogicalType) {
+    let textual = matches!(new, LogicalType::Text { .. } | LogicalType::Enum { .. });
+    extensions.0.retain(|dialect, ext| {
+        let keys: &[&str] = match dialect.as_str() {
+            "postgres" => &["type", "item", "precision"],
+            "mysql" => &["type", "unsigned", "zerofill", "values"],
+            "mssql" => &["type"],
+            "sqlite" => &["type", "affinity"],
+            "mongodb" => &["bson_type", "enum"],
+            _ => &[],
+        };
+        let Value::Object(data) = &mut ext.data else {
+            return true;
+        };
+        for key in keys {
+            data.remove(*key);
+        }
+        if !textual {
+            data.remove("charset");
+            data.remove("collation");
+        }
+        !data.is_empty()
+    });
+}
+
 /// The single index in `candidates`, or why there is not exactly one.
 fn position_unique(
     mut candidates: impl Iterator<Item = usize>,
@@ -1039,6 +1069,76 @@ mod tests {
         assert_eq!(after.name, "u");
         assert!(after.fields[0].default.is_none() && after.fields[0].nullable);
         assert_eq!(after.fields[0].comment.as_deref(), Some("c"));
+    }
+
+    /// The `postgres` data of the only field after `alter`, starting from `ty` and `data`.
+    fn altered_data(ty: Value, data: Value, alter: Value) -> Option<Value> {
+        let mut ids = SeqIdGen::new();
+        let mut first = apply_ops(
+            &base(),
+            &ops(json!([
+                {"op":"add_entity","namespace":"public","name":"t",
+                 "fields":[{"name":"a","type":ty}]},
+            ])),
+            &mut ids,
+        )
+        .unwrap()
+        .project;
+        first.entities[0].fields[0].extensions.0.insert(
+            "postgres".to_owned(),
+            databee_model::Extension { version: 1, data },
+        );
+        let mut op = alter;
+        op["op"] = json!("alter_field");
+        op["field"] = json!("public.t.a");
+        let second = apply_ops(&first, &ops(json!([op])), &mut ids).unwrap();
+        second.project.entities[0].fields[0]
+            .extensions
+            .0
+            .get("postgres")
+            .map(|e| e.data.clone())
+    }
+
+    #[test]
+    fn alter_type_drops_the_native_type_and_keeps_the_rest() {
+        let text = json!({"kind":"text","max_len":3});
+        let int = json!({"kind":"int","bits":32});
+        let data = altered_data(
+            text.clone(),
+            json!({"type":"character(3)","identity":"always"}),
+            json!({"type":int}),
+        );
+        assert_eq!(data, Some(json!({"identity":"always"})));
+        let data = altered_data(text, json!({"type":"character(3)"}), json!({"type":int}));
+        assert_eq!(data, None);
+        let data = altered_data(
+            json!({"kind":"array","item":{"kind":"text","max_len":3}}),
+            json!({"item":{"type":"character(3)"}}),
+            json!({"type":{"kind":"array","item":int}}),
+        );
+        assert_eq!(data, None);
+    }
+
+    #[test]
+    fn alter_without_a_type_change_keeps_the_extension() {
+        let text = json!({"kind":"text","max_len":3});
+        let ext = json!({"type":"character(3)","collation":"C"});
+        for alter in [json!({"type":text}), json!({"nullable":true})] {
+            assert_eq!(
+                altered_data(text.clone(), ext.clone(), alter),
+                Some(ext.clone())
+            );
+        }
+    }
+
+    #[test]
+    fn alter_type_keeps_collation_only_for_text_and_enum() {
+        let text = json!({"kind":"text","max_len":3});
+        let ext = json!({"type":"character(3)","collation":"C"});
+        let data = altered_data(text.clone(), ext.clone(), json!({"type":{"kind":"text"}}));
+        assert_eq!(data, Some(json!({"collation":"C"})));
+        let int = json!({"type":{"kind":"int","bits":32}});
+        assert_eq!(altered_data(text, ext, int), None);
     }
 
     #[test]

@@ -83,7 +83,7 @@ fn tree(root: &Path) -> BTreeMap<String, Vec<u8>> {
             let path = entry.unwrap().path();
             if path.is_dir() {
                 walk(root, &path, out);
-            } else {
+            } else if !path.ends_with(".databee/lock") {
                 let rel = path
                     .strip_prefix(root)
                     .unwrap()
