@@ -8,6 +8,8 @@ databee Studio is a desktop app (Tauri 2 with a Svelte 5 interface) that works o
 
 ## Build and open
 
+Release builds of databee Studio are attached to the [GitHub releases](https://github.com/casoon/databee/releases) as signed and notarized disk images for macOS; see [how to verify a download](https://github.com/casoon/databee#verify-the-download). To build it yourself:
+
 Building needs Rust, Node with pnpm, `wasm-pack` (the foreign key router is compiled to WebAssembly) and the Tauri CLI:
 
 ```sh
