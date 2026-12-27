@@ -874,7 +874,6 @@ dependencies = [
  "futures-util",
  "insta",
  "mongodb",
- "serde",
  "serde_json",
  "tokio",
 ]
@@ -889,7 +888,6 @@ dependencies = [
  "futures-util",
  "insta",
  "mssql-rs",
- "serde",
  "serde_json",
  "tokio",
 ]
@@ -903,7 +901,6 @@ dependencies = [
  "databee-model",
  "futures-util",
  "insta",
- "serde",
  "serde_json",
  "sqlx",
  "tokio",
@@ -958,7 +955,6 @@ dependencies = [
  "databee-model",
  "futures-util",
  "insta",
- "serde",
  "serde_json",
  "sqlx",
  "tempfile",

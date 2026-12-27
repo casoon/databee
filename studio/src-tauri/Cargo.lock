@@ -1001,7 +1001,6 @@ dependencies = [
  "databee-model",
  "futures-util",
  "mongodb",
- "serde",
  "serde_json",
 ]
 
@@ -1013,7 +1012,6 @@ dependencies = [
  "databee-model",
  "futures-util",
  "mssql-rs",
- "serde",
  "serde_json",
  "tokio",
 ]
@@ -1025,7 +1023,6 @@ dependencies = [
  "databee-adapter",
  "databee-model",
  "futures-util",
- "serde",
  "serde_json",
  "sqlx",
 ]
@@ -1062,7 +1059,6 @@ dependencies = [
  "databee-adapter",
  "databee-model",
  "futures-util",
- "serde",
  "serde_json",
  "sqlx",
 ]
