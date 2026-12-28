@@ -14,7 +14,6 @@ live = ["dep:mssql-rs", "dep:futures-util", "dep:tokio", "databee-model/std-idge
 [dependencies]
 databee-adapter.workspace = true
 databee-model.workspace = true
-serde.workspace = true
 serde_json.workspace = true
 # The vendor driver (Microsoft); API breaks between minors are expected before 1.0, so the version is exact.
 mssql-rs = { version = "=0.5.0", optional = true }

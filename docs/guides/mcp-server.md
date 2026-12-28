@@ -40,4 +40,4 @@ Repeat the flag to combine profiles: `--profile designer --profile generator`.
 
 ## A typical exchange
 
-An agent asked to add a table calls `schema_get` for the model and its revision, sends the changeset with `dry_run: true` and reads the diagnostics, sends it for real, then calls `schema_validate` and `schema_visualize` with `view: diff` so you see what changed. If you do not like it, `schema_undo` takes it back, as long as nobody changed the model since.
+An agent asked to add a table calls `schema_get` for the model and its revision, sends the changeset with `dry_run: true` and reads the diagnostics, sends it for real, then calls `schema_validate` and `schema_visualize` with `view: diff` so you see what changed. If you do not like it, `schema_undo` takes it back (together with the changesets applied right before it with the same `group`), as long as nobody changed the model since.

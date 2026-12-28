@@ -1,9 +1,11 @@
 //! `schema_get`: the model as structured data for agents and tools.
 
+use std::collections::BTreeMap;
 use std::path::Path;
 
 use databee_model::{
-    Diagnostic, EntityKind, Id, IndexPart, LogicalType, Meta, Project, RefAction, TypeKind,
+    Diagnostic, Dialect, EntityKind, Field, Id, IndexPart, LogicalType, Meta, Project, RefAction,
+    TypeKind,
 };
 use serde::Serialize;
 
@@ -14,6 +16,7 @@ use crate::ops::open_existing;
 #[derive(Clone, Debug, Serialize)]
 pub struct SchemaView {
     pub project: String,
+    pub dialect: Dialect,
     pub revision: String,
     pub namespaces: Vec<NamespaceView>,
     pub types: Vec<TypeView>,
@@ -59,7 +62,8 @@ pub struct FieldView {
     pub name: String,
     #[serde(rename = "type")]
     pub ty: LogicalType,
-    /// The type as the diagrams spell it (`bigint`, `numeric(10,2)`, `varchar(254)`).
+    /// The type as the diagrams spell it (`bigint`, `numeric(10,2)`, `varchar(254)`); for a
+    /// MongoDB type without such a spelling, its BSON name (`objectId`, `double|int`).
     pub type_text: String,
     pub nullable: bool,
     /// The field may be absent from a document (MongoDB), as opposed to holding `null`.
@@ -70,8 +74,12 @@ pub struct FieldView {
     pub sensitive: bool,
     pub default: Option<String>,
     pub comment: Option<String>,
+    /// Nested fields of object types.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub children: Vec<FieldView>,
 }
 
+/// Keys, foreign keys and index parts name a nested field by its dotted path (`items.product_id`).
 #[derive(Clone, Debug, Serialize)]
 pub struct KeyView {
     pub id: Id,
@@ -113,6 +121,34 @@ pub struct IndexView {
     pub predicate: Option<String>,
 }
 
+fn field_view(f: &Field, type_texts: &BTreeMap<Id, String>) -> FieldView {
+    FieldView {
+        id: f.id,
+        name: f.name.clone(),
+        ty: f.ty.clone(),
+        type_text: type_texts.get(&f.id).cloned().unwrap_or_default(),
+        nullable: f.nullable,
+        optional: f.optional,
+        sensitive: f.sensitive,
+        default: f.default.as_ref().map(|d| d.source.clone()),
+        comment: f.comment.clone(),
+        children: f
+            .children
+            .iter()
+            .map(|c| field_view(c, type_texts))
+            .collect(),
+    }
+}
+
+/// The dotted path of every field below `fields`, by ID.
+fn field_paths(fields: &[Field], prefix: &str, out: &mut BTreeMap<Id, String>) {
+    for f in fields {
+        let path = format!("{prefix}{}", f.name);
+        field_paths(&f.children, &format!("{path}."), out);
+        out.insert(f.id, path);
+    }
+}
+
 fn view(project: &Project, revision: String, diagnostics: Vec<Diagnostic>) -> SchemaView {
     let ns_name = |id: Id| {
         project
@@ -130,9 +166,17 @@ fn view(project: &Project, revision: String, diagnostics: Vec<Diagnostic>) -> Sc
     let mut p = project.clone();
     p.canonicalize();
     let type_texts = databee_render::field_type_texts(&p);
+    let mut paths = BTreeMap::new();
+    for e in &p.entities {
+        field_paths(&e.fields, "", &mut paths);
+    }
+    let names = |ids: &[Id]| -> Vec<String> {
+        ids.iter().filter_map(|id| paths.get(id).cloned()).collect()
+    };
     let cardinalities = databee_render::fk_cardinalities(&p);
     SchemaView {
         project: p.name.clone(),
+        dialect: p.dialect,
         revision,
         namespaces: p
             .namespaces
@@ -164,12 +208,6 @@ fn view(project: &Project, revision: String, diagnostics: Vec<Diagnostic>) -> Sc
             .entities
             .iter()
             .map(|e| {
-                let names = |ids: &[Id]| -> Vec<String> {
-                    ids.iter()
-                        .filter_map(|id| e.fields.iter().find(|f| f.id == *id))
-                        .map(|f| f.name.clone())
-                        .collect()
-                };
                 let key = |k: &databee_model::Key| KeyView {
                     id: k.id,
                     name: k.name.clone(),
@@ -187,17 +225,7 @@ fn view(project: &Project, revision: String, diagnostics: Vec<Diagnostic>) -> Sc
                     fields: e
                         .fields
                         .iter()
-                        .map(|f| FieldView {
-                            id: f.id,
-                            name: f.name.clone(),
-                            ty: f.ty.clone(),
-                            type_text: type_texts.get(&f.id).cloned().unwrap_or_default(),
-                            nullable: f.nullable,
-                            optional: f.optional,
-                            sensitive: f.sensitive,
-                            default: f.default.as_ref().map(|d| d.source.clone()),
-                            comment: f.comment.clone(),
-                        })
+                        .map(|f| field_view(f, &type_texts))
                         .collect(),
                     primary_key: e.primary_key.as_ref().map(key),
                     unique_keys: e.unique_keys.iter().map(key).collect(),
@@ -209,18 +237,7 @@ fn view(project: &Project, revision: String, diagnostics: Vec<Diagnostic>) -> Sc
                             name: fk.name.clone(),
                             fields: names(&fk.fields),
                             target_entity: entity_name(fk.target_entity),
-                            target_fields: p
-                                .entities
-                                .iter()
-                                .find(|t| t.id == fk.target_entity)
-                                .map(|t| {
-                                    fk.target_fields
-                                        .iter()
-                                        .filter_map(|id| t.fields.iter().find(|f| f.id == *id))
-                                        .map(|f| f.name.clone())
-                                        .collect()
-                                })
-                                .unwrap_or_default(),
+                            target_fields: names(&fk.target_fields),
                             on_delete: fk.on_delete,
                             on_update: fk.on_update,
                             meta: fk.meta,

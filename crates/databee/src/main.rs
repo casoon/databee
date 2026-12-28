@@ -512,6 +512,15 @@ fn export_output(report: databee_core::ExportReport, verb: &str) -> Output {
     }
 }
 
+/// `changeset 3`, or `changesets 3, 2, 1 in one step`; numbers newest first.
+fn changesets(numbers: &[u32]) -> String {
+    let list: Vec<String> = numbers.iter().map(u32::to_string).collect();
+    match list.len() {
+        1 => format!("changeset {}", list[0]),
+        _ => format!("changesets {} in one step", list.join(", ")),
+    }
+}
+
 fn to_body<T: serde::Serialize>(report: &T) -> Map<String, Value> {
     match serde_json::to_value(report).expect("reports serialize") {
         Value::Object(map) => map,
@@ -658,12 +667,14 @@ async fn run(cli: &Cli) -> Result<Output> {
         }
         Command::Undo { dry_run: true } => {
             let status = databee_core::undo_status(&cli.project)?;
-            let text = match status.history_entry {
-                Some(nr) if status.available => format!(
-                    "Undo would take back changeset {nr} (revision {})",
+            let text = if status.available {
+                format!(
+                    "Undo would take back {} (revision {})",
+                    changesets(&status.history_entries),
                     status.revision
-                ),
-                _ => "Nothing can be undone".to_owned(),
+                )
+            } else {
+                "Nothing can be undone".to_owned()
             };
             let mut body = to_body(&status);
             let diagnostics = diagnostics_of(&mut body);
@@ -675,13 +686,15 @@ async fn run(cli: &Cli) -> Result<Output> {
         }
         Command::Undo { dry_run: false } => {
             let report = databee_core::undo(&cli.project)?;
-            let text = match report.history_entry {
-                Some(nr) if report.undone => format!(
-                    "Undid changeset {nr}: {} restored, revision {}",
+            let text = if report.undone {
+                format!(
+                    "Undid {}: {} restored, revision {}",
+                    changesets(&report.history_entries),
                     counted(report.changed_files.len(), "file", "files"),
                     report.revision
-                ),
-                _ => "Nothing was undone".to_owned(),
+                )
+            } else {
+                "Nothing was undone".to_owned()
             };
             let mut body = to_body(&report);
             let diagnostics = diagnostics_of(&mut body);

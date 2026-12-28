@@ -64,7 +64,7 @@
   });
 
   async function create() {
-    const result = await store.submit(ops);
+    const result = await store.submit(ops, { entity: childId });
     errors = result.diagnostics.filter((d) => d.severity === 'error');
     if (result.ok) store.dialog = null;
   }

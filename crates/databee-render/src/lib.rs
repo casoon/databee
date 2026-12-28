@@ -231,13 +231,28 @@ pub struct BoxRect {
 
 /// Box geometry of the whole-model ERD without drawing it. Entities in `positions` keep
 /// their (grid-snapped) position, all others get the automatic layout beside them.
+/// Unless `detail` is `Keys`, a box has room for one row per nested field as well: Studio
+/// lists them, the rendered diagrams do not.
 pub fn layout_boxes(
     project: &Project,
     detail: Detail,
     orientation: Orientation,
     positions: &BTreeMap<Id, (f64, f64)>,
 ) -> BTreeMap<Id, BoxRect> {
-    let (diagram, _) = select::build(project, &View::Erd { namespaces: None }, detail, &[]);
+    let (mut diagram, _) = select::build(project, &View::Erd { namespaces: None }, detail, &[]);
+    if detail != Detail::Keys {
+        for node in &mut diagram.nodes {
+            let nested = project
+                .entities
+                .iter()
+                .find(|e| e.id == node.id)
+                .map_or(0, |e| nested_fields(&e.fields));
+            // Only the number of rows counts for the placement.
+            if let Some(row) = node.rows.last().cloned() {
+                node.rows.extend(std::iter::repeat_n(row, nested));
+            }
+        }
+    }
     let params = layout::Params {
         detail,
         orientation,
@@ -260,6 +275,13 @@ pub fn layout_boxes(
             )
         })
         .collect()
+}
+
+fn nested_fields(fields: &[databee_model::Field]) -> usize {
+    fields
+        .iter()
+        .map(|f| f.children.len() + nested_fields(&f.children))
+        .sum()
 }
 
 /// Renders the view of `project`.

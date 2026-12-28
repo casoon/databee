@@ -40,6 +40,18 @@ export interface SubmitResult {
   labels: Record<string, string>;
 }
 
+export interface SubmitOptions {
+  /** The one entity the ops edit; anything else leaves this out. */
+  entity?: string;
+  /** The ops create an entity under the label `new`. */
+  newEntity?: true;
+}
+
+export const READ_ONLY_MESSAGE = 'MongoDB projects are read-only here; edit them through the CLI or MCP.';
+
+/** Unique within a project's history, also across restarts (`crypto.randomUUID` needs a newer WebKit). */
+const newGroupId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+
 export const LAYOUT_SAVE_DELAY_MS = 400;
 const NOTICE_MS = 6000;
 
@@ -73,6 +85,8 @@ export class StudioStore {
   alterShow = $state<PlanShow | null>(null);
   /** The core can take back the newest step (asked on every load). */
   canUndo = $state(false);
+  /** How many history entries the next undo takes back. */
+  undoSteps = $state(0);
   /** Polite screen reader announcement of the last successful change. */
   status = $state('');
 
@@ -84,6 +98,9 @@ export class StudioStore {
     if (d === null) this.rejected = [];
     this.#dialog = d;
   }
+
+  /** MongoDB projects are shown, not edited; only the layout can be changed. */
+  readOnly = $derived(this.schema?.dialect === 'mongodb');
 
   diagnostics = $derived<Diagnostic[]>([
     ...(this.schema?.diagnostics ?? []),
@@ -105,6 +122,11 @@ export class StudioStore {
   #schedule = debounce(() => void this.flush(), LAYOUT_SAVE_DELAY_MS);
   #unlisten: (() => void) | undefined;
   #noticeTimer: ReturnType<typeof setTimeout> | undefined;
+  /**
+   * Undo group: creating an entity starts one, and each following edit of that entity joins it
+   * while the entity stays selected. Everything else ends it.
+   */
+  #group: { id: string; entity: string } | null = null;
 
   /** Opens the project given on the command line, if there is one. */
   async start(): Promise<void> {
@@ -126,6 +148,7 @@ export class StudioStore {
       const api = await getApi();
       this.info = await api.openProject(path);
       this.selectedId = null;
+      this.#group = null;
       this.external = null;
       this.fitPending = true;
       await this.#load();
@@ -144,6 +167,7 @@ export class StudioStore {
   }
 
   async #changedOutside(c: Change): Promise<void> {
+    this.#group = null;
     if (this.editing) {
       this.external = c;
       return;
@@ -182,7 +206,8 @@ export class StudioStore {
     this.lint = lint;
     this.saved = layout.saved;
     this.auto = auto;
-    this.canUndo = undo.available;
+    this.canUndo = undo.available && schema.dialect !== 'mongodb';
+    this.undoSteps = undo.history_entries.length;
     if (this.info) this.info = { ...this.info, name: schema.project, revision: schema.revision };
     if (this.selectedId && !schema.entities.some((e) => e.id === this.selectedId)) {
       this.selectedId = null;
@@ -190,6 +215,7 @@ export class StudioStore {
   }
 
   select(id: string | null): void {
+    if (id !== this.#group?.entity) this.#group = null;
     if (id !== this.selectedId) this.selectedField = null;
     this.selectedId = id;
     this.selectedFk = null;
@@ -198,6 +224,7 @@ export class StudioStore {
   /** Selects a foreign key (an edge) together with the entity that owns it. */
   selectForeignKey(id: string | null): void {
     const owner = id ? this.schema?.entities.find((e) => e.foreign_keys.some((f) => f.id === id)) : null;
+    if (owner?.id !== this.#group?.entity) this.#group = null;
     this.selectedId = owner?.id ?? null;
     this.selectedField = null;
     this.selectedFk = owner ? id : null;
@@ -205,6 +232,7 @@ export class StudioStore {
 
   /** Dry run: what the core would say about `ops`, without writing anything. */
   async check(ops: Op[]): Promise<Diagnostic[]> {
+    if (this.readOnly) throw new Error(READ_ONLY_MESSAGE);
     const api = await getApi();
     const report = await api.applyChangeset(changeset(this.#revision(), ops, true));
     return report.diagnostics;
@@ -220,9 +248,16 @@ export class StudioStore {
    * run. A rejection because the project changed (DB-CHG-001) is not retried: the notice
    * is shown and the project is read again.
    */
-  async submit(ops: Op[]): Promise<SubmitResult> {
+  async submit(ops: Op[], opts: SubmitOptions = {}): Promise<SubmitResult> {
     const none = { ok: false, conflict: false, labels: {} };
     this.status = '';
+    if (this.readOnly) {
+      this.error = READ_ONLY_MESSAGE;
+      return { ...none, diagnostics: [] };
+    }
+    const open = this.#group;
+    const joins = open && opts.entity === open.entity && this.selectedId === open.entity;
+    const group = opts.newEntity ? newGroupId() : joins ? open.id : undefined;
     this.busy = true;
     try {
       const api = await getApi();
@@ -233,7 +268,7 @@ export class StudioStore {
         this.rejected = dry.diagnostics.filter((d) => d.severity === 'error');
         return { ...none, diagnostics: dry.diagnostics };
       }
-      const done: ChangesetReport = await api.applyChangeset(changeset(base, ops));
+      const done: ChangesetReport = await api.applyChangeset(changeset(base, ops, false, group));
       if (isConflict(done.diagnostics)) return await this.#conflicted(done.diagnostics);
       if (!done.applied) {
         this.rejected = done.diagnostics.filter((d) => d.severity === 'error');
@@ -241,6 +276,8 @@ export class StudioStore {
       }
       this.rejected = [];
       this.conflict = null;
+      if (opts.newEntity) this.#group = { id: group!, entity: done.labels['new'] };
+      else if (!joins) this.#group = null;
       await this.#load();
       this.status = 'Change applied';
       return { ok: true, conflict: false, diagnostics: done.diagnostics, labels: done.labels };
@@ -256,6 +293,7 @@ export class StudioStore {
     this.conflict =
       'The project changed while you were editing, so your change was not applied. It has been reloaded; make the change again if you still want it.';
     this.rejected = [];
+    this.#group = null;
     this.dialog = null;
     await this.#load();
     this.external = null;
@@ -265,6 +303,11 @@ export class StudioStore {
   /** Applies the fix of one finding through the core (never retried on a conflict). */
   async applyFix(d: Diagnostic): Promise<void> {
     this.status = '';
+    if (this.readOnly) {
+      this.error = READ_ONLY_MESSAGE;
+      return;
+    }
+    this.#group = null;
     this.busy = true;
     try {
       const api = await getApi();
@@ -284,16 +327,22 @@ export class StudioStore {
     }
   }
 
-  /** Takes back the last step (the core keeps the history). */
+  /** Takes back the last step, or the last group of edits (the core keeps the history). */
   async undo(): Promise<void> {
     this.status = '';
+    if (this.readOnly) {
+      this.error = READ_ONLY_MESSAGE;
+      return;
+    }
+    this.#group = null;
     this.busy = true;
     try {
       const report = await (await getApi()).undo();
       if (!report.undone) this.error = report.diagnostics.map((d) => d.message).join('; ') || 'Nothing to undo.';
       this.rejected = [];
       await this.#load();
-      if (report.undone) this.status = 'Step undone';
+      const count = report.undone ? report.history_entries.length : 0;
+      if (report.undone) this.status = count > 1 ? `${count} edits undone` : 'Step undone';
     } catch (e) {
       this.error = String(e);
     } finally {
@@ -341,7 +390,7 @@ export class StudioStore {
   deleteSelection(): void {
     const schema = this.schema;
     const entity = this.selected;
-    if (!schema || !entity) return;
+    if (!schema || !entity || this.readOnly) return;
     if (this.selectedField) {
       const f = entity.fields.find((x) => x.id === this.selectedField);
       if (f)
@@ -349,7 +398,7 @@ export class StudioStore {
           title: 'Drop column',
           message: `Drop column ${entity.name}.${f.name}? Keys, indexes and foreign keys on it go with it.`,
           action: 'Drop column',
-          run: () => this.submit([{ op: 'drop_field', field: f.id }]),
+          run: () => this.submit([{ op: 'drop_field', field: f.id }], { entity: entity.id }),
         });
     } else if (this.selectedFk) {
       const fk = entity.foreign_keys.find((x) => x.id === this.selectedFk);
@@ -358,7 +407,7 @@ export class StudioStore {
           title: 'Drop foreign key',
           message: `Drop foreign key ${fk.name}?`,
           action: 'Drop foreign key',
-          run: () => this.submit([{ op: 'drop_foreign_key', entity: entity.id, foreign_key: fk.id }]),
+          run: () => this.submit([{ op: 'drop_foreign_key', entity: entity.id, foreign_key: fk.id }], { entity: entity.id }),
         });
     } else {
       this.askDropEntity(entity);

@@ -1,0 +1,1108 @@
+{
+  "project": {
+    "path": "/mock/shop-mongodb",
+    "name": "shop",
+    "revision": "e8a046eec2f4effda2c424134ca26ca0ed9168fe73f81b992609feb02a7e4c53"
+  },
+  "schema": {
+    "project": "shop",
+    "dialect": "mongodb",
+    "revision": "e8a046eec2f4effda2c424134ca26ca0ed9168fe73f81b992609feb02a7e4c53",
+    "namespaces": [
+      {
+        "id": "01M8SWKRXJ25N3ENQEKFA5VP12",
+        "name": "shop",
+        "comment": null
+      }
+    ],
+    "types": [],
+    "entities": [
+      {
+        "id": "01M8SWKRXJAD1T05V8YBZE6DPQ",
+        "name": "audit_log",
+        "qualified_name": "shop.audit_log",
+        "kind": "collection",
+        "comment": null,
+        "fields": [
+          {
+            "id": "01M8SWKRXJ65DJYN1K04QCD0NY",
+            "name": "_id",
+            "type": {
+              "kind": "native"
+            },
+            "type_text": "objectId",
+            "nullable": false,
+            "default": null,
+            "comment": null
+          }
+        ],
+        "primary_key": {
+          "id": "01M8SWKRXJSYX4JRYV5YP1AD42",
+          "name": null,
+          "fields": [
+            "_id"
+          ]
+        },
+        "unique_keys": [],
+        "foreign_keys": [],
+        "checks": [],
+        "indexes": []
+      },
+      {
+        "id": "01M8SWKRXJ9YRYJ27JJNZC7FZX",
+        "name": "customers",
+        "qualified_name": "shop.customers",
+        "kind": "collection",
+        "comment": null,
+        "fields": [
+          {
+            "id": "01M8SWKRXJFH5JA8WB9AH1PCH6",
+            "name": "_id",
+            "type": {
+              "kind": "native"
+            },
+            "type_text": "objectId",
+            "nullable": false,
+            "default": null,
+            "comment": null
+          },
+          {
+            "id": "01M8SWKRXJ87S7HTC1XGQ66N4H",
+            "name": "name",
+            "type": {
+              "kind": "text"
+            },
+            "type_text": "text",
+            "nullable": false,
+            "default": null,
+            "comment": null
+          },
+          {
+            "id": "01M8SWKRXJYTPNK75TQB7ZWR4K",
+            "name": "email",
+            "type": {
+              "kind": "text"
+            },
+            "type_text": "text",
+            "nullable": false,
+            "default": null,
+            "comment": null
+          },
+          {
+            "id": "01M8SWKRXJS5F94KTZWXV7VA0W",
+            "name": "status",
+            "type": {
+              "kind": "text"
+            },
+            "type_text": "text",
+            "nullable": false,
+            "default": null,
+            "comment": null
+          },
+          {
+            "id": "01M8SWKRXJ6JBA3HAR72PMHNSW",
+            "name": "created_at",
+            "type": {
+              "kind": "timestamp",
+              "tz": true
+            },
+            "type_text": "timestamptz",
+            "nullable": false,
+            "default": null,
+            "comment": null
+          },
+          {
+            "id": "01M8SWKRXJ6ZKP6GACWD3SCWRQ",
+            "name": "phone",
+            "type": {
+              "kind": "text"
+            },
+            "type_text": "text",
+            "nullable": true,
+            "optional": true,
+            "default": null,
+            "comment": null
+          },
+          {
+            "id": "01M8SWKRXJ5EKHTBGHJJP1GN9G",
+            "name": "loyalty_points",
+            "type": {
+              "kind": "union",
+              "variants": [
+                {
+                  "kind": "int",
+                  "bits": 32
+                },
+                {
+                  "kind": "text"
+                }
+              ]
+            },
+            "type_text": "int|string",
+            "nullable": false,
+            "optional": true,
+            "default": null,
+            "comment": null
+          },
+          {
+            "id": "01M8SWKRXJM5PYBR7VBW8ZAMRQ",
+            "name": "birthday",
+            "type": {
+              "kind": "timestamp",
+              "tz": true
+            },
+            "type_text": "timestamptz",
+            "nullable": true,
+            "optional": true,
+            "default": null,
+            "comment": null
+          },
+          {
+            "id": "01M8SWKRXJWK7JH57Z7APR63K2",
+            "name": "address",
+            "type": {
+              "kind": "object"
+            },
+            "type_text": "object",
+            "nullable": false,
+            "optional": true,
+            "default": null,
+            "comment": null,
+            "children": [
+              {
+                "id": "01M8SWKRXJF32NMQ247T59Y1XB",
+                "name": "street",
+                "type": {
+                  "kind": "text"
+                },
+                "type_text": "text",
+                "nullable": false,
+                "default": null,
+                "comment": null
+              },
+              {
+                "id": "01M8SWKRXJBWJ6665QXR02EMRJ",
+                "name": "city",
+                "type": {
+                  "kind": "text"
+                },
+                "type_text": "text",
+                "nullable": false,
+                "default": null,
+                "comment": null
+              },
+              {
+                "id": "01M8SWKRXJKTPCF6ZZZHDBEM2P",
+                "name": "zip",
+                "type": {
+                  "kind": "union",
+                  "variants": [
+                    {
+                      "kind": "int",
+                      "bits": 32
+                    },
+                    {
+                      "kind": "text"
+                    }
+                  ]
+                },
+                "type_text": "int|string",
+                "nullable": false,
+                "default": null,
+                "comment": null
+              },
+              {
+                "id": "01M8SWKRXJATYHT3VG64HC4E0P",
+                "name": "country",
+                "type": {
+                  "kind": "text"
+                },
+                "type_text": "text",
+                "nullable": false,
+                "optional": true,
+                "default": null,
+                "comment": null
+              }
+            ]
+          },
+          {
+            "id": "01M8SWKRXJFSGGYBMX6PS56N77",
+            "name": "tags",
+            "type": {
+              "kind": "array",
+              "item": {
+                "kind": "text"
+              }
+            },
+            "type_text": "text[]",
+            "nullable": false,
+            "optional": true,
+            "default": null,
+            "comment": null
+          },
+          {
+            "id": "01M8SWKRXJSDK6KAYW0TF3BK2M",
+            "name": "preferences",
+            "type": {
+              "kind": "object"
+            },
+            "type_text": "object",
+            "nullable": false,
+            "optional": true,
+            "default": null,
+            "comment": null,
+            "children": [
+              {
+                "id": "01M8SWKRXJZ3B0TKMYZ2XHS69Y",
+                "name": "newsletter",
+                "type": {
+                  "kind": "bool"
+                },
+                "type_text": "boolean",
+                "nullable": false,
+                "default": null,
+                "comment": null
+              },
+              {
+                "id": "01M8SWKRXJMDGEH6WFZ0BKE39C",
+                "name": "channels",
+                "type": {
+                  "kind": "array",
+                  "item": {
+                    "kind": "text"
+                  }
+                },
+                "type_text": "text[]",
+                "nullable": false,
+                "optional": true,
+                "default": null,
+                "comment": null
+              }
+            ]
+          },
+          {
+            "id": "01M8SWKRXJZ56Z2JYQE1FQBV8X",
+            "name": "addresses",
+            "type": {
+              "kind": "array",
+              "item": {
+                "kind": "object"
+              }
+            },
+            "type_text": "object[]",
+            "nullable": false,
+            "optional": true,
+            "default": null,
+            "comment": null,
+            "children": [
+              {
+                "id": "01M8SWKRXJW82SPASCX74V9PG5",
+                "name": "kind",
+                "type": {
+                  "kind": "text"
+                },
+                "type_text": "text",
+                "nullable": false,
+                "default": null,
+                "comment": null
+              },
+              {
+                "id": "01M8SWKRXJ1XXEENT8K79ZMH3Y",
+                "name": "street",
+                "type": {
+                  "kind": "text"
+                },
+                "type_text": "text",
+                "nullable": false,
+                "default": null,
+                "comment": null
+              },
+              {
+                "id": "01M8SWKRXJ057NBZ251GSWQ9DM",
+                "name": "city",
+                "type": {
+                  "kind": "text"
+                },
+                "type_text": "text",
+                "nullable": false,
+                "default": null,
+                "comment": null
+              },
+              {
+                "id": "01M8SWKRXJAMRA0A93SEC20KRS",
+                "name": "zip",
+                "type": {
+                  "kind": "text"
+                },
+                "type_text": "text",
+                "nullable": false,
+                "default": null,
+                "comment": null
+              }
+            ]
+          },
+          {
+            "id": "01M8SWKRXJDTZFM50AAG6AQC22",
+            "name": "referred_by",
+            "type": {
+              "kind": "native"
+            },
+            "type_text": "objectId",
+            "nullable": false,
+            "optional": true,
+            "default": null,
+            "comment": null
+          }
+        ],
+        "primary_key": {
+          "id": "01M8SWKRXJ3ZWGQ5M1BR1F0PX8",
+          "name": null,
+          "fields": [
+            "_id"
+          ]
+        },
+        "unique_keys": [],
+        "foreign_keys": [
+          {
+            "id": "01M8SWKRXJT9YAFRNNJBPTR8C9",
+            "name": "ref_customers_referred_by",
+            "fields": [
+              "referred_by"
+            ],
+            "target_entity": "shop.customers",
+            "target_fields": [
+              "_id"
+            ],
+            "on_delete": "no_action",
+            "on_update": "no_action",
+            "child_cardinality": "0..n",
+            "parent_cardinality": "1",
+            "meta": {
+              "origin": "inferred",
+              "confidence": 1.0
+            }
+          }
+        ],
+        "checks": [],
+        "indexes": [
+          {
+            "id": "01M8SWKRXJH6BN507V52TF3W85",
+            "name": "email_unique",
+            "unique": true,
+            "parts": [
+              "email"
+            ],
+            "predicate": null
+          },
+          {
+            "id": "01M8SWKRXJBHWY0X9SW3F1RK6P",
+            "name": "phone_sparse",
+            "unique": false,
+            "parts": [
+              "phone"
+            ],
+            "predicate": null
+          },
+          {
+            "id": "01M8SWKRXJSKX2MDVMT126BDWZ",
+            "name": "status_created",
+            "unique": false,
+            "parts": [
+              "status",
+              "created_at"
+            ],
+            "predicate": null
+          }
+        ]
+      },
+      {
+        "id": "01M8SWKRXJ4E3CEKNM41J08MS2",
+        "name": "orders",
+        "qualified_name": "shop.orders",
+        "kind": "collection",
+        "comment": null,
+        "fields": [
+          {
+            "id": "01M8SWKRXJ8VDR8A9AQ2AB3PRR",
+            "name": "_id",
+            "type": {
+              "kind": "native"
+            },
+            "type_text": "objectId",
+            "nullable": false,
+            "default": null,
+            "comment": null
+          },
+          {
+            "id": "01M8SWKRXJSXSYPP285C5S0GPP",
+            "name": "customer_id",
+            "type": {
+              "kind": "native"
+            },
+            "type_text": "objectId",
+            "nullable": false,
+            "default": null,
+            "comment": null
+          },
+          {
+            "id": "01M8SWKRXJY5F92EBP0G468CRJ",
+            "name": "placed_at",
+            "type": {
+              "kind": "timestamp",
+              "tz": true
+            },
+            "type_text": "timestamptz",
+            "nullable": false,
+            "default": null,
+            "comment": null
+          },
+          {
+            "id": "01M8SWKRXJ40M35KG30B5WQBBG",
+            "name": "status",
+            "type": {
+              "kind": "text"
+            },
+            "type_text": "text",
+            "nullable": false,
+            "default": null,
+            "comment": null
+          },
+          {
+            "id": "01M8SWKRXJ0W4DD6FCBZFS49AS",
+            "name": "total",
+            "type": {
+              "kind": "union",
+              "variants": [
+                {
+                  "kind": "native"
+                },
+                {
+                  "kind": "float",
+                  "bits": 64
+                },
+                {
+                  "kind": "int",
+                  "bits": 32
+                }
+              ]
+            },
+            "type_text": "decimal|double|int",
+            "nullable": false,
+            "default": null,
+            "comment": null
+          },
+          {
+            "id": "01M8SWKRXJW3RD2KP648E8R16X",
+            "name": "items",
+            "type": {
+              "kind": "array",
+              "item": {
+                "kind": "object"
+              }
+            },
+            "type_text": "object[]",
+            "nullable": false,
+            "default": null,
+            "comment": null,
+            "children": [
+              {
+                "id": "01M8SWKRXJ3BA29DKFA40QADJ4",
+                "name": "product_id",
+                "type": {
+                  "kind": "native"
+                },
+                "type_text": "objectId",
+                "nullable": false,
+                "default": null,
+                "comment": null
+              },
+              {
+                "id": "01M8SWKRXJ8BJ1QQX90YKTZWTV",
+                "name": "qty",
+                "type": {
+                  "kind": "int",
+                  "bits": 32
+                },
+                "type_text": "integer",
+                "nullable": false,
+                "default": null,
+                "comment": null
+              },
+              {
+                "id": "01M8SWKRXJDWHPH7YFHH6PMAW3",
+                "name": "unit_price",
+                "type": {
+                  "kind": "union",
+                  "variants": [
+                    {
+                      "kind": "float",
+                      "bits": 64
+                    },
+                    {
+                      "kind": "int",
+                      "bits": 32
+                    }
+                  ]
+                },
+                "type_text": "double|int",
+                "nullable": false,
+                "default": null,
+                "comment": null
+              }
+            ]
+          },
+          {
+            "id": "01M8SWKRXJTQ2XR925P5A68QPP",
+            "name": "shipping",
+            "type": {
+              "kind": "object"
+            },
+            "type_text": "object",
+            "nullable": false,
+            "optional": true,
+            "default": null,
+            "comment": null,
+            "children": [
+              {
+                "id": "01M8SWKRXJB12STQEZKFF2RBDV",
+                "name": "method",
+                "type": {
+                  "kind": "text"
+                },
+                "type_text": "text",
+                "nullable": false,
+                "default": null,
+                "comment": null
+              },
+              {
+                "id": "01M8SWKRXJHH9WNPETY5706WRN",
+                "name": "address",
+                "type": {
+                  "kind": "object"
+                },
+                "type_text": "object",
+                "nullable": false,
+                "optional": true,
+                "default": null,
+                "comment": null,
+                "children": [
+                  {
+                    "id": "01M8SWKRXJ1TB02J73A27RHNPY",
+                    "name": "city",
+                    "type": {
+                      "kind": "text"
+                    },
+                    "type_text": "text",
+                    "nullable": false,
+                    "default": null,
+                    "comment": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "01M8SWKRXJYTHV81FRGZ12RRBC",
+            "name": "coupon",
+            "type": {
+              "kind": "text"
+            },
+            "type_text": "text",
+            "nullable": true,
+            "optional": true,
+            "default": null,
+            "comment": null
+          }
+        ],
+        "primary_key": {
+          "id": "01M8SWKRXJ5BDE594V7J5TQ5Q4",
+          "name": null,
+          "fields": [
+            "_id"
+          ]
+        },
+        "unique_keys": [],
+        "foreign_keys": [
+          {
+            "id": "01M8SWKRXJBRSXKT1SXY03FNVR",
+            "name": "ref_orders_customer_id",
+            "fields": [
+              "customer_id"
+            ],
+            "target_entity": "shop.customers",
+            "target_fields": [
+              "_id"
+            ],
+            "on_delete": "no_action",
+            "on_update": "no_action",
+            "child_cardinality": "0..n",
+            "parent_cardinality": "1",
+            "meta": {
+              "origin": "inferred",
+              "confidence": 1.0
+            }
+          },
+          {
+            "id": "01M8SWKRXJV35HYHRGH971E0Z4",
+            "name": "ref_orders_items_product_id",
+            "fields": [
+              "items.product_id"
+            ],
+            "target_entity": "shop.products",
+            "target_fields": [
+              "_id"
+            ],
+            "on_delete": "no_action",
+            "on_update": "no_action",
+            "child_cardinality": "0..n",
+            "parent_cardinality": "1",
+            "meta": {
+              "origin": "inferred",
+              "confidence": 1.0
+            }
+          }
+        ],
+        "checks": [],
+        "indexes": [
+          {
+            "id": "01M8SWKRXJRGHHRD6B287D3B7E",
+            "name": "customer_id_1",
+            "unique": false,
+            "parts": [
+              "customer_id"
+            ],
+            "predicate": null
+          },
+          {
+            "id": "01M8SWKRXJ5T1BMAR66HWRPVDD",
+            "name": "paid_total",
+            "unique": false,
+            "parts": [
+              "total"
+            ],
+            "predicate": "{\"status\":\"paid\"}"
+          }
+        ]
+      },
+      {
+        "id": "01M8SWKRXJJ9S7795B4ZHTF8RW",
+        "name": "products",
+        "qualified_name": "shop.products",
+        "kind": "collection",
+        "comment": null,
+        "fields": [
+          {
+            "id": "01M8SWKRXJ39S552T4RGX2HCFW",
+            "name": "_id",
+            "type": {
+              "kind": "native"
+            },
+            "type_text": "objectId",
+            "nullable": false,
+            "default": null,
+            "comment": null
+          },
+          {
+            "id": "01M8SWKRXJCA0PWNASBT0VHRD2",
+            "name": "sku",
+            "type": {
+              "kind": "text"
+            },
+            "type_text": "text",
+            "nullable": false,
+            "default": null,
+            "comment": "stock keeping unit"
+          },
+          {
+            "id": "01M8SWKRXJVEW9320AKE6SFX0C",
+            "name": "name",
+            "type": {
+              "kind": "text"
+            },
+            "type_text": "text",
+            "nullable": false,
+            "default": null,
+            "comment": null
+          },
+          {
+            "id": "01M8SWKRXJMD411RJS54S14G18",
+            "name": "price",
+            "type": {
+              "kind": "union",
+              "variants": [
+                {
+                  "kind": "native"
+                },
+                {
+                  "kind": "float",
+                  "bits": 64
+                },
+                {
+                  "kind": "int",
+                  "bits": 32
+                }
+              ]
+            },
+            "type_text": "decimal|double|int",
+            "nullable": false,
+            "default": null,
+            "comment": null
+          },
+          {
+            "id": "01M8SWKRXJV07DPGZ8NWQH6NT4",
+            "name": "description",
+            "type": {
+              "kind": "text"
+            },
+            "type_text": "text",
+            "nullable": false,
+            "optional": true,
+            "default": null,
+            "comment": null
+          },
+          {
+            "id": "01M8SWKRXJBHN4W9VS37HWNX01",
+            "name": "categories",
+            "type": {
+              "kind": "array",
+              "item": {
+                "kind": "text"
+              }
+            },
+            "type_text": "text[]",
+            "nullable": false,
+            "optional": true,
+            "default": null,
+            "comment": null
+          },
+          {
+            "id": "01M8SWKRXJZ7039RN5Y4Z6C64X",
+            "name": "attrs",
+            "type": {
+              "kind": "object"
+            },
+            "type_text": "object",
+            "nullable": false,
+            "optional": true,
+            "default": null,
+            "comment": null,
+            "children": [
+              {
+                "id": "01M8SWKRXJVS4Z9AV1YX10S6V2",
+                "name": "layout",
+                "type": {
+                  "kind": "text"
+                },
+                "type_text": "text",
+                "nullable": false,
+                "optional": true,
+                "default": null,
+                "comment": null
+              },
+              {
+                "id": "01M8SWKRXJ3YXNJD969PWX0EC1",
+                "name": "switch",
+                "type": {
+                  "kind": "text"
+                },
+                "type_text": "text",
+                "nullable": false,
+                "optional": true,
+                "default": null,
+                "comment": null
+              },
+              {
+                "id": "01M8SWKRXJFQA518F1YQWJ8Y55",
+                "name": "length_m",
+                "type": {
+                  "kind": "int",
+                  "bits": 32
+                },
+                "type_text": "integer",
+                "nullable": false,
+                "optional": true,
+                "default": null,
+                "comment": null
+              },
+              {
+                "id": "01M8SWKRXJ0N062FPSCA5GYCWH",
+                "name": "diagonal_in",
+                "type": {
+                  "kind": "int",
+                  "bits": 32
+                },
+                "type_text": "integer",
+                "nullable": false,
+                "optional": true,
+                "default": null,
+                "comment": null
+              },
+              {
+                "id": "01M8SWKRXJWHY8C9T0B76AQD5V",
+                "name": "hdr",
+                "type": {
+                  "kind": "bool"
+                },
+                "type_text": "boolean",
+                "nullable": false,
+                "optional": true,
+                "default": null,
+                "comment": null
+              },
+              {
+                "id": "01M8SWKRXJXB4486YB158WJHDH",
+                "name": "fov",
+                "type": {
+                  "kind": "int",
+                  "bits": 32
+                },
+                "type_text": "integer",
+                "nullable": false,
+                "optional": true,
+                "default": null,
+                "comment": null
+              }
+            ]
+          },
+          {
+            "id": "01M8SWKRXJ2BXEH1AWKNWGB2P7",
+            "name": "dims",
+            "type": {
+              "kind": "object"
+            },
+            "type_text": "object",
+            "nullable": false,
+            "optional": true,
+            "default": null,
+            "comment": null,
+            "children": [
+              {
+                "id": "01M8SWKRXJDR88NP9WV8EN2CYA",
+                "name": "w",
+                "type": {
+                  "kind": "int",
+                  "bits": 32
+                },
+                "type_text": "integer",
+                "nullable": false,
+                "default": null,
+                "comment": null
+              },
+              {
+                "id": "01M8SWKRXJ98CYD8PN9P3MXT1Y",
+                "name": "h",
+                "type": {
+                  "kind": "int",
+                  "bits": 32
+                },
+                "type_text": "integer",
+                "nullable": false,
+                "default": null,
+                "comment": null
+              }
+            ]
+          }
+        ],
+        "primary_key": {
+          "id": "01M8SWKRXJG4YVBQN4CM0CY9E8",
+          "name": null,
+          "fields": [
+            "_id"
+          ]
+        },
+        "unique_keys": [],
+        "foreign_keys": [],
+        "checks": [],
+        "indexes": [
+          {
+            "id": "01M8SWKRXJNQ58TNBDMJTT4FQS",
+            "name": "name_description_text",
+            "unique": false,
+            "parts": [
+              "description",
+              "name"
+            ],
+            "predicate": null
+          },
+          {
+            "id": "01M8SWKRXJYETTAK653RSPB1QG",
+            "name": "sku_unique",
+            "unique": true,
+            "parts": [
+              "sku"
+            ],
+            "predicate": null
+          }
+        ]
+      },
+      {
+        "id": "01M8SWKRXJCF0YYPKQ2318QFPM",
+        "name": "sessions",
+        "qualified_name": "shop.sessions",
+        "kind": "collection",
+        "comment": null,
+        "fields": [
+          {
+            "id": "01M8SWKRXJDVH5MVMR7VAMG91Z",
+            "name": "_id",
+            "type": {
+              "kind": "native"
+            },
+            "type_text": "objectId",
+            "nullable": false,
+            "default": null,
+            "comment": null
+          },
+          {
+            "id": "01M8SWKRXJ078S826DD792KXZB",
+            "name": "customer_id",
+            "type": {
+              "kind": "native"
+            },
+            "type_text": "objectId",
+            "nullable": false,
+            "default": null,
+            "comment": null
+          },
+          {
+            "id": "01M8SWKRXJA1P7SWW53JW06NS7",
+            "name": "created_at",
+            "type": {
+              "kind": "timestamp",
+              "tz": true
+            },
+            "type_text": "timestamptz",
+            "nullable": false,
+            "default": null,
+            "comment": null
+          },
+          {
+            "id": "01M8SWKRXJ839Y29ND59M9T24B",
+            "name": "token",
+            "type": {
+              "kind": "text"
+            },
+            "type_text": "text",
+            "nullable": false,
+            "default": null,
+            "comment": null
+          }
+        ],
+        "primary_key": {
+          "id": "01M8SWKRXJEC36CF9XY7TVED6R",
+          "name": null,
+          "fields": [
+            "_id"
+          ]
+        },
+        "unique_keys": [],
+        "foreign_keys": [
+          {
+            "id": "01M8SWKRXJ1VJABJVYGMN31649",
+            "name": "ref_sessions_customer_id",
+            "fields": [
+              "customer_id"
+            ],
+            "target_entity": "shop.customers",
+            "target_fields": [
+              "_id"
+            ],
+            "on_delete": "no_action",
+            "on_update": "no_action",
+            "child_cardinality": "0..n",
+            "parent_cardinality": "1",
+            "meta": {
+              "origin": "inferred",
+              "confidence": 1.0
+            }
+          }
+        ],
+        "checks": [],
+        "indexes": [
+          {
+            "id": "01M8SWKRXJ1J711SDTJA80W785",
+            "name": "created_ttl",
+            "unique": false,
+            "parts": [
+              "created_at"
+            ],
+            "predicate": null
+          }
+        ]
+      }
+    ],
+    "diagnostics": []
+  },
+  "lint": [],
+  "layout": {
+    "saved": {}
+  },
+  "auto": [
+    {
+      "id": "01M8SWKRXJ4E3CEKNM41J08MS2",
+      "x": 416,
+      "y": 232,
+      "w": 304,
+      "h": 384
+    },
+    {
+      "id": "01M8SWKRXJ9YRYJ27JJNZC7FZX",
+      "x": 0,
+      "y": 160,
+      "w": 304,
+      "h": 600
+    },
+    {
+      "id": "01M8SWKRXJAD1T05V8YBZE6DPQ",
+      "x": 0,
+      "y": 0,
+      "w": 304,
+      "h": 72
+    },
+    {
+      "id": "01M8SWKRXJCF0YYPKQ2318QFPM",
+      "x": 416,
+      "y": 0,
+      "w": 304,
+      "h": 144
+    },
+    {
+      "id": "01M8SWKRXJJ9S7795B4ZHTF8RW",
+      "x": 0,
+      "y": 824,
+      "w": 304,
+      "h": 432
+    }
+  ],
+  "ddl": {
+    "dialect": "mongodb",
+    "statements": 14,
+    "sql": "db = db.getSiblingDB(\"shop\");\n\ndb.createCollection(\"audit_log\", {\n  \"capped\": true,\n  \"max\": 100,\n  \"size\": 1048576\n});\n\ndb.createCollection(\"customers\", {\n  \"validator\": {\n    \"$jsonSchema\": {\n      \"bsonType\": \"object\",\n      \"required\": [\"name\", \"email\", \"status\", \"created_at\"],\n      \"properties\": {\n        \"name\": {\n          \"bsonType\": \"string\"\n        },\n        \"email\": {\n          \"bsonType\": \"string\"\n        },\n        \"status\": {\n          \"bsonType\": \"string\"\n        },\n        \"created_at\": {\n          \"bsonType\": \"date\"\n        },\n        \"phone\": {\n          \"bsonType\": [\"null\", \"string\"]\n        },\n        \"loyalty_points\": {\n          \"bsonType\": [\"int\", \"string\"]\n        },\n        \"birthday\": {\n          \"bsonType\": [\"date\", \"null\"]\n        },\n        \"address\": {\n          \"bsonType\": \"object\",\n          \"required\": [\"street\", \"city\", \"zip\"],\n          \"properties\": {\n            \"street\": {\n              \"bsonType\": \"string\"\n            },\n            \"city\": {\n              \"bsonType\": \"string\"\n            },\n            \"zip\": {\n              \"bsonType\": [\"int\", \"string\"]\n            },\n            \"country\": {\n              \"bsonType\": \"string\"\n            }\n          }\n        },\n        \"tags\": {\n          \"bsonType\": \"array\",\n          \"items\": {\n            \"bsonType\": \"string\"\n          }\n        },\n        \"preferences\": {\n          \"bsonType\": \"object\",\n          \"required\": [\"newsletter\"],\n          \"properties\": {\n            \"newsletter\": {\n              \"bsonType\": \"bool\"\n            },\n            \"channels\": {\n              \"bsonType\": \"array\",\n              \"items\": {\n                \"bsonType\": \"string\"\n              }\n            }\n          }\n        },\n        \"addresses\": {\n          \"bsonType\": \"array\",\n          \"items\": {\n            \"bsonType\": \"object\",\n            \"required\": [\"kind\", \"street\", \"city\", \"zip\"],\n            \"properties\": {\n              \"kind\": {\n                \"bsonType\": \"string\"\n              },\n              \"street\": {\n                \"bsonType\": \"string\"\n              },\n              \"city\": {\n                \"bsonType\": \"string\"\n              },\n              \"zip\": {\n                \"bsonType\": \"string\"\n              }\n            }\n          }\n        },\n        \"referred_by\": {\n          \"bsonType\": \"objectId\"\n        }\n      }\n    }\n  }\n});\n\ndb.getCollection(\"customers\").createIndex({\n  \"email\": 1\n}, {\n  \"name\": \"email_unique\",\n  \"unique\": true\n});\n\ndb.getCollection(\"customers\").createIndex({\n  \"phone\": 1\n}, {\n  \"name\": \"phone_sparse\",\n  \"sparse\": true\n});\n\ndb.getCollection(\"customers\").createIndex({\n  \"status\": 1,\n  \"created_at\": -1\n}, {\n  \"name\": \"status_created\"\n});\n\ndb.createCollection(\"orders\", {\n  \"validator\": {\n    \"$jsonSchema\": {\n      \"bsonType\": \"object\",\n      \"required\": [\"customer_id\", \"placed_at\", \"status\", \"total\", \"items\"],\n      \"properties\": {\n        \"customer_id\": {\n          \"bsonType\": \"objectId\"\n        },\n        \"placed_at\": {\n          \"bsonType\": \"date\"\n        },\n        \"status\": {\n          \"bsonType\": \"string\"\n        },\n        \"total\": {\n          \"bsonType\": [\"decimal\", \"double\", \"int\"]\n        },\n        \"items\": {\n          \"bsonType\": \"array\",\n          \"items\": {\n            \"bsonType\": \"object\",\n            \"required\": [\"product_id\", \"qty\", \"unit_price\"],\n            \"properties\": {\n              \"product_id\": {\n                \"bsonType\": \"objectId\"\n              },\n              \"qty\": {\n                \"bsonType\": \"int\"\n              },\n              \"unit_price\": {\n                \"bsonType\": [\"double\", \"int\"]\n              }\n            }\n          }\n        },\n        \"shipping\": {\n          \"bsonType\": \"object\",\n          \"required\": [\"method\"],\n          \"properties\": {\n            \"method\": {\n              \"bsonType\": \"string\"\n            },\n            \"address\": {\n              \"bsonType\": \"object\",\n              \"required\": [\"city\"],\n              \"properties\": {\n                \"city\": {\n                  \"bsonType\": \"string\"\n                }\n              }\n            }\n          }\n        },\n        \"coupon\": {\n          \"bsonType\": [\"null\", \"string\"]\n        }\n      }\n    }\n  }\n});\n\ndb.getCollection(\"orders\").createIndex({\n  \"customer_id\": 1\n}, {\n  \"name\": \"customer_id_1\"\n});\n\ndb.getCollection(\"orders\").createIndex({\n  \"total\": 1\n}, {\n  \"name\": \"paid_total\",\n  \"partialFilterExpression\": {\n    \"status\": \"paid\"\n  }\n});\n\ndb.createCollection(\"products\", {\n  \"validator\": {\n    \"$jsonSchema\": {\n      \"bsonType\": \"object\",\n      \"required\": [\"sku\", \"name\", \"price\"],\n      \"properties\": {\n        \"sku\": {\n          \"bsonType\": \"string\",\n          \"description\": \"stock keeping unit\"\n        },\n        \"name\": {\n          \"bsonType\": \"string\"\n        },\n        \"price\": {\n          \"bsonType\": [\"decimal\", \"double\", \"int\"]\n        },\n        \"description\": {\n          \"bsonType\": \"string\"\n        },\n        \"categories\": {\n          \"bsonType\": \"array\",\n          \"items\": {\n            \"bsonType\": \"string\"\n          }\n        },\n        \"attrs\": {\n          \"bsonType\": \"object\",\n          \"properties\": {\n            \"layout\": {\n              \"bsonType\": \"string\"\n            },\n            \"switch\": {\n              \"bsonType\": \"string\"\n            },\n            \"length_m\": {\n              \"bsonType\": \"int\"\n            },\n            \"diagonal_in\": {\n              \"bsonType\": \"int\"\n            },\n            \"hdr\": {\n              \"bsonType\": \"bool\"\n            },\n            \"fov\": {\n              \"bsonType\": \"int\"\n            }\n          }\n        },\n        \"dims\": {\n          \"bsonType\": \"object\",\n          \"required\": [\"w\", \"h\"],\n          \"properties\": {\n            \"w\": {\n              \"bsonType\": \"int\"\n            },\n            \"h\": {\n              \"bsonType\": \"int\"\n            }\n          }\n        }\n      }\n    }\n  },\n  \"validationLevel\": \"moderate\",\n  \"validationAction\": \"error\"\n});\n\ndb.getCollection(\"products\").createIndex({\n  \"description\": \"text\",\n  \"name\": \"text\"\n}, {\n  \"name\": \"name_description_text\",\n  \"weights\": {\n    \"description\": 1,\n    \"name\": 5\n  },\n  \"default_language\": \"english\",\n  \"language_override\": \"language\"\n});\n\ndb.getCollection(\"products\").createIndex({\n  \"sku\": 1\n}, {\n  \"name\": \"sku_unique\",\n  \"unique\": true\n});\n\ndb.createCollection(\"sessions\", {\n  \"validator\": {\n    \"$jsonSchema\": {\n      \"bsonType\": \"object\",\n      \"required\": [\"customer_id\", \"created_at\", \"token\"],\n      \"properties\": {\n        \"customer_id\": {\n          \"bsonType\": \"objectId\"\n        },\n        \"created_at\": {\n          \"bsonType\": \"date\"\n        },\n        \"token\": {\n          \"bsonType\": \"string\"\n        }\n      }\n    }\n  }\n});\n\ndb.getCollection(\"sessions\").createIndex({\n  \"created_at\": 1\n}, {\n  \"name\": \"created_ttl\",\n  \"expireAfterSeconds\": 3600\n});\n",
+    "diagnostics": [
+      {
+        "rule_id": "DB-DDL-014",
+        "severity": "warning",
+        "target": "01M8SWKRXJ9YRYJ27JJNZC7FZX",
+        "message": "customers: the validator is built from 22 field(s) inferred from a sample of documents, with the required fields the sample showed; check them before the collection receives other data"
+      },
+      {
+        "rule_id": "DB-DDL-014",
+        "severity": "warning",
+        "target": "01M8SWKRXJ4E3CEKNM41J08MS2",
+        "message": "orders: the validator is built from 13 field(s) inferred from a sample of documents, with the required fields the sample showed; check them before the collection receives other data"
+      },
+      {
+        "rule_id": "DB-DDL-014",
+        "severity": "warning",
+        "target": "01M8SWKRXJJ9S7795B4ZHTF8RW",
+        "message": "products: the validator is built from 11 field(s) inferred from a sample of documents, with the required fields the sample showed; check them before the collection receives other data"
+      },
+      {
+        "rule_id": "DB-DDL-014",
+        "severity": "warning",
+        "target": "01M8SWKRXJCF0YYPKQ2318QFPM",
+        "message": "sessions: the validator is built from 3 field(s) inferred from a sample of documents, with the required fields the sample showed; check them before the collection receives other data"
+      }
+    ]
+  }
+}

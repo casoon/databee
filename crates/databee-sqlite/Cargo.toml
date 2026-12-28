@@ -14,7 +14,6 @@ live = ["dep:sqlx", "dep:futures-util", "databee-model/std-idgen"]
 [dependencies]
 databee-adapter.workspace = true
 databee-model.workspace = true
-serde.workspace = true
 serde_json.workspace = true
 sqlx = { workspace = true, features = ["sqlite"], optional = true }
 futures-util = { version = "0.3", optional = true, default-features = false }

@@ -28,11 +28,11 @@
           {#if c.fk}<b class="fk">FK</b>{/if}
           {#if c.uk}<b class="uk">UK</b>{/if}
         </span>
-        <span class="col" class:nullable={c.nullable} title={c.nullable ? 'null' : 'not null'}>
-          {c.name}
+        <span class="col" class:nullable={c.nullable} title="{c.name}, {c.nullable ? 'null' : 'not null'}" style:padding-left="{c.depth * 12}px">
+          {#if c.depth}<span class="sr-only">{c.name.slice(0, -c.label.length)}</span>{/if}{c.label}
         </span>
         <span class="ty mono">
-          {c.type}{#if c.nullable}{' '}<em class="null"><span aria-hidden="true">null</span><span class="sr-only">nullable</span></em>{/if}
+          <span class="type" title={c.type}>{c.type}</span>{#if c.nullable}<em class="null"><span aria-hidden="true">null</span><span class="sr-only">nullable</span></em>{/if}{#if c.optional}<em class="null">optional</em>{/if}
         </span>
         <Handle id={handleId('source', c.name, 'l')} type="source" position={Position.Left} />
         <Handle id={handleId('source', c.name, 'r')} type="source" position={Position.Right} />
@@ -103,7 +103,7 @@
     position: relative;
     height: 24px;
     display: grid;
-    grid-template-columns: 52px 1fr auto;
+    grid-template-columns: 52px minmax(8ch, 1fr) minmax(0, auto);
     align-items: center;
     gap: 4px;
     padding: 0 12px;
@@ -126,7 +126,7 @@
     color: var(--databee-accent);
   }
   .null {
-    margin-left: 2px;
+    flex: none;
     font-size: 10px;
     font-style: normal;
   }
@@ -165,9 +165,25 @@
   .col.nullable {
     color: var(--databee-muted);
   }
+  .col {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
   .ty {
+    display: flex;
+    align-items: baseline;
     color: var(--databee-muted);
     font-size: 12px;
+    gap: 6px;
+    min-width: 0;
+    white-space: nowrap;
+  }
+  .type {
+    min-width: 0;
+    max-width: 17ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   :global(.svelte-flow__handle) {
     width: 8px;
@@ -178,7 +194,7 @@
     border: 1px solid var(--databee-node);
     opacity: 0;
   }
-  .entity:hover :global(.svelte-flow__handle),
+  .entity:hover :global(.svelte-flow__handle.connectable),
   :global(.svelte-flow__handle.connectingfrom),
   :global(.svelte-flow__handle.connectingto) {
     opacity: 1;

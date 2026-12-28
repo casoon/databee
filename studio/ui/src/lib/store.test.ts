@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setApi, type Api } from './api';
 import fixture from './mock/fixture.json';
+import mongoFixture from './mock/fixture-mongodb.json';
 import { mockApi } from './mock/mock';
-import { LAYOUT_SAVE_DELAY_MS, StudioStore } from './store.svelte';
+import { LAYOUT_SAVE_DELAY_MS, READ_ONLY_MESSAGE, StudioStore } from './store.svelte';
 import { ops } from './changeset';
 import type { Change, SchemaView } from './types';
 
@@ -231,7 +232,13 @@ describe('StudioStore editing', () => {
   it('asks the core whether undo is possible on every load', async () => {
     let available = true;
     const { emit } = fakeApi({
-      undoStatus: async () => ({ available, history_entry: available ? 1 : null, revision: 'r', diagnostics: [] }),
+      undoStatus: async () => ({
+        available,
+        history_entry: available ? 1 : null,
+        history_entries: available ? [1] : [],
+        revision: 'r',
+        diagnostics: [],
+      }),
     });
     const store = new StudioStore();
     await store.open('/p');
@@ -340,6 +347,103 @@ describe('StudioStore editing', () => {
     expect(c.expr).toBe('id > 0');
     expect((await store.submit([ops.dropCheck(order.id, c.id)])).ok).toBe(true);
     expect(entity(store, 'order').checks.some((x) => x.name === 'pos')).toBe(false);
+  });
+
+  it('creates, shows and deletes a partial expression index', async () => {
+    const store = await opened();
+    const customer = () => entity(store, 'customer');
+    const made = await store.submit([
+      ops.addIndex(customer().id, [{ expr: 'lower(email)' }], true, undefined, 'id > 0'),
+    ]);
+    expect(made.ok).toBe(true);
+    const ix = customer().indexes.find((x) => x.name === 'customer_expr_idx')!;
+    expect(ix).toMatchObject({ unique: true, parts: ['lower(email)'], predicate: 'id > 0' });
+    await store.submit([ops.addIndex(customer().id, ['name', { expr: 'lower(email)' }])]);
+    expect(customer().indexes.some((x) => x.name === 'customer_name_expr_idx')).toBe(true);
+    // Without a name a second expression index collides.
+    expect((await store.submit([ops.addIndex(customer().id, [{ expr: 'upper(email)' }])])).ok).toBe(false);
+    expect((await store.submit([ops.addIndex(customer().id, [{ expr: ' ' }], false, 'x')])).ok).toBe(false);
+    expect((await store.submit([ops.dropIndex(customer().id, ix.id)])).ok).toBe(true);
+    expect(customer().indexes.some((x) => x.id === ix.id)).toBe(false);
+  });
+
+  const newJob = () =>
+    ops.addEntity('public', 'job', [{ name: 'id', type: { kind: 'int', bits: 64 } }], ['id'], undefined, 'new');
+  async function createdJob() {
+    const store = await opened();
+    const made = await store.submit([newJob()], { newEntity: true });
+    const id = made.labels.new;
+    store.select(id);
+    const add = (name: string) => store.submit([ops.addField(id, { name, type: { kind: 'text' } })], { entity: id });
+    return { store, id, add };
+  }
+
+  it('undoes creating an entity and editing it in one step', async () => {
+    const { store, add } = await createdJob();
+    for (const name of ['a', 'b', 'c']) await add(name);
+    expect(store.undoSteps).toBe(4);
+    await store.undo();
+    expect(store.status).toBe('4 edits undone');
+    expect(store.schema!.entities.some((e) => e.name === 'job')).toBe(false);
+    expect(store.canUndo).toBe(false);
+  });
+
+  it('ends the undo group when another entity is selected', async () => {
+    const { store, id, add } = await createdJob();
+    store.select(entity(store, 'customer').id);
+    store.select(id);
+    await add('a');
+    expect(store.undoSteps).toBe(1);
+    await store.undo();
+    expect(store.status).toBe('Step undone');
+    expect(entity(store, 'job').fields.map((f) => f.name)).toEqual(['id']);
+  });
+
+  it('ends the undo group with an edit of something else', async () => {
+    const { store, add } = await createdJob();
+    await store.submit([ops.addNamespace('sales')]);
+    await add('a');
+    expect(store.undoSteps).toBe(1);
+  });
+
+  it('previews renamed entities and fields as renames, not as drop and create', async () => {
+    const api = mockApi();
+    setApi(api);
+    const store = new StudioStore();
+    await store.open('/p');
+    await api.snapshot('v1');
+    const log = entity(store, 'audit_log');
+    await store.submit([ops.renameEntity(log.id, 'journal'), ops.renameField(log.fields[1].id, 'body')]);
+    expect(await store.previewAlter('v1', 'rename')).toBeNull();
+    const steps = store.alterShow!.steps;
+    expect(steps.map((s) => s.sql)).toEqual([
+      expect.stringContaining('RENAME TO "journal"'),
+      expect.stringContaining('TO "body"'),
+    ]);
+    expect(steps.some((s) => s.destructive)).toBe(false);
+  });
+
+  it('opens a MongoDB project read-only and writes nothing', async () => {
+    const api = mockApi(mongoFixture);
+    const write = vi.fn(api.applyChangeset);
+    const fix = vi.fn(api.applyFix);
+    const undo = vi.fn(api.undo);
+    setApi({ ...api, applyChangeset: write, applyFix: fix, undo });
+    const store = new StudioStore();
+    await store.open('/mock/shop-mongodb');
+    expect(store.readOnly).toBe(true);
+    expect(store.canUndo).toBe(false);
+    const orders = entity(store, 'orders');
+    const result = await store.submit([ops.renameEntity(orders.id, 'x')]);
+    expect(result.ok).toBe(false);
+    expect(store.error).toBe(READ_ONLY_MESSAGE);
+    await expect(store.check([ops.dropEntity(orders.id)])).rejects.toThrow(READ_ONLY_MESSAGE);
+    await store.applyFix({ rule_id: 'X', severity: 'warning', message: 'm' });
+    await store.undo();
+    store.select(orders.id);
+    store.deleteSelection();
+    expect(store.confirm).toBeNull();
+    for (const f of [write, fix, undo]) expect(f).not.toHaveBeenCalled();
   });
 
   it('adds a composite foreign key', async () => {

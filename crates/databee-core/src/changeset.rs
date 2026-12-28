@@ -4,8 +4,10 @@
 //! Before the first file is touched, the old content of every affected file goes into
 //! `.databee/history/<nr>.json`; if writing fails, the files are restored and the entry is
 //! removed. `undo` takes the newest entry back, but only if the project still has the
-//! revision that entry produced.
+//! revision that entry produced. The entries before it that carry the same `group` and lead
+//! up to it without a gap are taken back with it.
 
+use std::collections::HashMap;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
@@ -52,8 +54,10 @@ pub struct ChangesetReport {
 #[derive(Clone, Debug, Serialize)]
 pub struct UndoReport {
     pub undone: bool,
-    /// Number of the history entry that was taken back.
+    /// Number of the newest history entry that was taken back.
     pub history_entry: Option<u32>,
+    /// All history entries that were taken back, newest first.
+    pub history_entries: Vec<u32>,
     pub revision: String,
     pub changed_files: Vec<ChangedFile>,
     pub diagnostics: Vec<Diagnostic>,
@@ -71,6 +75,8 @@ struct HistoryEntry {
     nr: u32,
     before_revision: String,
     after_revision: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    group: Option<String>,
     files: Vec<HistoryFile>,
 }
 
@@ -235,6 +241,7 @@ fn record_and_commit(
     root: &Path,
     before_revision: String,
     after_revision: String,
+    group: Option<String>,
     edits: &[Edit],
 ) -> Result<(), CoreError> {
     let nr = history_numbers(root).last().map_or(1, |n| n + 1);
@@ -243,6 +250,7 @@ fn record_and_commit(
         nr,
         before_revision,
         after_revision,
+        group,
         files: edits
             .iter()
             .map(|e| HistoryFile {
@@ -287,6 +295,7 @@ pub(crate) fn write_fixed(root: &Path, old: &Files, new: &Files) -> Result<(), C
         root,
         revision_of_files(old)?,
         revision_of_files(new)?,
+        None,
         &edits,
     )
 }
@@ -357,7 +366,7 @@ pub fn apply_changeset(
         return Ok(report);
     }
 
-    record_and_commit(path, current, new_revision, &edits)?;
+    record_and_commit(path, current, new_revision, changeset.group.clone(), &edits)?;
     report.applied = true;
     Ok(report)
 }
@@ -374,59 +383,82 @@ pub fn apply_changeset_system(
 #[derive(Clone, Debug, Serialize)]
 pub struct UndoStatus {
     pub available: bool,
-    /// Number of the history entry `undo` would take back.
+    /// Number of the newest history entry `undo` would take back.
     pub history_entry: Option<u32>,
+    /// All history entries `undo` would take back, newest first.
+    pub history_entries: Vec<u32>,
     pub revision: String,
     /// Why undo is not possible (empty when it is).
     pub diagnostics: Vec<Diagnostic>,
 }
 
-/// The newest history entry, or the reason it cannot be undone.
-fn undo_target(
-    path: &Path,
-    current: &str,
-) -> Result<Result<(u32, PathBuf, HistoryEntry), Diagnostic>, CoreError> {
+fn read_entry(path: &Path) -> Result<HistoryEntry, CoreError> {
+    let text = fs::read_to_string(path).map_err(|source| ProjectError::Io {
+        path: path.to_owned(),
+        source,
+    })?;
+    serde_json::from_str(&text).map_err(|e| {
+        CoreError::Usage(format!(
+            "history entry {} is not readable: {e}",
+            path.display()
+        ))
+    })
+}
+
+/// Number, path and content of the history entries of one undo step, newest first.
+type UndoStep = Vec<(u32, PathBuf, HistoryEntry)>;
+
+/// The history entries of the next undo step, or the reason there is none.
+fn undo_target(path: &Path, current: &str) -> Result<Result<UndoStep, Diagnostic>, CoreError> {
     let refuse = |message: String| Diagnostic::error(UNDO_NOT_POSSIBLE, message);
-    let Some(&nr) = history_numbers(path).last() else {
+    let mut numbers = history_numbers(path).into_iter().rev();
+    let Some(nr) = numbers.next() else {
         return Ok(Err(refuse("there is no changeset to undo".to_owned())));
     };
     let entry_path = history_path(path, nr);
-    let text = fs::read_to_string(&entry_path).map_err(|source| ProjectError::Io {
-        path: entry_path.clone(),
-        source,
-    })?;
-    let entry: HistoryEntry = serde_json::from_str(&text).map_err(|e| {
-        CoreError::Usage(format!(
-            "history entry {} is not readable: {e}",
-            entry_path.display()
-        ))
-    })?;
+    let entry = read_entry(&entry_path)?;
     if entry.after_revision != current {
         return Ok(Err(refuse(format!(
             "the project changed after changeset {nr} (revision {current}, expected {}); undo would overwrite those changes",
             entry.after_revision
         ))));
     }
-    Ok(Ok((nr, entry_path, entry)))
+    let group = entry.group.clone();
+    let mut before = entry.before_revision.clone();
+    let mut target = vec![(nr, entry_path, entry)];
+    if group.is_some() {
+        for nr in numbers {
+            let entry_path = history_path(path, nr);
+            let entry = read_entry(&entry_path)?;
+            if entry.group != group || entry.after_revision != before {
+                break;
+            }
+            before = entry.before_revision.clone();
+            target.push((nr, entry_path, entry));
+        }
+    }
+    Ok(Ok(target))
 }
 
-/// Tells whether the newest changeset can be taken back, without taking it back.
+/// Tells whether the newest changeset (or group) can be taken back, without taking it back.
 pub fn undo_status(path: &Path) -> Result<UndoStatus, CoreError> {
     let loaded = open_existing(path)?;
     let current = revision_of(&loaded.project)?;
-    let (history_entry, diagnostics) = match undo_target(path, &current)? {
-        Ok((nr, ..)) => (Some(nr), Vec::new()),
-        Err(refusal) => (None, vec![refusal]),
+    let (history_entries, diagnostics) = match undo_target(path, &current)? {
+        Ok(target) => (target.iter().map(|(nr, ..)| *nr).collect(), Vec::new()),
+        Err(refusal) => (Vec::new(), vec![refusal]),
     };
     Ok(UndoStatus {
-        available: history_entry.is_some(),
-        history_entry,
+        available: !history_entries.is_empty(),
+        history_entry: history_entries.first().copied(),
+        history_entries,
         revision: current,
         diagnostics,
     })
 }
 
-/// Takes the newest changeset back, if the project is still at the revision it produced.
+/// Takes the newest changeset (or group) back, if the project is still at the revision it
+/// produced.
 pub fn undo(path: &Path) -> Result<UndoReport, CoreError> {
     require_project(path)?;
     let _lock = project::lock(path)?;
@@ -435,19 +467,37 @@ pub fn undo(path: &Path) -> Result<UndoReport, CoreError> {
     let mut report = UndoReport {
         undone: false,
         history_entry: None,
+        history_entries: Vec::new(),
         revision: current.clone(),
         changed_files: Vec::new(),
         diagnostics: Vec::new(),
     };
-    let (nr, entry_path, entry) = match undo_target(path, &current)? {
+    let target = match undo_target(path, &current)? {
         Ok(target) => target,
         Err(refusal) => {
             report.diagnostics.push(refusal);
             return Ok(report);
         }
     };
+    // What each file held before the oldest entry that touches it.
+    let mut files: Vec<HistoryFile> = Vec::new();
+    let mut index = HashMap::new();
+    let mut entries = Vec::new();
+    for (nr, entry_path, entry) in target {
+        for file in entry.files {
+            match index.get(&file.path) {
+                Some(&i) => files[i] = file,
+                None => {
+                    index.insert(file.path.clone(), files.len());
+                    files.push(file);
+                }
+            }
+        }
+        report.revision = entry.before_revision;
+        entries.push((nr, entry_path));
+    }
     let mut edits = Vec::new();
-    for file in entry.files {
+    for file in files {
         let rel = RelativePath::new(file.path);
         let before = read_optional(&path.join(rel.as_str()))?;
         if before != file.before {
@@ -458,14 +508,21 @@ pub fn undo(path: &Path) -> Result<UndoReport, CoreError> {
             });
         }
     }
+    // Across a group, one file can appear under two spellings (dropped and added again in
+    // another case); on a case-insensitive file system the removal has to come first.
+    if entries.len() > 1 {
+        edits.sort_by_key(|e| e.after.is_some());
+    }
     commit(path, &edits)?;
-    fs::remove_file(&entry_path).map_err(|source| ProjectError::Io {
-        path: entry_path,
-        source,
-    })?;
+    for (nr, entry_path) in entries {
+        fs::remove_file(&entry_path).map_err(|source| ProjectError::Io {
+            path: entry_path,
+            source,
+        })?;
+        report.history_entries.push(nr);
+    }
     report.undone = true;
-    report.history_entry = Some(nr);
-    report.revision = entry.before_revision;
+    report.history_entry = report.history_entries.first().copied();
     report.changed_files = edits.iter().map(Edit::changed).collect();
     Ok(report)
 }

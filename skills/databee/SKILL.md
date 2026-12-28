@@ -38,7 +38,7 @@ Profiles (repeat `--profile`; every profile includes the reader tools): `reader`
 2. Build one changeset for the whole change: `{"base_revision": <revision>, "ops": [...], "dry_run": true}`. Send it with `dry_run: true` first and read the diagnostics.
 3. Send it again without `dry_run`. The changeset is validated as a whole and written all or nothing. If it is rejected, nothing was written: fix every diagnostic in one go (they are all listed) and try again. `DB-CHG-001` means the model changed since you read it: call `schema_get` again and rebuild the changeset, never reuse the old revision.
 4. `schema_visualize` with `view: diff` shows the user what changed. A diff needs a snapshot; if there is none, say so instead of creating one (snapshots are for the `planner` profile).
-5. If the user does not like the result, `schema_undo` takes the last changeset back, as long as nobody changed the model since.
+5. If the user does not like the result, `schema_undo` takes the last changeset back, as long as nobody changed the model since. If one request needs several changesets, give them the same `group` string: `schema_undo` then takes them back together.
 
 Operations (`op`): `add_namespace`, `add_entity` (fields and `primary_key`), `rename_entity`, `drop_entity`, `add_field`, `alter_field`, `rename_field`, `drop_field`, `set_primary_key`, `add_unique`, `drop_unique`, `add_foreign_key`, `drop_foreign_key`, `add_index`, `drop_index`, `add_check`, `drop_check`, `set_comment`, `add_enum`, `alter_enum_values`.
 

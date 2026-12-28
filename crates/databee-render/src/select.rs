@@ -100,15 +100,41 @@ pub(crate) fn type_text(
     }
 }
 
-/// Type of every field as the diagram spells it, by field ID.
+/// True if `type_text` can only say `native` or `union` about the type.
+fn is_opaque(ty: &LogicalType) -> bool {
+    match ty {
+        LogicalType::Native | LogicalType::Union { .. } => true,
+        LogicalType::Array { item } => is_opaque(item),
+        _ => false,
+    }
+}
+
+/// Type of every field, nested ones included, by field ID: as the diagram spells it, except
+/// that a MongoDB type the diagram calls `native` or `union` gets its BSON name.
 pub fn field_type_texts(project: &Project) -> BTreeMap<Id, String> {
+    fn add(fields: &[Field], types: &BTreeMap<Id, String>, out: &mut BTreeMap<Id, String>) {
+        for f in fields {
+            let bson = f
+                .extensions
+                .0
+                .get("mongodb")
+                .and_then(|e| e.data.get("bson_type"))
+                .and_then(|t| t.as_str())
+                .filter(|_| is_opaque(&f.ty));
+            let text = match bson {
+                Some(b) => b.to_owned(),
+                None => type_text(&f.ty, &f.extensions, types),
+            };
+            out.insert(f.id, text);
+            add(&f.children, types, out);
+        }
+    }
     let names = Names::new(project);
-    project
-        .entities
-        .iter()
-        .flat_map(|e| e.fields.iter())
-        .map(|f| (f.id, type_text(&f.ty, &f.extensions, &names.types)))
-        .collect()
+    let mut out = BTreeMap::new();
+    for e in &project.entities {
+        add(&e.fields, &names.types, &mut out);
+    }
+    out
 }
 
 /// Cardinality labels `(child, parent)` of every foreign key as the diagram draws them,

@@ -14,6 +14,7 @@
   import ConfirmDialog from './lib/ConfirmDialog.svelte';
   import CrowEdge from './lib/CrowEdge.svelte';
   import DdlDialog from './lib/DdlDialog.svelte';
+  import DocumentPanel from './lib/DocumentPanel.svelte';
   import EntityDialog from './lib/EntityDialog.svelte';
   import EntityNode from './lib/EntityNode.svelte';
   import ForeignKeyDialog from './lib/ForeignKeyDialog.svelte';
@@ -135,12 +136,24 @@
     <button onclick={() => store.pick()}>Open project…</button>
     {#if store.info}
       <span class="sep"></span>
-      <button onclick={() => (store.dialog = { kind: 'entity' })} disabled={!store.schema}>New entity</button>
-      <button onclick={() => store.undo()} disabled={!store.canUndo || store.busy} title="Take back the last step">Undo</button>
-      <span class="sep"></span>
-      <button onclick={() => (store.dialog = { kind: 'ddl' })}>DDL</button>
+      {#if !store.readOnly}
+        <button onclick={() => (store.dialog = { kind: 'entity' })} disabled={!store.schema}>New entity</button>
+        <button
+          onclick={() => store.undo()}
+          disabled={!store.canUndo || store.busy}
+          title={store.undoSteps > 1 ? `Take back the last ${store.undoSteps} edits, made as one step` : 'Take back the last step'}
+        >
+          {store.undoSteps > 1 ? `Undo ${store.undoSteps} edits` : 'Undo'}
+        </button>
+        <span class="sep"></span>
+      {/if}
+      <button onclick={() => (store.dialog = { kind: 'ddl' })}>{store.readOnly ? 'Script' : 'DDL'}</button>
       <button onclick={() => (store.dialog = { kind: 'snapshot' })}>Snapshot</button>
-      <button onclick={() => (store.dialog = { kind: 'alter' })}>ALTER preview</button>
+      {#if !store.readOnly}
+        <button onclick={() => (store.dialog = { kind: 'alter' })}>ALTER preview</button>
+      {:else}
+        <span class="readonly" title="MongoDB projects are edited through the CLI and MCP">Read-only</span>
+      {/if}
       <span class="sep"></span>
       <span class="project" title={store.info.name}>{store.info.name}</span>
       <span class="muted mono path" title={store.info.path}>{store.info.path}</span>
@@ -189,6 +202,7 @@
                     snapGrid={[8, 8]}
           minZoom={0.1}
           deleteKey={null}
+          nodesConnectable={!store.readOnly}
           onconnect={connected}
           onnodeclick={({ node }) => store.select(node.id)}
           onedgeclick={({ edge }) => store.selectForeignKey(edge.id)}
@@ -202,7 +216,9 @@
           <Reveal {store} />
         </SvelteFlow>
       </div>
-      {#if store.selected}
+      {#if store.selected && store.readOnly}
+        <DocumentPanel {store} entity={store.selected} />
+      {:else if store.selected}
         {#key `${store.selectedId}@${store.schema.revision}`}
           <SidePanel {store} entity={store.selected} />
         {/key}
@@ -265,6 +281,13 @@
   }
   .bar button {
     white-space: nowrap;
+  }
+  .readonly {
+    padding: 0 6px;
+    border: 1px solid var(--databee-line);
+    border-radius: 4px;
+    color: var(--databee-muted);
+    font-size: 11px;
   }
   .tag {
     padding: 0 6px;

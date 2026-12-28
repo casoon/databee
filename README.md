@@ -63,6 +63,17 @@ cd studio/src-tauri && cargo tauri build
 
 Then `databee studio <project>` opens a project in it.
 
+Release builds of databee Studio are attached to the [GitHub releases](https://github.com/casoon/databee/releases) as signed and notarized disk images for macOS (`aarch64` for Apple Silicon, `x86_64` for Intel).
+
+### Verify the download
+
+Official binaries come only from the GitHub releases of `casoon/databee`, built there by the release workflow. Download `SHA256SUMS` next to the disk image, then check the hash and the signed build provenance:
+
+```sh
+shasum -a 256 -c SHA256SUMS --ignore-missing
+gh attestation verify databee-studio_<version>_<arch>.dmg --repo casoon/databee
+```
+
 ## Status
 
 Pre-1.0: minor versions may break. PostgreSQL is the reference. The other adapters support only what their capability matrix says and a real server test confirms.

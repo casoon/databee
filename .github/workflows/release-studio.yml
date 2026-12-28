@@ -1,0 +1,187 @@
+name: release-studio
+
+# Signed and notarized macOS builds of databee Studio. A "v*" tag creates a draft release
+# that a human publishes; workflow_dispatch is a test build that only uploads artifacts.
+#
+# Repository secrets (gh secret set <name> -R casoon/databee < file):
+#   APPLE_CERTIFICATE           Developer ID Application certificate with key (.p12), base64:
+#                               openssl base64 -A -in cert.p12 | gh secret set APPLE_CERTIFICATE -R casoon/databee
+#   APPLE_CERTIFICATE_PASSWORD  export password of that .p12
+#   APPLE_API_KEY               Key ID of an App Store Connect API key (Users and Access > Integrations)
+#   APPLE_API_ISSUER            Issuer ID shown above that key list
+#   APPLE_API_KEY_P8            content of the AuthKey_<Key ID>.p8 file (downloadable only once)
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      sign: ${{ steps.secrets.outputs.sign }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Version
+        id: version
+        run: |
+          version=$(jq -r .version studio/src-tauri/tauri.conf.json)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          [ "$GITHUB_EVENT_NAME" = push ] || exit 0
+          crate=$(sed -n 's/^version = "\(.*\)"$/\1/p' studio/src-tauri/Cargo.toml)
+          [ "$GITHUB_REF_NAME" = "v$version" ] || { echo "::error::Tag $GITHUB_REF_NAME, but tauri.conf.json says $version"; exit 1; }
+          [ "$GITHUB_REF_NAME" = "v$crate" ] || { echo "::error::Tag $GITHUB_REF_NAME, but studio/src-tauri/Cargo.toml says $crate"; exit 1; }
+          notes=$(awk -v head="## [$version]" 'index($0, head) == 1 { found = 1; next } /^## \[/ || /^\[[^]]*\]: / { found = 0 } found' CHANGELOG.md)
+          [ -n "$notes" ] || { echo "::error::CHANGELOG.md has no section for $version"; exit 1; }
+      - name: Signing secrets
+        id: secrets
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+        run: |
+          missing=
+          for name in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_API_KEY APPLE_API_ISSUER APPLE_API_KEY_P8; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -z "$missing" ]; then
+            echo "sign=true" >> "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_EVENT_NAME" = push ]; then
+            echo "::error::Missing repository secrets:$missing"
+            exit 1
+          else
+            echo "sign=false" >> "$GITHUB_OUTPUT"
+            echo "**Test build is NOT signed with a Developer ID and NOT notarized** (ad-hoc). Missing secrets:$missing" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  build:
+    needs: check
+    runs-on: macos-latest
+    timeout-minutes: 90
+    strategy:
+      matrix:
+        include:
+          - { target: aarch64-apple-darwin, arch: aarch64 }
+          - { target: x86_64-apple-darwin, arch: x86_64 }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }},wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            .
+            studio/src-tauri
+      - uses: jetli/wasm-pack-action@v0.4.0
+        with:
+          version: v0.15.1
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: studio/ui/pnpm-lock.yaml
+      - run: pnpm --dir studio/ui install --frozen-lockfile
+      # wasm-pack builds the router from the root workspace and takes no --locked from pnpm.
+      - run: cargo fetch --locked
+      - run: cargo install tauri-cli --version "^2" --locked
+      - name: Signing environment
+        env:
+          SIGN: ${{ needs.check.outputs.sign }}
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+        run: |
+          if [ "$SIGN" != true ]; then
+            echo "APPLE_SIGNING_IDENTITY=-" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          printf '%s\n' "$APPLE_API_KEY_P8" > "$RUNNER_TEMP/AuthKey.p8"
+          {
+            echo "APPLE_CERTIFICATE=$(printf %s "$APPLE_CERTIFICATE" | tr -d '\n')"
+            echo "APPLE_CERTIFICATE_PASSWORD=$APPLE_CERTIFICATE_PASSWORD"
+            echo "APPLE_API_KEY=$APPLE_API_KEY"
+            echo "APPLE_API_ISSUER=$APPLE_API_ISSUER"
+            echo "APPLE_API_KEY_PATH=$RUNNER_TEMP/AuthKey.p8"
+          } >> "$GITHUB_ENV"
+      - name: Build
+        working-directory: studio/src-tauri
+        run: cargo tauri build --target ${{ matrix.target }} --bundles app,dmg -- --locked
+      # Tauri notarizes and staples the app, but only signs the disk image.
+      - name: Notarize the disk image
+        if: needs.check.outputs.sign == 'true'
+        working-directory: studio/src-tauri/target/${{ matrix.target }}/release/bundle/dmg
+        run: |
+          xcrun notarytool submit ./*.dmg --wait \
+            --key "$APPLE_API_KEY_PATH" --key-id "$APPLE_API_KEY" --issuer "$APPLE_API_ISSUER"
+          xcrun stapler staple ./*.dmg
+      - name: Verify signature and notarization
+        if: needs.check.outputs.sign == 'true'
+        working-directory: studio/src-tauri/target/${{ matrix.target }}/release/bundle
+        run: |
+          app="macos/databee Studio.app"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          spctl --assess --type execute --verbose=2 "$app"
+          xcrun stapler validate "$app"
+          codesign --verify --strict --verbose=2 dmg/*.dmg
+          spctl --assess --type open --context context:primary-signature --verbose=2 dmg/*.dmg
+          xcrun stapler validate dmg/*.dmg
+      # GitHub turns spaces in asset names into dots, which would break SHA256SUMS.
+      - name: Name the download
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          mkdir dist
+          cp studio/src-tauri/target/${{ matrix.target }}/release/bundle/dmg/*.dmg "dist/databee-studio_${VERSION}_${{ matrix.arch }}.dmg"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: databee-studio-${{ matrix.arch }}
+          path: dist/*.dmg
+          if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push'
+    needs: [check, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - name: SHA256SUMS
+        working-directory: dist
+        run: |
+          sha256sum -- *.dmg > SHA256SUMS
+          cat SHA256SUMS
+      - uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: dist/*
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          awk -v head="## [$VERSION]" 'index($0, head) == 1 { found = 1; next } /^## \[/ || /^\[[^]]*\]: / { found = 0 } found' CHANGELOG.md > notes.md
+          gh release create "$GITHUB_REF_NAME" dist/* --draft --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md

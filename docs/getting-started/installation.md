@@ -29,7 +29,7 @@ cargo build --release -p databee
 
 The `databee` binary contains the command line interface and the MCP server (`databee mcp serve`). It reads and writes project folders; it connects to a database only for the commands that need one: `pull`, `plan apply`, `export` with data, and `migrate`.
 
-The visual editor, [databee Studio](../../guides/studio/), is a separate desktop app that you build from `studio/` in the repository. `databee studio [path]` opens a project in it once it is installed.
+The visual editor, [databee Studio](../../guides/studio/), is a separate desktop app. Release builds for macOS are attached to the [GitHub releases](https://github.com/casoon/databee/releases) ([how to verify a download](https://github.com/casoon/databee#verify-the-download)), or you build it from `studio/` in the repository. `databee studio [path]` opens a project in it once it is installed.
 
 ## Next
 

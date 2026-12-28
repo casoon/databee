@@ -409,6 +409,122 @@ fn undo_status_follows_history_and_the_project_revision() {
     assert_eq!(blocked.diagnostics[0].rule_id, "DB-CHG-003");
 }
 
+/// Applies `ops` with the given `group` to the current revision.
+fn apply_grouped(dir: &Path, group: Option<&str>, ops: Value) {
+    let mut cs = changeset(&rev(dir), ops, false);
+    cs.group = group.map(str::to_owned);
+    let report = apply_changeset_system(dir, &cs).unwrap();
+    assert!(report.applied, "{:?}", report.diagnostics);
+}
+
+fn add_text_field(name: &str) -> Value {
+    json!([{"op":"add_field","entity":"public.customer",
+            "field":{"name":name,"type":{"kind":"text"},"nullable":true}}])
+}
+
+#[test]
+fn a_group_of_changesets_is_undone_in_one_step() {
+    let (_tmp, dir) = project();
+    apply_grouped(&dir, None, add_customer());
+    let start = tree_without_history(&dir);
+    let start_revision = rev(&dir);
+    // `note.json` is created and then modified inside the group.
+    apply_grouped(
+        &dir,
+        Some("g"),
+        json!([{"op":"add_entity","namespace":"public","name":"note",
+                "fields":[{"name":"id","type":{"kind":"int","bits":64}}],"primary_key":["id"]}]),
+    );
+    apply_grouped(
+        &dir,
+        Some("g"),
+        json!([{"op":"add_field","entity":"public.note",
+                "field":{"name":"body","type":{"kind":"text"},"nullable":true}}]),
+    );
+    apply_grouped(&dir, Some("g"), add_text_field("phone"));
+
+    let before = tree(&dir);
+    let status = undo_status(&dir).unwrap();
+    assert_eq!(status.history_entry, Some(4));
+    assert_eq!(status.history_entries, [4, 3, 2]);
+    assert_same(&tree(&dir), &before);
+
+    let undone = undo(&dir).unwrap();
+    assert!(undone.undone, "{:?}", undone.diagnostics);
+    assert_eq!(undone.history_entry, Some(4));
+    assert_eq!(undone.history_entries, [4, 3, 2]);
+    assert_eq!(undone.revision, start_revision);
+    assert_eq!(rev(&dir), start_revision);
+    assert_same(&tree_without_history(&dir), &start);
+    assert_eq!(undo_status(&dir).unwrap().history_entries, [1]);
+}
+
+#[test]
+fn different_and_missing_groups_are_not_merged() {
+    let (_tmp, dir) = project();
+    apply_grouped(&dir, None, add_customer());
+    apply_grouped(&dir, Some("a"), add_text_field("one"));
+    apply_grouped(&dir, Some("b"), add_text_field("two"));
+    apply_grouped(&dir, None, add_text_field("three"));
+    apply_grouped(&dir, None, add_text_field("four"));
+    for expected in [5, 4, 3, 2, 1] {
+        assert_eq!(undo(&dir).unwrap().history_entries, [expected]);
+    }
+    let empty = undo(&dir).unwrap();
+    assert!(!empty.undone && empty.history_entries.is_empty());
+}
+
+#[test]
+fn a_foreign_change_between_entries_of_a_group_breaks_the_chain() {
+    let (_tmp, dir) = project();
+    apply_grouped(&dir, None, add_customer());
+    apply_grouped(&dir, Some("g"), add_text_field("one"));
+    let file = dir.join("schema/public/customer.json");
+    let mut value: Value = serde_json::from_str(&std::fs::read_to_string(&file).unwrap()).unwrap();
+    value["comment"] = json!("edited by hand");
+    std::fs::write(&file, serde_json::to_string_pretty(&value).unwrap()).unwrap();
+    apply_grouped(&dir, Some("g"), add_text_field("two"));
+
+    assert_eq!(undo_status(&dir).unwrap().history_entries, [3]);
+    assert_eq!(undo(&dir).unwrap().history_entries, [3]);
+    let kept = std::fs::read_to_string(&file).unwrap();
+    assert!(kept.contains("edited by hand") && kept.contains("\"one\""));
+    // The older entry of the group no longer leads to the current revision.
+    let status = undo_status(&dir).unwrap();
+    assert!(!status.available && status.history_entries.is_empty());
+}
+
+#[test]
+fn history_entries_without_a_group_are_still_read() {
+    let (_tmp, dir) = project();
+    apply_grouped(&dir, None, add_customer());
+    let old = std::fs::read_to_string(dir.join(".databee/history/000001.json")).unwrap();
+    assert!(!old.contains("\"group\""), "{old}");
+    apply_grouped(&dir, Some("g"), add_text_field("one"));
+    assert_eq!(undo(&dir).unwrap().history_entries, [2]);
+    assert_eq!(undo(&dir).unwrap().history_entries, [1]);
+}
+
+#[test]
+fn a_group_that_replaces_an_entity_under_another_case_is_restored() {
+    let (_tmp, dir) = project();
+    apply_grouped(&dir, None, add_customer());
+    let start = tree_without_history(&dir);
+    apply_grouped(
+        &dir,
+        Some("g"),
+        json!([{"op":"drop_entity","entity":"public.customer"}]),
+    );
+    apply_grouped(
+        &dir,
+        Some("g"),
+        json!([{"op":"add_entity","namespace":"public","name":"Customer",
+                "fields":[{"name":"id","type":{"kind":"int","bits":64}}],"primary_key":["id"]}]),
+    );
+    assert_eq!(undo(&dir).unwrap().history_entries, [3, 2]);
+    assert_same(&tree_without_history(&dir), &start);
+}
+
 #[test]
 fn init_refuses_model_files_without_a_manifest_and_writes_nothing() {
     for keep in ["schema/public/customer.json", "schema/types.json"] {

@@ -24,7 +24,9 @@
 
   async function create() {
     if (!valid || store.busy) return;
-    const result = await store.submit(firstEntityOps(namespaces, form, targetNs || undefined));
+    const result = await store.submit(firstEntityOps(namespaces, form, targetNs || undefined), {
+      newEntity: true,
+    });
     errors = result.diagnostics.filter((d) => d.severity === 'error');
     if (result.ok) {
       store.dialog = null;

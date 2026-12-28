@@ -28,6 +28,10 @@ export interface FieldView {
   nullable: boolean;
   default: string | null;
   comment: string | null;
+  /** Fields of a document may be absent; only set when true. */
+  optional?: boolean;
+  /** Fields of an embedded object; left out when empty. */
+  children?: FieldView[];
 }
 
 export interface KeyView {
@@ -47,6 +51,8 @@ export interface ForeignKeyView {
   /** Cardinality at the child (`0..1`, `0..n`) and parent (`1`, `0..1`), from databee-render. */
   child_cardinality: string;
   parent_cardinality: string;
+  /** Where the key comes from; left out for declared keys. */
+  meta?: { origin: string; confidence: number };
 }
 
 export interface CheckView {
@@ -85,9 +91,12 @@ export interface TypeView {
   values: string[];
 }
 
+export type Dialect = 'postgres' | 'mysql' | 'sqlite' | 'mssql' | 'mongodb';
+
 export interface SchemaView {
   project: string;
   revision: string;
+  dialect: Dialect;
   namespaces: { id: string; name: string; comment: string | null }[];
   types: TypeView[];
   entities: EntityView[];
@@ -126,6 +135,8 @@ export interface Changeset {
   base_revision: string;
   ops: Record<string, unknown>[];
   dry_run?: boolean;
+  /** Changesets of one group are undone together. */
+  group?: string;
 }
 
 export interface ChangesetReport {
@@ -140,6 +151,8 @@ export interface ChangesetReport {
 export interface UndoReport {
   undone: boolean;
   history_entry: number | null;
+  /** The entries taken back, newest first. */
+  history_entries: number[];
   revision: string;
   diagnostics: Diagnostic[];
 }
@@ -147,6 +160,8 @@ export interface UndoReport {
 export interface UndoStatus {
   available: boolean;
   history_entry: number | null;
+  /** The entries undo would take back, newest first. */
+  history_entries: number[];
   revision: string;
   diagnostics: Diagnostic[];
 }

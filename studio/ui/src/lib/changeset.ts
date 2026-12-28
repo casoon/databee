@@ -6,9 +6,9 @@ import type { Changeset } from './types';
 
 export type Op = Record<string, unknown>;
 
-export function changeset(baseRevision: string, ops: Op[], dryRun = false): Changeset {
+export function changeset(baseRevision: string, ops: Op[], dryRun = false, group?: string): Changeset {
   if (ops.length === 0) throw new Error('a changeset needs at least one operation');
-  return { base_revision: baseRevision, ops, ...(dryRun ? { dry_run: true } : {}) };
+  return { base_revision: baseRevision, ops, ...(dryRun ? { dry_run: true } : {}), ...(group ? { group } : {}) };
 }
 
 export interface FieldSpec {
@@ -34,6 +34,9 @@ function fieldSpec(f: FieldSpec): Record<string, unknown> {
 
 export type RefAction = 'no_action' | 'restrict' | 'cascade' | 'set_null' | 'set_default';
 export const REF_ACTIONS: RefAction[] = ['no_action', 'restrict', 'cascade', 'set_null', 'set_default'];
+
+/** A column name, or an expression (PostgreSQL only). */
+export type IndexPartSpec = string | { expr: string };
 
 export const ops = {
   addNamespace: (name: string, comment?: string): Op => ({
@@ -117,11 +120,18 @@ export const ops = {
     ...(name ? { name } : {}),
   }),
   dropUnique: (entity: string, unique: string): Op => ({ op: 'drop_unique', entity, unique }),
-  addIndex: (entity: string, parts: string[], unique = false, name?: string): Op => ({
+  addIndex: (
+    entity: string,
+    parts: IndexPartSpec[],
+    unique = false,
+    name?: string,
+    predicate?: string,
+  ): Op => ({
     op: 'add_index',
     entity,
     parts,
     unique,
+    ...(predicate ? { predicate } : {}),
     ...(name ? { name } : {}),
   }),
   dropIndex: (entity: string, index: string): Op => ({ op: 'drop_index', entity, index }),
